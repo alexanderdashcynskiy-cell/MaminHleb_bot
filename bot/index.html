@@ -2172,8 +2172,8 @@
       const stockKey = (p.name || '').trim().toLowerCase();
       const stockQty = (stockKey in stockData) ? stockData[stockKey] : undefined;
       const stockBadge = (stockQty !== undefined && stockQty > 0 && stockQty < 10)
-        ? `<p data-stockbadge="${p.id}" style="font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Montserrat',sans-serif;margin-top:3px;color:#e06520;">Осталось: ${stockQty} шт.</p>`
-        : `<p data-stockbadge="${p.id}" style="display:none;font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Montserrat',sans-serif;margin-top:3px;color:#e06520;"></p>`;
+        ? `<p data-stockbadge="${escHtml(p.id)}" style="font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Montserrat',sans-serif;margin-top:3px;color:#e06520;">Осталось: ${stockQty} шт.</p>`
+        : `<p data-stockbadge="${escHtml(p.id)}" style="display:none;font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Montserrat',sans-serif;margin-top:3px;color:#e06520;"></p>`;
       const hurryBadge = (stockQty !== undefined && stockQty > 0 && stockQty < 10)
         ? `<div data-hurrybadge="${escHtml(p.id)}" style="position:absolute;top:6px;right:6px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:'Montserrat',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>`
         : `<div data-hurrybadge="${escHtml(p.id)}" style="display:none;position:absolute;top:6px;right:6px;pointer-events:none;z-index:4;"></div>`;

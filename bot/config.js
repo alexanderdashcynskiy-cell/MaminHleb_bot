@@ -58,6 +58,21 @@ function validateConfig() {
     (rule.required ? errors : warnings).push(`  • ${key} — ${rule.desc}`);
   }
 
+  // Слабые секреты: если заданы, длина должна быть 32+ символов. Короткий
+  // секрет реально перебираем, а оба защищают webhook/админ-эндпоинты.
+  const MIN_SECRET_LEN = 32;
+  for (const key of ['WEBHOOK_SECRET', 'ADMIN_SECRET']) {
+    const v = config[key];
+    if (v && v.length < MIN_SECRET_LEN) {
+      warnings.push(`  • ${key} — слишком короткий (${v.length} симв.), рекомендуется 32+`);
+    }
+  }
+
+  // TLS до PostgreSQL без проверки сертификата в production — риск MITM вне Railway.
+  if (config.DATABASE_URL && config.DATABASE_SSL === 'no-verify' && process.env.NODE_ENV === 'production') {
+    warnings.push('  • DATABASE_SSL=no-verify в production — сертификат PostgreSQL не проверяется (MITM вне Railway). Для своего PG с доверенным CA задайте DATABASE_SSL=verify');
+  }
+
   if (warnings.length) {
     console.warn('[config] Необязательные переменные не заданы:\n' + warnings.join('\n'));
   }
