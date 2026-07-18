@@ -4296,7 +4296,10 @@
         const res = await fetch('/review', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, text, rating, telegramId: telegramId || '0', items })
+          // tgInitData — сервер извлекает верифицированный Telegram ID из него
+          // (как для заказов). telegramId из initDataUnsafe для рейтинга больше
+          // не используется (его можно подделать), оставлен лишь для совместимости.
+          body: JSON.stringify({ name, text, rating, tgInitData: _tgInitData || "", telegramId: telegramId || '0', items })
         });
         if (!res.ok) { showToast('Не удалось отправить отзыв. Попробуйте позже.', '⚠️'); return; }
         reviews.unshift({ name, rating, text });

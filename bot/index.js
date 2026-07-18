@@ -638,11 +638,17 @@ async function decrementStock(body) {
   try {
     const parsed = typeof body.items === 'string' ? JSON.parse(body.items) : body.items;
     if (!Array.isArray(parsed)) return;
+    // Лимит длины массива — симметрично priceOrder. Без него /order (без auth)
+    // мог прислать десятки тысяч позиций → тяжёлый UPDATE.
+    if (parsed.length > 50) { console.warn(`decrementStock: too many items (${parsed.length}) — skipped`); return; }
     const names = [], qtys = [];
     for (const i of parsed) {
       const name = (i.product_name || '').trim();
       const qty  = Math.floor(Number(i.quantity));
-      if (!name || !Number.isFinite(qty) || qty <= 0) continue;
+      // qty > 500 отсекается так же, как в priceOrder. Без верхнего лимита один
+      // неаутентифицированный /order с quantity:2e9 обнулял stock всего каталога
+      // (UPDATE ... GREATEST(0, stock - q)) — атака на доступность инвентаря.
+      if (!name || !Number.isFinite(qty) || qty <= 0 || qty > 500) continue;
       if (untrackedNames.has(name.toLowerCase())) continue;
       names.push(name);
       qtys.push(qty);
@@ -1004,6 +1010,18 @@ app.post('/order', orderLimiter, async (req, res) => {
     }
   }
 
+  // Лимит числа позиций проверяем ЗДЕСЬ и отклоняем явно. Раньше priceOrder при
+  // parsed.length > 50 бросал ошибку внутри try, которую глотал catch → total
+  // оставался 0, и заказ сохранялся бесплатным (склад при этом списывался).
+  {
+    let parsedItems = body.items;
+    if (typeof parsedItems === 'string') { try { parsedItems = JSON.parse(parsedItems); } catch(e) { parsedItems = null; } }
+    if (Array.isArray(parsedItems) && parsedItems.length > 50) {
+      console.warn(`/order rejected: too many items (${parsedItems.length})`);
+      return res.status(400).json({ ok: false, error: 'too_many_items', message: 'Слишком много позиций в заказе (макс. 50)' });
+    }
+  }
+
   // P2 #12 (сервер): дожидаемся подтверждения записи заказа и отдаём клиенту реальный
   // результат, чтобы фронт не очищал корзину и не показывал чек при сбое.
   console.log('/order accepted, type:', type, 'name:', (name ? name[0]+'***' : '?'), 'phone: ****'+String(phone).slice(-4));
@@ -1106,7 +1124,6 @@ app.post('/review', orderLimiter, async (req, res) => {
   const name = String(body.name || '').trim().slice(0, 100);
   const text = String(body.text || '').trim().slice(0, 2000);
   const items = String(body.items || '').trim().slice(0, 1000);
-  const tgId = String(body.telegramId || '0').replace(/[^0-9]/g, '').slice(0, 20) || '0';
   const ratingRaw = parseInt(body.rating, 10);
   const rating = Number.isInteger(ratingRaw) && ratingRaw >= 1 && ratingRaw <= 5 ? ratingRaw : null;
 
@@ -1114,12 +1131,19 @@ app.post('/review', orderLimiter, async (req, res) => {
     return res.status(400).json({ ok: false, error: 'name and text required' });
   }
 
+  // Идентификация ТОЛЬКО по верифицированному initData (как в /order). Раньше
+  // рейтинг писался по присланному body.telegramId — любой, зная числовой
+  // Telegram ID жертвы, ставил оценку на её последний неоценённый заказ.
+  // clientId === '0' → источник не подтверждён, рейтинг в БД не пишем.
+  const clientId = resolveClientId(body);
+  const verified = clientId !== '0';
+
   const starsStr = rating ? '★'.repeat(rating) + '☆'.repeat(5 - rating) : '—';
   const adminMsg =
     `📝 <b>Новый отзыв из Mini App</b>\n\n` +
     `👤 <b>Имя:</b> ${escHtml(name)}\n` +
     `⭐ <b>Оценка:</b> ${starsStr}\n` +
-    `🆔 <b>Telegram ID:</b> ${escHtml(tgId)} <i>(не верифицирован)</i>\n` +
+    `🆔 <b>Telegram ID:</b> ${verified ? escHtml(clientId) : '<i>не подтверждён</i>'}\n` +
     (items ? `🛒 <b>Заказ:</b> ${escHtml(items)}\n` : '') +
     `\n💬 ${escHtml(text)}`;
 
@@ -1129,14 +1153,14 @@ app.post('/review', orderLimiter, async (req, res) => {
     console.warn('/review: ADMIN_ID не задан — отзыв не переслан');
   }
 
-  if (pgPool && rating !== null) {
+  if (pgPool && rating !== null && verified) {
     try {
       await pgPool.query(
         `UPDATE "Order" SET rating=$1 WHERE id = (
            SELECT id FROM "Order" WHERE "telegramId"=$2 AND rating IS NULL
            ORDER BY "createdAt" DESC LIMIT 1
          )`,
-        [rating, tgId]
+        [rating, clientId]
       );
     } catch(e) { console.error('/review rating save:', e.message); }
   }
