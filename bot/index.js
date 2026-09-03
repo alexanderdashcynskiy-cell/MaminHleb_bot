@@ -1,6 +1,12 @@
 'use strict';
 require('dotenv').config();
 
+// Node 18+ по умолчанию резолвит DNS в порядке verbatim и может выбрать
+// IPv6-адрес (AAAA) для хоста БД. Railway не всегда даёт исходящий IPv6-маршрут
+// наружу проекта — тогда соединение с PostgreSQL падает с ENETUNREACH на IPv6-адрес,
+// хотя тот же хост доступен по IPv4. Предпочитаем IPv4 при резолве.
+require('dns').setDefaultResultOrder('ipv4first');
+
 const express   = require('express');
 const path      = require('path');
 const { Pool }  = require('pg');
