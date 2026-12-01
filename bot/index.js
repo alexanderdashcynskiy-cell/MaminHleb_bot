@@ -276,6 +276,9 @@ async function saveOrderToDB(body, isPreorder, total, orderNum, clientId, itemsT
           const addr = body.address || 'Самовывоз';
           const t = (body.time || '').trim();
           if (!isPreorder && addr === 'Самовывоз' && t) return `Самовывоз (${t})`;
+          // Предзаказ: дата и время тоже в address — CRM показывает их кассиру и в «живом» сообщении
+          const pt = isPreorder && /^(\d{4})-(\d{2})-(\d{2}) в (\d{1,2}:\d{2})$/.exec(t);
+          if (pt) return `Самовывоз (${pt[3]}.${pt[2]} в ${pt[4]})`;
           return addr;
         })(),
         isPreorder,
@@ -539,6 +542,39 @@ async function decrementStock(body) {
   }
 }
 
+// Первое «живое» сообщение заказа (статус «Оформлен»). Дальше его текст и кнопки
+// обновляет CRM (buildLiveOrder в server.ts) — формат держим одинаковым.
+function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
+  const n = escHtml(String(orderNum));
+  const addr = String(body.address || 'Самовывоз');
+  const isDelivery = !isPreorder && addr !== 'Самовывоз';
+  const kind = isPreorder ? 'предзаказ' : (isDelivery ? 'доставка' : 'самовывоз');
+  const steps = isDelivery ? ['Оформлен', 'Готовится', 'Готов', 'В пути'] : ['Оформлен', 'Готовится', 'Готов'];
+  const prog = steps.map((t, i) => i === 0 ? `<b>● ${t}</b>` : `○ ${t}`).join(isDelivery ? ' ─ ' : ' ── ');
+  const hhmm = (ms) => new Date(ms).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Minsk' });
+  let when;
+  if (isPreorder) {
+    const pt = /^(\d{4})-(\d{2})-(\d{2}) в (\d{1,2}:\d{2})$/.exec(String(body.time || ''));
+    when = pt ? `Предзаказ на <b>${pt[3]}.${pt[2]} в ${pt[4]}</b> · ул. Ленина, 74` : 'Предзаказ · ул. Ленина, 74';
+  } else if (isDelivery) {
+    when = `Доставим к <b>${hhmm(Date.now() + 45 * 60000)}</b> · ${escHtml(addr)}`;
+  } else {
+    const mins = parseInt(body.time, 10) || 20;
+    when = `Заберите к <b>${hhmm(Date.now() + mins * 60000)}</b> · ул. Ленина, 74`;
+  }
+  const pay = isDelivery
+    ? (body.payment === 'card' ? 'картой курьеру' : body.payment === 'cash' ? 'наличными курьеру' : 'оплата курьеру')
+    : 'оплата при получении';
+  const base = /^https:\/\//.test(config.WEBHOOK_BASE_URL) ? config.WEBHOOK_BASE_URL.replace(/\/+$/, '') : null;
+  const row = [];
+  if (base) row.push({ text: 'Открыть заказ ↗', web_app: { url: `${base}/?order=${encodeURIComponent(String(orderNum))}` } });
+  row.push({ text: 'Отменить', callback_data: `cancel_${orderNum}` });
+  return {
+    text: `🧾 <b>Заказ №${n}</b> · ${kind}\n${prog}\n${when}\nИтого <b>${(Number(total) || 0).toFixed(2)} р.</b> · ${pay}`,
+    reply_markup: { inline_keyboard: [row] },
+  };
+}
+
 async function handleOrder(body) {
   if (isDuplicateOrder(body)) { console.log('Duplicate order ignored'); return { ok: true, duplicate: true }; }
   const isPreorder = body.type === 'Предзаказ';
@@ -573,13 +609,18 @@ async function handleOrder(body) {
       setProp('known_clients', JSON.stringify(clients));
     }
 
-    // Простое подтверждение клиенту; заказами управляет CRM-дашборд
-    const r = await tg('sendMessage', {
-      chat_id:    clientId,
-      text:       `Здравствуйте 👋, ваш заказ №${orderNum} оформлен! Ожидайте подтверждения.`,
-      parse_mode: 'Markdown'
-    });
-    if (r?.ok) setProp(`receipt_${orderNum}`, JSON.stringify({ chatId: clientId, msgId: r.result.message_id }));
+    // «Живое» сообщение заказа: бот создаёт его, CRM дальше редактирует на месте
+    // при каждом статусе (id сохраняем в "Order"."crmMessageId").
+    const live = buildLiveOrderMessage(body, isPreorder, total, orderNum);
+    const r = await tg('sendMessage', { chat_id: clientId, text: live.text, parse_mode: 'HTML', reply_markup: live.reply_markup });
+    if (r?.ok) {
+      setProp(`receipt_${orderNum}`, JSON.stringify({ chatId: clientId, msgId: r.result.message_id }));
+      if (pgPool) {
+        try {
+          await pgPool.query(`UPDATE "Order" SET "crmMessageId"=$1 WHERE "orderNumber"=$2`, [r.result.message_id, String(orderNum)]);
+        } catch (e) { console.error('live message id save:', e.message); }
+      }
+    }
   }
 
   return { ok: true, orderNum };
