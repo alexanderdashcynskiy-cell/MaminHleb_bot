@@ -14,7 +14,7 @@
     frame-src 'none';
     object-src 'none';
     base-uri 'self'">
-  <meta name="viewport" content="width=device-width, initial-scale=0.85, maximum-scale=0.85, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=0.8, maximum-scale=0.8, user-scalable=no, viewport-fit=cover">
   <title>Мамин хлеб</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="/styles.css" integrity="sha256-Q29Uz3EMpqZWap5IAUbr0b6dOZWI+BZH8jj7NZaMcm0=" crossorigin="anonymous">
@@ -63,13 +63,12 @@
       --img-card-h: clamp(110px, 32vw, 150px);
     }
 
-    /* Products grid: fluid, 2-col → 3-col on wider screens */
+    /* Products grid: всегда 2 колонки. При масштабе 0.8 ширина макета на больших
+       айфонах ~550px — третья колонка не помещалась и обрезалась справа;
+       на планшете приложение и так ограничено 480px */
     #products-grid {
       grid-template-columns: repeat(2, 1fr) !important;
       gap: var(--card-gap) !important;
-    }
-    @media (min-width: 520px) {
-      #products-grid { grid-template-columns: repeat(3, 1fr) !important; }
     }
 
     /* Product card image — fluid height, not fixed */
@@ -996,6 +995,7 @@
      box-shadow:0 0 0 .5px rgba(0,0,0,.08),inset 0 0 0 .5px rgba(255,255,255,.75),0 10px 30px rgba(45,21,5,.14),0 1px 3px rgba(45,21,5,.06);
      font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',system-ui,sans-serif}
    .tabbar.on{display:block}
+   .tabbar{zoom:1.0625}
    .tabbar-row{position:relative;display:grid;grid-template-columns:78px 78px 68px 78px 78px}
    .tabbar-pill{position:absolute;top:0;left:0;width:78px;height:58px;border-radius:999px;background:rgba(201,162,39,.16);transition:transform .38s cubic-bezier(.34,1.35,.64,1);will-change:transform}
    .tabbar-item{position:relative;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;color:rgba(60,60,67,.6);
