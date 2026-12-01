@@ -998,6 +998,8 @@ app.get('/api/config', hhLimiter, (req, res) => {
       weekend:  HAPPY_HOUR.weekend,
       discount: HAPPY_HOUR.discount,
     },
+    // База ссылки для QR в чеке; только https, иначе не отдаём
+    crmOrderUrl: /^https:\/\//.test(config.CRM_PUBLIC_URL) ? config.CRM_PUBLIC_URL + '/o/' : null,
   });
 });
 

@@ -3035,6 +3035,9 @@
         const res = await fetch(`${API_BASE}/api/config`);
         if (!res.ok) return;
         const json = await res.json();
+        if (json && typeof json.crmOrderUrl === 'string' && /^https:\/\//.test(json.crmOrderUrl)) {
+          _crmOrderUrl = json.crmOrderUrl;
+        }
         const hh = json && json.ok && json.happyHour;
         if (!hh) return;
         if (hh.weekday && hh.weekend &&
@@ -3420,7 +3423,10 @@
     }
 
     // QR рисуем сами в SVG (qrcode-generator, /vendor/qrcode.min.js).
-    // В коде — номер заказа; камера кассира покажет «Мамин Хлеб · заказ №…».
+    // Если сервер задал CRM_PUBLIC_URL — в коде ссылка <CRM>/o/<номер>: кассир
+    // сканирует камерой и сразу попадает в заказ в дашборде (нужен вход в CRM).
+    // Иначе — текст «Мамин Хлеб · заказ №…».
+    var _crmOrderUrl = null;
     function _renderReceiptQr(num) {
       var box = document.getElementById('receipt-qr');
       if (!box) return;
@@ -3429,7 +3435,7 @@
       try {
         qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
         var qr = qrcode(0, 'M');
-        qr.addData('Мамин Хлеб · заказ №' + num);
+        qr.addData(_crmOrderUrl ? _crmOrderUrl + encodeURIComponent(num) : 'Мамин Хлеб · заказ №' + num);
         qr.make();
         var n = qr.getModuleCount(), path = '';
         for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) path += 'M' + c + ' ' + r + 'h1v1h-1z';
