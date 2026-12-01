@@ -49,7 +49,7 @@ const orderLimiter = rateLimit({ windowMs: 60 * 1000, max: 10,  standardHeaders:
 const stockLimiter = rateLimit({ windowMs: 60 * 1000, max: 30,  standardHeaders: true, legacyHeaders: false });
 const hhLimiter    = rateLimit({ windowMs: 60 * 1000, max: 60,  standardHeaders: true, legacyHeaders: false });
 
-const { BOT_TOKEN, ADMIN_ID, DELIVERY_CHAT_ID, WEBHOOK_SECRET, PORT } = config;
+const { BOT_TOKEN, DELIVERY_CHAT_ID, WEBHOOK_SECRET, PORT } = config;
 
 // ─── Состояние (память + PostgreSQL) ─────────────────────────────────────────
 const cbSeen = new Map(); // id → timestamp; pruned hourly
@@ -595,22 +595,9 @@ function ratingKeyboard(rowNum) {
   return [RATING_KEYBOARD[0].map(b => ({ ...b, callback_data: b.callback_data.replace('ROW', rowNum) }))];
 }
 
-// ─── Ежедневный check-in администратора ──────────────────────────────────────
-async function sendAdminCheckin() {
-  const r = await tg('sendMessage', {
-    chat_id:    ADMIN_ID,
-    text:       `☀️ Доброе утро!\n\nКто сегодня работает администратором?\nВведите ваше имя:`,
-    parse_mode: 'Markdown'
-  });
-  if (r.ok) {
-    setProp(`pending_checkin_${ADMIN_ID}`, JSON.stringify({ promptMsgId: r.result.message_id }));
-    setProp('checkin_msg', JSON.stringify({ chatId: ADMIN_ID, msgId: r.result.message_id }));
-  }
-}
-
 // ─── Обработка кнопок ─────────────────────────────────────────────────────────
-// ─── Обработка кнопок (checkin + оценка) ─────────────────────────────────────
-// Управление заказами ведётся в CRM-дашборде, не через Telegram-кнопки.
+// ─── Обработка кнопок (доставка + оценка) ────────────────────────────────────
+// Управление заказами и имя администратора смены — в CRM-дашборде, не в Telegram.
 async function handleCallback(cb) {
   if (cbSeen.has(cb.id)) {
     await tg('answerCallbackQuery', { callback_query_id: String(cb.id), text: '', show_alert: false });
@@ -623,23 +610,6 @@ async function handleCallback(cb) {
 
   if (action !== 'rate') {
     await tg('answerCallbackQuery', { callback_query_id: String(cb.id), text: '', show_alert: false });
-  }
-
-  // ── Check-in администратора ───────────────────────────────────────────────
-  if (action === 'checkin') {
-    if (String(cb.from.id) !== ADMIN_ID) return;
-    const r = await tg('sendMessage', {
-      chat_id:    ADMIN_ID,
-      text:       '✏️ Введите ваше имя:',
-      parse_mode: 'Markdown'
-    });
-    setProp(`pending_checkin_${ADMIN_ID}`, JSON.stringify({ promptMsgId: r?.ok ? r.result.message_id : null }));
-    const cm = getProp('checkin_msg');
-    if (cm) {
-      const { chatId, msgId } = JSON.parse(cm);
-      await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: msgId, reply_markup: { inline_keyboard: [] } });
-    }
-    return;
   }
 
   // ── Курьер подтверждает доставку ("✅ Доставлен" в чате доставки) ─────────
@@ -720,7 +690,7 @@ async function handleCallback(cb) {
 }
 
 
-// ─── Обработка текстовых сообщений (check-in + отзыв) ────────────────────────
+// ─── Обработка текстовых сообщений (отзыв) ───────────────────────────────────
 async function handleTextMessage(message) {
   const senderId = String(message.from.id);
   const msgText  = message.text.trim();
@@ -728,21 +698,6 @@ async function handleTextMessage(message) {
   const msgKey = `msg_${message.chat.id}_${message.message_id}`;
   if (getProp(msgKey)) return;
   setProp(msgKey, '1');
-
-  // ── Check-in администратора ───────────────────────────────────────────────
-  const checkinRaw = senderId === ADMIN_ID ? getProp(`pending_checkin_${ADMIN_ID}`) : null;
-  if (checkinRaw) {
-    let cd = {};
-    try { cd = JSON.parse(checkinRaw) || {}; } catch { cd = {}; }
-    if (cd.promptMsgId) await tg('deleteMessage', { chat_id: senderId, message_id: cd.promptMsgId });
-    await tg('sendMessage', {
-      chat_id:    senderId,
-      text:       `✅ Записано! Сегодня работает: <b>${escHtml(msgText)}</b>`,
-      parse_mode: 'HTML'
-    });
-    delProp(`pending_checkin_${senderId}`);
-    return;
-  }
 
   // ── Отзыв после оценки ────────────────────────────────────────────────────
   const pendingRaw = getProp(`pending_${senderId}`);
@@ -958,31 +913,22 @@ app.post('/review', orderLimiter, async (req, res) => {
     return res.status(400).json({ ok: false, error: 'name and text required' });
   }
 
-  const starsStr = rating ? '★'.repeat(rating) + '☆'.repeat(5 - rating) : '—';
-  const adminMsg =
-    `📝 <b>Новый отзыв из Mini App</b>\n\n` +
-    `👤 <b>Имя:</b> ${escHtml(name)}\n` +
-    `⭐ <b>Оценка:</b> ${starsStr}\n` +
-    `🆔 <b>Telegram ID:</b> ${escHtml(tgId)} <i>(не верифицирован)</i>\n` +
-    (items ? `🛒 <b>Заказ:</b> ${escHtml(items)}\n` : '') +
-    `\n💬 ${escHtml(text)}`;
-
-  if (ADMIN_ID) {
-    await tg('sendMessage', { chat_id: String(ADMIN_ID), text: adminMsg, parse_mode: 'HTML' });
-  } else {
-    console.warn('/review: ADMIN_ID не задан — отзыв не переслан');
-  }
-
-  if (pgPool && rating !== null) {
+  // Админу в Telegram ничего не отправляем — отзывы смотрят в CRM-дашборде
+  // (список строится по непустому "Order".review). Пишем текст и оценку
+  // в последний заказ клиента без отзыва.
+  if (pgPool && tgId !== '0') {
     try {
-      await pgPool.query(
-        `UPDATE "Order" SET rating=$1 WHERE id = (
-           SELECT id FROM "Order" WHERE "telegramId"=$2 AND rating IS NULL
+      const { rowCount } = await pgPool.query(
+        `UPDATE "Order" SET review=$1, rating=COALESCE($2, rating) WHERE id = (
+           SELECT id FROM "Order" WHERE "telegramId"=$3 AND review IS NULL
            ORDER BY "createdAt" DESC LIMIT 1
          )`,
-        [rating, tgId]
+        [`${name}: ${text}`.slice(0, 2000), rating, tgId]
       );
-    } catch(e) { console.error('/review rating save:', e.message); }
+      if (!rowCount) console.warn('/review: у клиента нет заказа без отзыва — отзыв не сохранён');
+    } catch(e) { console.error('/review save:', e.message); }
+  } else {
+    console.warn('/review: нет БД или telegramId — отзыв не сохранён');
   }
 
   res.json({ ok: true });
@@ -1055,23 +1001,6 @@ app.get('/api/config', hhLimiter, (req, res) => {
 });
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-app.post('/api/admin/checkin', async (req, res) => {
-  // Используем выделенный ADMIN_SECRET (как /api/order/done), а не WEBHOOK_SECRET —
-  // чтобы ротация/компрометация секрета Telegram-webhook не влияла на админ-действия.
-  const secret = req.headers['x-admin-secret'] || '';
-  const ADMIN_SECRET = config.ADMIN_SECRET;
-  if (!ADMIN_SECRET || !safeEquals(secret, ADMIN_SECRET)) {
-    return res.status(403).json({ error: 'Forbidden' });
-  }
-  try {
-    await sendAdminCheckin();
-    res.json({ ok: true });
-  } catch (e) {
-    console.error('/api/admin/checkin error:', e.message);
-    res.status(500).json({ error: 'Internal error' });
-  }
-});
-
 app.get('/health', async (req, res) => {
   const isAdmin = config.ADMIN_SECRET && safeEquals(req.headers['x-admin-secret'] || '', config.ADMIN_SECRET);
   if (!isAdmin) return res.json({ status: 'ok' });
@@ -1091,7 +1020,17 @@ app.get('/health', async (req, res) => {
 });
 
 // ─── Установка вебхука ────────────────────────────────────────────────────────
+// Вебхук Telegram у бота и CRM общий (один TELEGRAM_BOT_TOKEN), а Telegram
+// хранит только ОДИН вебхук на токен: кто регистрируется последним, тот и
+// получает нажатия звёзд, отзывы и кнопку курьера. Владелец — CRM-дашборд
+// (/api/telegram/webhook): он ведёт заказы и сам шлёт запрос оценки при
+// статусе «Выдан»/«Доставлен». Бот регистрирует вебхук только по явному
+// BOT_WEBHOOK=on (например, если у бота свой отдельный токен).
 async function setWebhook() {
+  if (process.env.BOT_WEBHOOK !== 'on') {
+    console.log('setWebhook: пропущено — вебхуком владеет CRM (BOT_WEBHOOK=on, чтобы включить)');
+    return;
+  }
   const RAILWAY_URL = config.WEBHOOK_BASE_URL;
 
   if (!RAILWAY_URL) {
@@ -1162,23 +1101,9 @@ app.listen(PORT, async () => {
   await syncCatalogToWarehouse();
   await setWebhook();
 
-  // Таймеры запускаются ПОСЛЕ initDB(), чтобы checkin_sent_date и
-  // happy_hour_sent_date были уже загружены — рестарт в нужный час
+  // Таймеры запускаются ПОСЛЕ initDB(), чтобы happy_hour_sent_date
+  // был уже загружен — рестарт в нужный час
   // не вызовет повторную отправку.
-
-  // ─── Check-in в 06:00 Минск каждый день ─────────────────────────
-  setInterval(() => {
-    const msk = new Date(Date.now() + 3 * 3600 * 1000);
-    const h   = msk.getUTCHours();
-    const m   = msk.getUTCMinutes();
-    const dateKey = mskDateKey();
-    // Узкое окно 06:00–06:09 вместо 06:00–09:00 — повторный рестарт
-    // позже 06:10 не пошлёт второе сообщение.
-    if (h === 6 && m < 10 && getProp('checkin_sent_date') !== dateKey) {
-      setProp('checkin_sent_date', dateKey);
-      sendAdminCheckin().catch(e => console.error('checkin err:', e));
-    }
-  }, 60000);
 
   // ─── Happy Hour уведомления ──────────────────────────────────────
   setInterval(() => {

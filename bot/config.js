@@ -12,7 +12,6 @@ require('dotenv').config();
 const config = {
   // Telegram
   BOT_TOKEN:        (process.env.TELEGRAM_BOT_TOKEN || process.env.BOT_TOKEN || '').trim(),
-  ADMIN_ID:         (process.env.ADMIN_ID || '').trim(),
   DELIVERY_CHAT_ID: (process.env.TELEGRAM_DELIVERY_CHAT_ID || process.env.DELIVERY_CHAT_ID || '').trim(),
   WEBHOOK_SECRET:   (process.env.WEBHOOK_SECRET || '').trim(),
 
@@ -39,12 +38,8 @@ const config = {
 // Схема: имя → { required, desc }
 const SCHEMA = {
   BOT_TOKEN:        { required: true,  desc: 'Токен Telegram-бота (TELEGRAM_BOT_TOKEN или BOT_TOKEN)' },
-  ADMIN_ID:         { required: true,  desc: 'Telegram ID администратора для check-in и уведомлений' },
   DATABASE_URL:     { required: false, desc: 'Строка подключения PostgreSQL (без неё состояние хранится только в памяти и теряется при рестарте)' },
-  WEBHOOK_SECRET:   { required: false, desc: 'Секрет X-Telegram-Bot-Api-Secret-Token — без него webhook отклоняет ВСЕ запросы с 403. Задайте случайную строку 32+ символов.' },
-  ADMIN_SECRET:     { required: false, desc: 'Секрет для /api/order/done (X-Admin-Secret) — без него endpoint отклоняет ВСЕ запросы с 403. Задайте случайную строку 32+ символов.' },
-  WEBHOOK_BASE_URL: { required: false, desc: 'Публичный URL для setWebhook (RAILWAY_PUBLIC_DOMAIN или WEBHOOK_BASE_URL); без него вебхук не регистрируется' },
-  DELIVERY_CHAT_ID: { required: false, desc: 'Чат для уведомлений о доставке' },
+  ADMIN_SECRET:     { required: false, desc: 'Секрет X-Admin-Secret: подробный /health для мониторинга в CRM (там он BOT_ADMIN_SECRET — значения должны совпадать). Случайная строка 32+ символов.' },
 };
 
 function validateConfig() {
