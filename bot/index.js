@@ -1020,7 +1020,17 @@ app.get('/health', async (req, res) => {
 });
 
 // ─── Установка вебхука ────────────────────────────────────────────────────────
+// Вебхук Telegram у бота и CRM общий (один TELEGRAM_BOT_TOKEN), а Telegram
+// хранит только ОДИН вебхук на токен: кто регистрируется последним, тот и
+// получает нажатия звёзд, отзывы и кнопку курьера. Владелец — CRM-дашборд
+// (/api/telegram/webhook): он ведёт заказы и сам шлёт запрос оценки при
+// статусе «Выдан»/«Доставлен». Бот регистрирует вебхук только по явному
+// BOT_WEBHOOK=on (например, если у бота свой отдельный токен).
 async function setWebhook() {
+  if (process.env.BOT_WEBHOOK !== 'on') {
+    console.log('setWebhook: пропущено — вебхуком владеет CRM (BOT_WEBHOOK=on, чтобы включить)');
+    return;
+  }
   const RAILWAY_URL = config.WEBHOOK_BASE_URL;
 
   if (!RAILWAY_URL) {
