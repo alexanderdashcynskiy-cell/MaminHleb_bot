@@ -248,8 +248,8 @@
       <span style="font-size:12px;color:#8B5A2B;line-height:1.3;margin-top:4px;white-space:nowrap;">ул. Ленина 74</span>
      </button>
 
-     <!-- Right: Cart -->
-     <div style="position:relative;flex-shrink:0;">
+     <!-- Right: Cart (перенесена в нижнюю панель; элементы оставлены для счётчика) -->
+     <div style="display:none;position:relative;flex-shrink:0;">
       <button data-action="showScreen" data-arg="cart" style="width:50px;height:50px;background:#D0692A;border-radius:15px;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(185,75,20,0.45);">
        <svg width="23" height="21" viewBox="0 0 100 90" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
         <!-- Left handle -->
@@ -316,21 +316,16 @@
      </div>
     </div>
 
-    <!-- Morning Preorder Button -->
+    <!-- «Умная» плашка: заказ → счастливый час → предзаказ на завтра → приведи друга -->
     <div class="px-4 pt-2 pb-0">
-     <button data-action="showScreen" data-arg="preorder" style="width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#F5C840;border-radius:18px;padding:14px 18px;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 16px rgba(220,170,30,0.38);">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7a4e0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-       <circle cx="12" cy="12" r="4"/>
-       <line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/>
-       <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
-       <line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>
-       <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
-      </svg>
-      <div style="text-align:center;">
-       <div style="font-size:15px;font-weight:800;color:#3d1f0a;letter-spacing:0.04em;font-family:'Montserrat',sans-serif;line-height:1.2;">УТРЕННИЙ ПРЕДЗАКАЗ</div>
-       <div style="font-size:12px;color:#7a4e1a;font-family:'Montserrat',sans-serif;margin-top:3px;">Доступно с 09:00 до 11:00</div>
-      </div>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a4e1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9 18l6-6-6-6"/></svg>
+     <button id="smart-bar" type="button" data-action="smartBarTap" style="width:100%;display:flex;align-items:center;gap:12px;background:#F5C840;border-radius:18px;padding:13px 16px;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 16px rgba(220,170,30,0.38);text-align:left;font-family:'Montserrat',sans-serif;">
+      <span id="smart-bar-icon" style="width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#6b4208;"></span>
+      <span style="flex:1;min-width:0;">
+       <span id="smart-bar-title" style="display:block;font-size:14px;font-weight:800;color:#3d1f0a;line-height:1.25;"></span>
+       <span id="smart-bar-sub" style="display:block;font-size:12px;font-weight:600;color:#7a4e1a;margin-top:2px;"></span>
+       <span id="smart-bar-steps" style="display:none;margin-top:8px;"></span>
+      </span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a4e1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
      </button>
     </div>
 
@@ -445,10 +440,7 @@
       <div style="font-size:24px;font-weight:800;color:#2d1505;font-family:'Playfair Display',serif;line-height:1.15;">Мамин хлеб</div>
       <div style="font-size:15px;color:#C9A227;font-family:'Playfair Display',serif;font-style:italic;line-height:1.3;">Корзина</div>
      </div>
-     <button data-action="showOrderHistory" style="height:32px;padding:0 9px;border-radius:9px;background:#fff;border:1.5px solid rgba(201,162,39,0.45);box-shadow:0 2px 6px rgba(201,162,39,0.10);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:4px;flex-shrink:0;">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><path d="M3 12h9"/></svg>
-      <span style="font-size:10px;font-weight:700;color:#C9A227;font-family:'Montserrat',sans-serif;white-space:nowrap;pointer-events:none;">Мои заказы</span>
-     </button>
+     <span aria-hidden="true" style="width:42px;height:42px;flex-shrink:0;"></span>
     </div>
     <!-- Delivery toggle + pickup address -->
     <div style="flex-shrink:0;padding:0 clamp(10px,3.5vw,14px) 6px;">
@@ -491,6 +483,7 @@
       <span style="font-size:3.75rem;margin-bottom:1rem;">🥐</span>
       <p style="color:#E8B430;font-size:1.125rem;font-weight:600;">Корзина пуста</p>
       <p style="font-size:0.875rem;margin-top:0.5rem;color:rgba(107,68,35,0.4);">Добавьте вкусняшки!</p>
+      <div id="cart-last-order" style="display:none;width:100%;max-width:400px;margin-top:28px;padding:0 16px;text-align:left;"></div>
      </div>
 
      <!-- Premium recommendations panel -->
@@ -996,116 +989,173 @@
   </div>
   <div id="floating-cart-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.3);z-index:40;transition:opacity 0.3s;" data-action="toggleFloatingCart"></div>
 
-  <!-- Receipt Screen: модальное окно «Заказ принят» -->
   <style>
-   #screen-receipt{--rc-ink:#24140a;--rc-muted:#8a7357;--rc-line:#E9E1D5;--rc-gold:#C9A227;--rc-sheet:#FBF7F2;--rc-serif:'Playfair Receipt','Playfair Display',serif;--rc-sans:'Montserrat Receipt','Montserrat',sans-serif;font-family:var(--rc-sans);color:var(--rc-ink);background:#EDE3D6}
-   #screen-receipt .rc-num{font-variant-numeric:lining-nums tabular-nums}
-   #screen-receipt .rc-hero{position:absolute;left:0;right:0;top:0;height:min(52vh,470px);background:#E9DCCB url('/images/receipt-hero.jpeg') 62% 40%/cover no-repeat}
-   #screen-receipt .rc-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,250,244,.55) 0%,rgba(255,250,244,0) 30%,rgba(255,250,244,0) 70%,rgba(251,247,242,.6) 100%)}
-   #screen-receipt .rc-glass{position:relative;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(255,255,255,.55);box-shadow:0 20px 40px rgba(61,31,10,.18),inset 0 1px 0 rgba(255,255,255,.6);border-radius:30px}
-   #screen-receipt .rc-close{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-   #screen-receipt .rc-sheet{position:relative;background:var(--rc-sheet);border-radius:32px 32px 0 0;box-shadow:0 -12px 30px rgba(61,31,10,.10);padding:26px 20px 24px}
-   #screen-receipt .rc-card{background:#fff;border:1px solid rgba(233,225,213,.9);border-radius:24px;box-shadow:0 10px 24px rgba(61,31,10,.06)}
-   #screen-receipt .rc-place{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:none;background:none;text-align:left;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-   #screen-receipt .rc-place:disabled{cursor:default}
-   #screen-receipt .rc-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-   #screen-receipt .rc-tile{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#F7EEDF,#EFE2CC);display:flex;align-items:center;justify-content:center;border:none;padding:0;color:var(--rc-ink);font:600 18px var(--rc-sans);box-shadow:0 6px 14px rgba(61,31,10,.07)}
-   #screen-receipt .rc-tile img{width:100%;height:100%;object-fit:cover}
-   #screen-receipt .rc-tile-qty{position:absolute;right:5px;bottom:5px;padding:2px 6px;border-radius:99px;background:rgba(255,254,251,.92);color:#9A7A16;font:700 11px var(--rc-sans)}
-   #screen-receipt button.rc-tile{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-   #screen-receipt .rc-row{display:flex;align-items:center;gap:12px;padding:4px 0}
-   #screen-receipt .rc-row-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;align-self:stretch;border-bottom:1px solid var(--rc-line);font-size:15px;font-weight:500}
-   #screen-receipt .rc-row:last-child .rc-row-main{border-bottom:none}
-   #screen-receipt .rc-thumb{width:52px;height:52px;border-radius:14px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#F7EEDF,#EFE2CC);display:flex;align-items:center;justify-content:center}
-   #screen-receipt .rc-thumb img{width:100%;height:100%;object-fit:cover}
-   /* Открытие: едет только лист и рисуется галочка. Стекло (blur) и фото
-      неподвижны — размытие не пересчитывается каждый кадр */
-   @media (prefers-reduced-motion:no-preference){
-    #screen-receipt.rc-play .rc-sheet{animation:rcUp .42s cubic-bezier(.23,1,.32,1) .04s both}
-    #screen-receipt.rc-play .rc-check path{stroke-dasharray:30;animation:rcDraw .3s cubic-bezier(.23,1,.32,1) .32s both}
-    @keyframes rcUp{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
-    @keyframes rcDraw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
-   }
+   /* ── Нижняя панель в стиле Apple: стеклянная капсула, только transform/opacity ── */
+   .tabbar{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 10px);z-index:55;transform:translateX(-50%);display:none;
+     padding:5px;border-radius:999px;background:rgba(250,248,245,.72);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
+     box-shadow:0 0 0 .5px rgba(0,0,0,.08),inset 0 0 0 .5px rgba(255,255,255,.75),0 10px 30px rgba(45,21,5,.14),0 1px 3px rgba(45,21,5,.06);
+     font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',system-ui,sans-serif}
+   .tabbar.on{display:block}
+   .tabbar-row{position:relative;display:grid;grid-template-columns:72px 72px 62px 72px 72px}
+   .tabbar-pill{position:absolute;top:0;left:0;width:72px;height:52px;border-radius:999px;background:rgba(201,162,39,.16);transition:transform .38s cubic-bezier(.34,1.35,.64,1);will-change:transform}
+   .tabbar-item{position:relative;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;color:rgba(60,60,67,.6);
+     font-size:10px;font-weight:600;letter-spacing:.01em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .2s,transform .15s}
+   .tabbar-item:active{transform:scale(.92)}
+   .tabbar-qr{display:flex;align-items:center;justify-content:center;border:none;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .tabbar-qr span{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#D9B13F,#B8901F);box-shadow:0 6px 14px rgba(184,144,31,.38),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;transition:transform .15s}
+   .tabbar-qr:active span{transform:scale(.9)}
+   .tabbar-qr .qr-dot{position:absolute;top:6px;right:9px;width:10px;height:10px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 2px rgba(250,248,245,.95);display:none}
+   /* Шторка с кодом */
+   .qr-sheet-bg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .25s}
+   .qr-sheet-bg.on{opacity:1;pointer-events:auto}
+   .qr-sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:#fff;border-radius:14px 14px 0 0;padding:8px 24px calc(max(env(safe-area-inset-bottom,0px),12px) + 18px);transform:translateY(105%);transition:transform .42s cubic-bezier(.32,.72,0,1);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',sans-serif;text-align:center}
+   .qr-sheet.on{transform:none}
+   @media (prefers-reduced-motion:reduce){.qr-sheet,.qr-sheet-bg{transition:none}}
+   .tabbar-item.active{color:#A9811A}
+   .tabbar-item .ic-fill{display:none}.tabbar-item.active .ic-fill{display:block}.tabbar-item.active .ic-line{display:none}
+   .tabbar-badge{position:absolute;top:3px;left:calc(50% + 3px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#FF3B30;color:#fff;font-size:11px;font-weight:600;display:none;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+   body.tabbar-on #screen-main{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 96px)!important}
+   body.tabbar-on #preorder-bottom-bar{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 66px)!important;padding-bottom:0!important}
+   body.tabbar-on #cart-footer{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 62px)!important;padding-bottom:12px!important}
+   #floating-cart-btn{display:none!important}
+   @media (prefers-reduced-motion:reduce){.tabbar-pill{transition:none}}
+   /* ЛК: сгруппированные списки как в Настройках iOS */
+   .lk-group{margin:0 16px 22px;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+   .lk-row{box-sizing:border-box;width:100%;white-space:nowrap;display:flex;align-items:center;gap:12px;padding:13px 16px;border:none;background:none;text-align:left;font:500 16px -apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',sans-serif;color:#1c1c1e;cursor:pointer;-webkit-tap-highlight-color:transparent}
+   .lk-row + .lk-row{border-top:.5px solid rgba(60,60,67,.18)}
+   .lk-row:active{background:rgba(0,0,0,.04)}
+   .lk-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+   .lk-chev{margin-left:auto;color:rgba(60,60,67,.3)}
   </style>
-  <div id="screen-receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title" style="display:none;flex-direction:column;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;">
-   <div class="rc-hero" aria-hidden="true"></div>
-   <div style="position:relative;flex:1;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;">
-    <!-- Верх на фото: шапка + карточка по центру свободной области -->
-    <div style="min-height:calc(min(52vh,470px) - 30px);display:flex;flex-direction:column;flex-shrink:0;">
-    <!-- Шапка поверх фото -->
-    <div style="display:grid;grid-template-columns:40px 1fr 40px;align-items:center;padding:max(env(safe-area-inset-top,14px),18px) 20px 0;">
-     <span aria-hidden="true"></span>
+  <!-- ЛК (пока базовый: заказы, приглашения, пекарня; бонусы — позже) -->
+  <div id="screen-profile" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overflow-y:auto;background:#F4F1EC;padding:max(env(safe-area-inset-top,14px),18px) 0 calc(max(env(safe-area-inset-bottom,0px),10px) + 100px);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',sans-serif;">
+   <div style="padding:8px 20px 18px;font-size:32px;font-weight:700;letter-spacing:-.02em;color:#1c1c1e;">Профиль</div>
+   <div class="lk-group" style="display:flex;align-items:center;gap:14px;padding:14px 16px;">
+    <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#E8B430,#C9A227);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:600;" id="lk-avatar">М</div>
+    <div style="min-width:0;"><div id="lk-name" style="font-size:19px;font-weight:600;color:#1c1c1e;">Гость</div><div style="font-size:14px;color:rgba(60,60,67,.6);margin-top:2px;">Покупатель «Мамин Хлеб»</div></div>
+   </div>
+   <div class="lk-group">
+    <button class="lk-row" data-action="showOrderHistory"><span class="lk-ic" style="background:#C9A227;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>Мои заказы<svg class="lk-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>
+    <div class="lk-row" style="cursor:default;"><span class="lk-ic" style="background:#E2B33F;"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M12 6.5c-.9 2-2.5 3.3-4.5 3.8 2 .5 3.6 1.8 4.5 3.8.9-2 2.5-3.3 4.5-3.8-2-.5-3.6-1.8-4.5-3.8z"/></svg></span>Бонусы<span style="margin-left:auto;font-size:15px;color:rgba(60,60,67,.45);">Скоро</span></div>
+    <button class="lk-row" data-action="showScreen" data-arg="referral"><span class="lk-ic" style="background:#34C759;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Пригласить друга<svg class="lk-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>
+   </div>
+   <div class="lk-group">
+    <button class="lk-row" data-action="showScreen" data-arg="locations"><span class="lk-ic" style="background:#8E8E93;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.6 6.5-11.5a6.5 6.5 0 1 0-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.2"/></svg></span>Пекарня<span style="margin-left:auto;font-size:15px;color:rgba(60,60,67,.6);margin-right:6px;">ул. Ленина, 74</span><svg class="lk-chev" style="margin-left:0" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>
+   </div>
+  </div>
+
+  <!-- Нижняя панель -->
+  <nav id="tabbar" class="tabbar" aria-label="Разделы">
+   <div class="tabbar-row">
+    <span class="tabbar-pill" id="tabbar-pill" aria-hidden="true"></span>
+    <button type="button" class="tabbar-item active" data-tab="main" aria-label="Главная"><svg class="ic-line" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.2 12 3.5l8.5 6.7V19.5a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></svg><svg class="ic-fill" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 3.03a1 1 0 0 0-1.2 0L3.1 9.6a1.5 1.5 0 0 0-.6 1.2v8.7c0 .83.67 1.5 1.5 1.5h5v-6.5h6V21h5c.83 0 1.5-.67 1.5-1.5v-8.7a1.5 1.5 0 0 0-.6-1.2z"/></svg><span>Главная</span></button>
+    <button type="button" class="tabbar-item" data-tab="preorder" aria-label="Предзаказ"><svg class="ic-line" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a7 7 0 0 1 14 0"/><path d="M3 21h18M12 4v3M4.9 9.9l2.1 2.1M19.1 9.9 17 12"/></svg><svg class="ic-fill" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 18.5a7.8 7.8 0 0 1 15.6 0z"/><path d="M3 21h18M12 4v3M4.9 9.9l2.1 2.1M19.1 9.9 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Предзаказ</span></button>
+    <button type="button" class="tabbar-qr" data-action="openQrSheet" aria-label="Мой код" style="position:relative;"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.2"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M18 18h2.5v2.5"/></svg></span><i class="qr-dot" id="tabbar-qr-dot"></i></button>
+    <button type="button" class="tabbar-item" data-tab="cart" aria-label="Корзина"><span style="position:relative;display:flex;"><svg class="ic-line" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12.5a1 1 0 0 1-1 .9H7a1 1 0 0 1-1-.9z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><svg class="ic-fill" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 7.2h14a.8.8 0 0 1 .8.86l-1 12.5a1.6 1.6 0 0 1-1.6 1.44H6.8a1.6 1.6 0 0 1-1.6-1.44l-1-12.5A.8.8 0 0 1 5 7.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="tabbar-badge" id="tabbar-badge">0</span><span>Корзина</span></button>
+    <button type="button" class="tabbar-item" data-tab="profile" aria-label="Профиль"><svg class="ic-line" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/></svg><svg class="ic-fill" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.6"/><path d="M3.8 20.2C5.2 16.2 8.4 14 12 14s6.8 2.2 8.2 6.2a.6.6 0 0 1-.56.8H4.36a.6.6 0 0 1-.56-.8z"/></svg><span>Профиль</span></button>
+   </div>
+  </nav>
+  <div class="qr-sheet-bg" id="qr-sheet-bg" data-action="closeQrSheet"></div>
+  <div class="qr-sheet" id="qr-sheet" role="dialog" aria-modal="true" aria-labelledby="qr-sheet-title">
+   <div style="width:36px;height:5px;border-radius:3px;background:rgba(60,60,67,.3);margin:0 auto 18px;"></div>
+   <div id="qr-sheet-title" style="font-size:20px;font-weight:700;color:#1c1c1e;">Мой код</div>
+   <div id="qr-sheet-body"></div>
+   <button type="button" data-action="closeQrSheet" style="margin-top:20px;width:100%;padding:15px;border:none;border-radius:14px;background:rgba(118,118,128,.12);color:#1c1c1e;font:600 16px -apple-system,BlinkMacSystemFont,'Montserrat',sans-serif;cursor:pointer;">Закрыть</button>
+  </div>
+
+  <!-- Receipt: модальное окно «Заказ принят» — «посылка из пекарни» -->
+  <style>
+   #screen-receipt{--rc-ink:#24140a;--rc-muted:#7d6a55;--rc-line:#E2D7C6;--rc-gold:#B8862B;--rc-paper:#F8F4ED;--rc-kraft:#EADDC7;--rc-serif:'Playfair Receipt','Playfair Display',serif;--rc-sans:'Montserrat Receipt','Montserrat',sans-serif;font-family:var(--rc-sans);color:var(--rc-ink);background:rgba(28,18,10,.5)}
+   #screen-receipt .rc-num{font-variant-numeric:lining-nums tabular-nums}
+   #screen-receipt .rc-modal{position:relative;width:100%;max-width:420px;max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") ,var(--rc-paper);box-shadow:0 30px 70px rgba(20,10,4,.35),inset 0 1px 0 #fff;padding:20px 18px 18px}
+   #screen-receipt .rc-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:none;background:rgba(36,20,10,.06);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   /* Крафтовый билет с волнистыми краями слева и справа */
+   #screen-receipt .rc-ticket{display:grid;grid-template-columns:1.15fr 1px 1fr;gap:16px;align-items:center;margin-top:18px;padding:18px 20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(135deg,#EFE4D1,#E4D3B7);
+     -webkit-mask:radial-gradient(circle 6px at left,#0000 97%,#000) left/51% 17px repeat-y,radial-gradient(circle 6px at right,#0000 97%,#000) right/51% 17px repeat-y;
+     mask:radial-gradient(circle 6px at left,#0000 97%,#000) left/51% 17px repeat-y,radial-gradient(circle 6px at right,#0000 97%,#000) right/51% 17px repeat-y;border-radius:4px}
+   /* «Итого» — почтовая марка с зубчатыми краями */
+   #screen-receipt .rc-stamp{position:relative;padding:14px 16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(135deg,#E2C487,#D2AD64);text-align:center;
+     -webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 10px) calc(100% - 10px) no-repeat,radial-gradient(circle 4.2px,#000 97%,#0000) 0 0/10px 10px round;
+     mask:linear-gradient(#000 0 0) center/calc(100% - 10px) calc(100% - 10px) no-repeat,radial-gradient(circle 4.2px,#000 97%,#0000) 0 0/10px 10px round}
+   #screen-receipt .rc-stamp::after{content:"";position:absolute;inset:9px;border:1px dashed rgba(90,60,20,.28)}
+   #screen-receipt .rc-place{display:flex;align-items:flex-start;gap:9px;padding:0;border:none;background:none;text-align:left;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   #screen-receipt .rc-place:disabled{cursor:default}
+   #screen-receipt .rc-row{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--rc-line);font-size:14px;font-weight:500}
+   #screen-receipt .rc-row:first-child{border-top:none}
+   @media (prefers-reduced-motion:no-preference){
+    #screen-receipt.rc-play{animation:rcBg .25s ease-out both}
+    #screen-receipt.rc-play .rc-modal{animation:rcUp .32s cubic-bezier(.23,1,.32,1) both}
+    #screen-receipt.rc-play .rc-postmark{animation:rcStamp .34s cubic-bezier(.23,1,.32,1) .2s both}
+    @keyframes rcBg{from{opacity:0}to{opacity:1}}
+    @keyframes rcUp{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+    @keyframes rcStamp{0%{opacity:0;transform:scale(1.5) rotate(-18deg)}65%{opacity:1;transform:scale(.94) rotate(-8deg)}100%{opacity:1;transform:rotate(-8deg)}}
+   }
+   #screen-receipt .rc-postmark{transform:rotate(-8deg);transform-origin:40% 50%}
+  </style>
+  <div id="screen-receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;align-items:center;justify-content:center;padding:max(env(safe-area-inset-top,0px),16px) 12px max(env(safe-area-inset-bottom,0px),16px);">
+   <div class="rc-modal">
+    <button type="button" class="rc-close" data-action="closeReceipt" aria-label="Закрыть">
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#24140a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <!-- Штемпель + заголовок -->
+    <div style="display:flex;align-items:center;gap:4px;padding-right:22px;">
+     <svg class="rc-postmark" width="122" height="103" viewBox="0 0 138 116" fill="none" aria-hidden="true" style="flex-shrink:0;overflow:visible;margin:-4px 2px -4px -4px;">
+      <defs><path id="rcArcTop" d="M23 58a35 35 0 0 1 70 0"/><path id="rcArcBot" d="M17 58a41 41 0 0 0 82 0"/></defs>
+      <g stroke="#9A6A2E" stroke-width="1.1" stroke-linecap="round" opacity=".8"><path d="M98 34c6-3 10 3 16 0s10-3 16 0 6 2 8 1"/><path d="M103 46c6-3 10 3 16 0s10-3 16 0"/><path d="M104 58c6-3 10 3 16 0s10-3 16 0"/><path d="M103 70c6-3 10 3 16 0s10-3 16 0"/><path d="M98 82c6-3 10 3 16 0s10-3 16 0 6 2 8 1"/></g>
+      <circle cx="58" cy="58" r="50" fill="#F8F4ED" stroke="#7A4E1E" stroke-width="1.6"/>
+      <circle cx="58" cy="58" r="25" stroke="#7A4E1E" stroke-width=".8" opacity=".45"/>
+      <text font-family="Playfair Receipt, Playfair Display, serif" font-weight="700" font-size="11" letter-spacing="2.6" fill="#5A3714"><textPath href="#rcArcTop" startOffset="50%" text-anchor="middle">МАМИН ХЛЕБ</textPath></text>
+      <text font-family="Montserrat Receipt, Montserrat, sans-serif" font-weight="600" font-size="8.5" letter-spacing="3.4" fill="#5A3714" dominant-baseline="hanging"><textPath href="#rcArcBot" startOffset="50%" text-anchor="middle">ПЕКАРНЯ</textPath></text>
+      <circle cx="16" cy="58" r="1.8" fill="#7A4E1E"/><circle cx="100" cy="58" r="1.8" fill="#7A4E1E"/>
+      <g transform="translate(45 41) rotate(28 13 15)" stroke="#C9952A" stroke-width="1.3" stroke-linecap="round" fill="none"><path d="M13 29V7"/><path d="M13 8c-3-1-4.5-3.5-4-6.5 3 .5 4.5 3 4 6.5zM13 8c3-1 4.5-3.5 4-6.5-3 .5-4.5 3-4 6.5z"/><path d="M13 15c-3.4-.6-5.4-3-5.2-6.2 3.3.3 5.3 2.8 5.2 6.2zM13 15c3.4-.6 5.4-3 5.2-6.2-3.3.3-5.3 2.8-5.2 6.2z"/><path d="M13 22c-3.4-.6-5.4-3-5.2-6.2 3.3.3 5.3 2.8 5.2 6.2zM13 22c3.4-.6 5.4-3 5.2-6.2-3.3.3-5.3 2.8-5.2 6.2z"/></g>
+     </svg>
+     <div style="min-width:0;">
+      <h1 id="receipt-title" style="font-family:var(--rc-serif);font-style:italic;font-weight:700;font-size:29px;line-height:1.05;margin:0;white-space:nowrap;">Заказ принят</h1>
+      <div id="receipt-order-id" class="rc-num" style="font-family:var(--rc-serif);font-size:16px;margin-top:8px;">№0000</div>
+     </div>
+    </div>
+    <!-- Крафтовый билет: время | способ и адрес -->
+    <div class="rc-ticket">
+     <div style="min-width:0;">
+      <div id="receipt-when-label" style="font-size:13px;font-weight:600;">Заберите сегодня</div>
+      <div id="receipt-when" class="rc-num" style="font-family:var(--rc-serif);font-size:50px;font-weight:700;line-height:1.02;letter-spacing:-.01em;margin:4px 0 2px;white-space:nowrap;">—</div>
+      <div id="receipt-when-sub" style="font-family:var(--rc-serif);font-size:15px;"></div>
+     </div>
+     <div style="width:1px;align-self:stretch;background:rgba(154,106,46,.55);"></div>
+     <div style="min-width:0;display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:9px;">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24140a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
+       <span id="receipt-kind" style="font-size:14px;font-weight:600;">Самовывоз</span>
+      </div>
+      <button id="receipt-route-btn" type="button" data-action="openReceiptRoute" class="rc-place" aria-label="Открыть маршрут">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B8862B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 22s7-7.75 7-13a7 7 0 10-14 0c0 5.25 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
+       <span style="min-width:0;">
+        <span id="receipt-place" style="display:block;font-size:14px;font-weight:600;line-height:1.25;">ул. Ленина, 74</span>
+        <span id="receipt-place-label" style="display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--rc-muted);margin-top:2px;"><span id="receipt-place-label-text">Витебск</span><svg id="receipt-route-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#B8862B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+       </span>
+      </button>
+     </div>
+    </div>
+    <!-- Состав -->
+    <button type="button" data-action="toggleReceiptItems" aria-expanded="false" id="receipt-items-toggle" style="width:100%;display:flex;align-items:center;gap:10px;margin-top:8px;padding:14px 4px;background:none;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:left;color:inherit;">
+     <span style="flex:1;"><span style="font-size:17px;font-weight:600;">Состав заказа</span> <span id="receipt-items-count" style="font-size:14px;font-weight:500;color:var(--rc-muted);margin-left:4px;"></span></span>
+     <svg id="receipt-items-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#24140a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .25s cubic-bezier(.23,1,.32,1);" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div id="receipt-items" style="display:none;padding:0 4px 10px;"></div>
+    <div style="height:0;border-top:1.5px dashed #D9CCB8;margin:0 4px;"></div>
+    <!-- Оплата | Итого-марка -->
+    <div style="display:grid;grid-template-columns:1fr 1px 1fr;gap:16px;align-items:center;padding:16px 4px 4px;">
      <div style="text-align:center;">
-      <div style="font-family:var(--rc-serif);font-weight:700;font-size:15px;letter-spacing:.32em;padding-left:.32em;">МАМИН ХЛЕБ</div>
-      <div style="font-size:8px;font-weight:600;letter-spacing:.5em;padding-left:.5em;margin-top:5px;">ПЕКАРНЯ</div>
+      <div style="font-size:13px;font-weight:500;color:var(--rc-muted);">Оплата</div>
+      <div id="receipt-payment-method" style="font-size:16px;font-weight:600;margin-top:3px;">При получении</div>
      </div>
-     <button type="button" class="rc-close" data-action="closeReceipt" aria-label="Закрыть">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#24140a" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-     </button>
-    </div>
-    <!-- Стеклянная карточка -->
-    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px 20px 24px;">
-     <div class="rc-glass" style="width:fit-content;max-width:100%;margin:0 auto;padding:18px 26px 16px;text-align:center;border-radius:26px;">
-      <svg class="rc-check" width="38" height="38" viewBox="0 0 48 48" style="display:block;margin:0 auto;" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="22.5" stroke="#fff" stroke-width="1.6"/><path d="M15 24.5l6 6 12-13" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <h1 id="receipt-title" style="font-family:var(--rc-serif);font-weight:400;font-size:32px;line-height:1.1;color:#fff;margin:10px 0 4px;white-space:nowrap;text-shadow:0 1px 12px rgba(61,31,10,.25);">Заказ принят</h1>
-      <div id="receipt-order-id" class="rc-num" style="font-family:var(--rc-serif);font-size:17px;color:rgba(255,255,255,.88);text-shadow:0 1px 10px rgba(61,31,10,.25);">№0000</div>
+     <div style="width:1px;align-self:stretch;background:var(--rc-line);"></div>
+     <div class="rc-stamp">
+      <div style="position:relative;z-index:1;font-size:13px;font-weight:500;color:#5a3d12;">Итого</div>
+      <div id="receipt-total" class="rc-num" style="position:relative;z-index:1;font-family:var(--rc-serif);font-size:28px;font-weight:700;line-height:1.1;white-space:nowrap;color:#2a1806;">0.00</div>
      </div>
     </div>
-    </div>
-    <!-- Лист с деталями -->
-    <div style="flex:1 0 auto;display:flex;flex-direction:column;">
-     <div class="rc-sheet" style="flex:1 0 auto;">
-      <!-- Время + QR -->
-      <div style="display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:20px;text-align:center;">
-       <div style="min-width:0;">
-        <div id="receipt-when-label" style="font-size:17px;font-weight:500;">Заберите сегодня</div>
-        <div id="receipt-when" class="rc-num" style="font-family:var(--rc-serif);font-size:60px;font-weight:400;line-height:1;letter-spacing:-.02em;margin:6px 0 8px;white-space:nowrap;">—</div>
-        <div id="receipt-when-sub" style="font-size:15px;font-weight:500;color:#5b4a3a;"></div>
-       </div>
-       <div style="width:1px;align-self:stretch;background:var(--rc-line);"></div>
-       <div style="min-width:0;text-align:center;">
-        <div style="display:inline-block;padding:8px;border-radius:16px;background:#fff;border:1px solid var(--rc-line);">
-         <div id="receipt-qr" style="width:88px;height:88px;" role="img" aria-label="QR-код заказа"></div>
-        </div>
-        <div id="receipt-qr-caption" style="font-size:11px;font-weight:500;line-height:1.3;color:var(--rc-muted);margin-top:6px;">Покажите код при получении</div>
-       </div>
-      </div>
-      <!-- Способ и адрес -->
-      <div style="display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:20px;margin-top:22px;padding-bottom:18px;border-bottom:1px solid var(--rc-line);">
-       <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#24140a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
-        <span id="receipt-kind" style="font-size:15px;font-weight:600;">Самовывоз</span>
-       </div>
-       <div style="width:1px;align-self:stretch;background:var(--rc-line);"></div>
-       <button id="receipt-route-btn" type="button" data-action="openReceiptRoute" class="rc-place" aria-label="Открыть маршрут" style="justify-content:center;">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#24140a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 22s7-7.75 7-13a7 7 0 10-14 0c0 5.25 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
-        <span style="min-width:0;">
-         <span id="receipt-place" style="display:block;font-size:15px;font-weight:600;line-height:1.25;">ул. Ленина, 74</span>
-         <span id="receipt-place-label" style="display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--rc-muted);margin-top:2px;"><span id="receipt-place-label-text">Витебск</span><svg id="receipt-route-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
-        </span>
-       </button>
-      </div>
-      <!-- Состав -->
-      <div style="margin-top:18px;">
-       <div id="receipt-items-strip" class="rc-strip"></div>
-       <div id="receipt-items" style="display:none;"></div>
-       <button type="button" data-action="toggleReceiptItems" aria-expanded="false" id="receipt-items-toggle" style="display:none;margin-top:6px;padding:8px 0;background:none;border:none;color:var(--rc-muted);font:500 13px var(--rc-sans);cursor:pointer;">Свернуть <span id="receipt-items-count"></span></button>
-      </div>
-      <!-- QR, оплата, итог -->
-      <div class="rc-card" style="display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:20px;margin-top:18px;padding:18px 20px;text-align:center;">
-       <div style="min-width:0;">
-        <div style="font-size:13px;font-weight:500;color:var(--rc-muted);">Оплата</div>
-        <div id="receipt-payment-method" style="font-size:16px;font-weight:600;margin-top:3px;">При получении</div>
-       </div>
-       <div style="width:1px;align-self:stretch;background:var(--rc-line);"></div>
-       <div style="min-width:0;">
-        <div style="font-size:13px;font-weight:500;color:var(--rc-muted);">Итого</div>
-        <div id="receipt-total" class="rc-num" style="font-family:var(--rc-serif);font-size:32px;font-weight:700;line-height:1.1;white-space:nowrap;margin-top:2px;">0.00</div>
-       </div>
-      </div>
-      <div style="height:max(env(safe-area-inset-bottom,0px),8px);"></div>
-     </div>
-    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;font-size:12px;font-weight:600;color:#8a6a2a;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.2"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M18 18h2.5v2.5"/></svg><span id="receipt-qr-caption">Код для получения — кнопка QR внизу</span></div>
    </div>
   </div>
 
@@ -2067,6 +2117,7 @@
           allScreens[_i].style.transition = '';
         }
         var targetScreen = document.getElementById('screen-' + screenName);
+        _syncTabbar(screenName);
         if (targetScreen) {
           var flexScreens = ['product', 'cart', 'checkout', 'receipt', 'preorder', 'bestsellers'];
           if (flexScreens.indexOf(screenName) !== -1) {
@@ -2757,6 +2808,7 @@
       const suggSection = document.getElementById('cart-suggestions-section');
       const infoBlock = document.getElementById('cart-info-block');
       if (cart.length === 0) {
+        _renderLastOrderCard();
         itemsContainer.innerHTML = '';
         emptyState.style.display = 'flex';
         emptyState.style.flexDirection = 'column';
@@ -3079,7 +3131,8 @@
       const hh = getHappyHour();
       let banner = document.getElementById('happy-hour-banner');
       if (!banner) return;
-      if (hh.active) {
+      // Заменена «умной» плашкой (smart-bar), которая сама розовеет в счастливый час
+      if (false && hh.active) {
         banner.style.display = 'flex';
         document.getElementById('hh-timer').textContent = hh.minLeft + ' мин';
       } else {
@@ -3091,6 +3144,7 @@
     let _lastHappyHourActive = getHappyHour().active;
     setInterval(() => {
       updateHappyHourBanner();
+      _renderSmartBar();
       const nowActive = getHappyHour().active;
       if (nowActive !== _lastHappyHourActive) {
         _lastHappyHourActive = nowActive;
@@ -3445,12 +3499,9 @@
 
     function _fillReceiptCommon(orderId, cartSnapshot, total, isDelivery) {
       var num = _displayNum(orderId);
-      document.getElementById('receipt-order-id').textContent = '№' + num;
+      document.getElementById('receipt-order-id').textContent = '№' + num + ' · сегодня в ' + _hhmm(new Date());
       document.getElementById('receipt-total').innerHTML = total.toFixed(2) + BYN;
       _renderReceiptQr(num);
-      document.getElementById('receipt-qr-caption').textContent = isDelivery
-        ? 'Покажите код курьеру'
-        : 'Покажите код при получении';
       var n = cartSnapshot.length;
       document.getElementById('receipt-items-count').textContent = '· ' + n + ' ' + _plural(n, 'позиция', 'позиции', 'позиций');
       // Заглушка в той же гамме для товаров без фото (не эмодзи)
@@ -3458,15 +3509,10 @@
       document.getElementById('receipt-items').innerHTML = cartSnapshot.map(function (item) {
         var nameStr = escHtml(item.product_name);
         if (item.selected_size) nameStr += ' (' + escHtml(item.selected_size) + ')';
-        var qty = item.quantity > 1 ? ' <span class="rc-num" style="color:#C9A227;font-weight:600;">×' + item.quantity + '</span>' : '';
-        var src = productImages[item.product_id];
-        var thumb = src
-          ? '<img src="' + escHtml(src) + '" alt="" loading="lazy" data-fb-html="' + escHtml(THUMB_PH) + '">'
-          : THUMB_PH;
         return '<div class="rc-row">'
-          + '<div class="rc-thumb">' + thumb + '</div>'
-          + '<div class="rc-row-main"><span style="flex:1;min-width:0;line-height:1.3;padding:12px 0;">' + nameStr + qty + '</span>'
-          + '<span class="rc-num" style="white-space:nowrap;color:#6b5a48;">' + (item.price * item.quantity).toFixed(2) + BYN + '</span></div>'
+          + '<span class="rc-num">' + item.quantity + ' ×</span>'
+          + '<span style="line-height:1.35;">' + nameStr + '</span>'
+          + '<span class="rc-num" style="white-space:nowrap;">' + (item.price * item.quantity).toFixed(2) + BYN + '</span>'
           + '</div>';
       }).join('');
       // Свёрнутый вид: до 4 плиток с фото; если позиций больше — 3 фото и «+N»
@@ -3481,7 +3527,8 @@
       if (cartSnapshot.length > 4) {
         strip += '<button type="button" class="rc-tile rc-num" data-action="toggleReceiptItems" aria-label="Показать весь состав">+' + (cartSnapshot.length - 3) + '</button>';
       }
-      document.getElementById('receipt-items-strip').innerHTML = strip;
+      var stripEl = document.getElementById('receipt-items-strip');
+      if (stripEl) stripEl.innerHTML = strip;
       _setReceiptItemsOpen(false);
     }
 
@@ -3492,7 +3539,6 @@
       if (list) list.style.display = open ? 'block' : 'none';
       var strip = document.getElementById('receipt-items-strip');
       if (strip) strip.style.display = open ? 'none' : '';
-      if (btn) btn.style.display = open ? '' : 'none';
       if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'none';
     }
@@ -3537,20 +3583,37 @@
         var mins = parseInt(pickupTime, 10) || 20;
         document.getElementById('receipt-when-label').textContent = 'Заберите сегодня';
         document.getElementById('receipt-when').textContent = _hhmm(new Date(now + mins * 60000));
-        document.getElementById('receipt-when').style.fontSize = '60px';
+        document.getElementById('receipt-when').style.fontSize = '50px';
         document.getElementById('receipt-when-sub').textContent = 'Через ' + mins + ' ' + _plural(mins, 'минуту', 'минуты', 'минут');
         _setReceiptPlace('Самовывоз', 'Витебск', BAKERY_STREET, true);
         _setReceiptPayment('Оплата в пекарне', 'При получении');
       } else {
         document.getElementById('receipt-when-label').textContent = 'Привезём сегодня';
         document.getElementById('receipt-when').textContent = _hhmm(new Date(now + 30 * 60000)) + '–' + _hhmm(new Date(now + 40 * 60000));
-        document.getElementById('receipt-when').style.fontSize = '26px';
+        document.getElementById('receipt-when').style.fontSize = '28px';
         document.getElementById('receipt-when-sub').textContent = 'Через 30–40 минут';
         _setReceiptPlace('Доставка', 'Адрес доставки', address || '—', false);
         var pm = paymentMethod === 'card' ? 'Картой курьеру' : paymentMethod === 'cash' ? 'Наличными курьеру' : 'Курьеру при получении';
         _setReceiptPayment(pm, pm);
       }
-      showScreen('receipt');
+      _saveActiveOrder({
+        num: _displayNum(orderId),
+        whenLabel: isDelivery ? 'Привезём' : 'Заберите к',
+        when: document.getElementById('receipt-when').textContent,
+        place: isDelivery ? (address || '') : BAKERY_STREET
+      });
+      _openReceiptModal();
+    }
+
+    function _openReceiptModal() {
+      showScreen('main');                       // Главная и панель остаются под окном
+      var el = document.getElementById('screen-receipt');
+      if (!el) return;
+      el.style.display = 'flex';
+      if (!el._bgClose) {                        // тап по затемнению — закрыть
+        el._bgClose = true;
+        el.addEventListener('click', function (e) { if (e.target === el) closeReceipt(); });
+      }
       _playReceipt();
     }
 
@@ -3565,7 +3628,7 @@
     function _playReceipt() {
       var el = document.getElementById('screen-receipt');
       if (!el) return;
-      el.classList.remove('rc-play');
+      el.classList.remove('rc-play', 'rc-ready');
       void el.offsetWidth; // перезапуск анимации — один пересчёт до старта
       el.classList.add('rc-play');
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3579,10 +3642,10 @@
         if (el.getAnimations) el.getAnimations({ subtree: true }).forEach(function (a) { a.finish(); });
       };
       el.addEventListener('pointerdown', skip, { once: true });
-      var sheet = el.querySelector('.rc-sheet');
-      if (sheet) sheet.addEventListener('animationend', function () {
-        el.removeEventListener('pointerdown', skip);
-      }, { once: true });
+      var sheet = el.querySelector('.rc-modal');
+      var ready = function () { el.classList.add('rc-ready'); el.removeEventListener('pointerdown', skip); };
+      if (reduce || !sheet) ready();
+      else sheet.addEventListener('animationend', function (e) { if (e.target === sheet) ready(); });
     }
 
     function updatePreorderDateDisplay(input) {
@@ -3611,6 +3674,258 @@
     }
 
     // ── Floating cart ──────────────────────────────────────────────────────────
+    // ── Нижняя панель: видна на «Главной», «Корзине» и «Профиле» ──────────
+    var TAB_ORDER = ['main', 'preorder', 'cart', 'profile'];
+    function _syncTabbar(screenName) {
+      var bar = document.getElementById('tabbar');
+      if (!bar) return;
+      var idx = TAB_ORDER.indexOf(screenName);
+      bar.classList.toggle('on', idx !== -1);
+      if (screenName === 'main') _renderSmartBar();
+      document.body.classList.toggle('tabbar-on', idx !== -1);
+      if (idx === -1) return;
+      var items = bar.querySelectorAll('.tabbar-item');
+      for (var i = 0; i < items.length; i++) {
+        items[i].classList.toggle('active', i === idx);
+        if (i === idx) items[i].setAttribute('aria-current', 'page'); else items[i].removeAttribute('aria-current');
+      }
+      var pill = document.getElementById('tabbar-pill');
+      if (pill) pill.style.transform = 'translateX(' + [0, 72, 206, 278][idx] + 'px)';
+      if (screenName === 'profile') {
+        var n = (document.getElementById('user-greeting-name') || {}).textContent || '';
+        n = n.trim();
+        if (n) {
+          document.getElementById('lk-name').textContent = n;
+          document.getElementById('lk-avatar').textContent = n.charAt(0).toUpperCase();
+        }
+      }
+    }
+    // ── QR в панели: код активного заказа (позже — карта лояльности) ──────
+    var ACTIVE_ORDER_KEY = 'mh_active_order';
+    function _saveActiveOrder(o) {
+      try { localStorage.setItem(ACTIVE_ORDER_KEY, JSON.stringify(Object.assign({ ts: Date.now() }, o))); } catch (e) {}
+      _syncQrDot();
+      _renderSmartBar();
+    }
+    function _getActiveOrder() {
+      try {
+        var o = JSON.parse(localStorage.getItem(ACTIVE_ORDER_KEY) || 'null');
+        // Статус выдачи Mini App не знает — показываем заказ 24 ч (предзаказ — 3 дня)
+        var ttl = (o && o.preorder ? 72 : 24) * 3600 * 1000;
+        if (o && o.num && Date.now() - o.ts < ttl) return o;
+      } catch (e) {}
+      return null;
+    }
+    function _isCancelled(o) { var s = String((o && o.status) || '').toLowerCase(); return s.indexOf('отмен') === 0 || s.indexOf('отклон') === 0; }
+    function _syncQrDot() {
+      var d = document.getElementById('tabbar-qr-dot');
+      var o = _getActiveOrder();
+      if (d) d.style.display = (o && !_isCancelled(o)) ? 'block' : 'none';
+    }
+    function openQrSheet() {
+      var o = _getActiveOrder();
+      if (o && _isCancelled(o)) o = null;
+      var body = document.getElementById('qr-sheet-body');
+      if (!body) return;
+      if (o) {
+        body.innerHTML =
+          '<div style="font-size:15px;color:rgba(60,60,67,.6);margin-top:4px;">Покажите код при получении</div>'
+          + '<div id="qr-sheet-code" style="width:210px;height:210px;margin:20px auto 16px;padding:12px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(60,60,67,.12);box-sizing:content-box;"></div>'
+          + '<div style="font-size:28px;font-weight:700;color:#1c1c1e;font-variant-numeric:tabular-nums;">№' + escHtml(o.num) + '</div>'
+          + '<div style="font-size:15px;color:rgba(60,60,67,.6);margin-top:4px;">' + escHtml(o.whenLabel || '') + ' ' + escHtml(o.when || '') + ' · ' + escHtml(o.place || '') + '</div>';
+        var box = document.getElementById('qr-sheet-code');
+        if (typeof qrcode === 'function') {
+          try {
+            qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+            var qr = qrcode(0, 'M');
+            qr.addData(_crmOrderUrl ? _crmOrderUrl + encodeURIComponent(o.num) : 'Мамин Хлеб · заказ №' + o.num);
+            qr.make();
+            var n = qr.getModuleCount(), path = '';
+            for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) path += 'M' + c + ' ' + r + 'h1v1h-1z';
+            box.innerHTML = '<svg viewBox="-1 -1 ' + (n + 2) + ' ' + (n + 2) + '" width="210" height="210" shape-rendering="crispEdges" role="img" aria-label="QR-код заказа"><path fill="#1c1c1e" d="' + path + '"/></svg>';
+          } catch (e) {}
+        }
+      } else {
+        body.innerHTML =
+          '<div style="width:72px;height:72px;margin:22px auto 14px;border-radius:20px;background:rgba(201,162,39,.12);display:flex;align-items:center;justify-content:center;color:#B8901F;">'
+          + '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.2"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M18 18h2.5v2.5"/></svg></div>'
+          + '<div style="font-size:17px;font-weight:600;color:#1c1c1e;">Активных заказов нет</div>'
+          + '<div style="font-size:15px;color:rgba(60,60,67,.6);margin-top:6px;line-height:1.4;">После оформления здесь появится код<br>для получения заказа</div>';
+      }
+      document.getElementById('qr-sheet-bg').classList.add('on');
+      document.getElementById('qr-sheet').classList.add('on');
+      try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) Telegram.WebApp.HapticFeedback.impactOccurred('light'); } catch (e) {}
+    }
+    function closeQrSheet() {
+      document.getElementById('qr-sheet-bg').classList.remove('on');
+      document.getElementById('qr-sheet').classList.remove('on');
+    }
+
+    // ── «Умная» плашка на Главной ────────────────────────────────────────
+    var SB_ICONS = {
+      qr: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.2"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M18 18h2.5v2.5"/></svg>',
+      clock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+      sun: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18a7 7 0 0 1 14 0"/><path d="M3 21h18M12 4v3M4.9 9.9l2.1 2.1M19.1 9.9 17 12"/></svg>',
+      x: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+      gift: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5c-1.5-3-5-3.5-5-1.5S10 8.5 12 8.5zM12 8.5c1.5-3 5-3.5 5-1.5S14 8.5 12 8.5z"/></svg>'
+    };
+    var _smartBarAction = null;
+    function _fmtLeft(min) {
+      var h = Math.floor(min / 60), m = min % 60;
+      return (h ? h + ' ч ' : '') + (m ? m + ' мин' : (h ? '' : '0 мин'));
+    }
+    function _renderSmartBar() {
+      var bar = document.getElementById('smart-bar');
+      if (!bar) return;
+      var s;
+      var order = _getActiveOrder();
+      // Минск = UTC+3, как в getHappyHour()
+      var msk = new Date(Date.now() + 3 * 3600 * 1000);
+      var day = msk.getUTCDay(), mins = msk.getUTCHours() * 60 + msk.getUTCMinutes();
+      var win = (day === 0 || day === 6) ? HAPPY_HOUR_SCHEDULE.weekend : HAPPY_HOUR_SCHEDULE.weekday;
+      var hhStart = win.start * 60, hhEnd = win.end * 60;
+      var pct = Math.round(_hhDiscount * 100);
+      var end = String(win.end).padStart(2, '0') + ':00';
+      if (order) {
+        s = _orderStatusState(order);
+      } else if (mins >= hhStart && mins < hhEnd) {
+        s = { icon: 'clock', title: 'Счастливый час · −' + pct + '%', sub: 'На выпечку до ' + end + ' · осталось ' + _fmtLeft(hhEnd - mins), act: 'hh' };
+      } else if (mins >= hhStart - 180 && mins < hhStart) {
+        s = { icon: 'clock', title: 'Счастливый час через ' + _fmtLeft(hhStart - mins), sub: '−' + pct + '% на выпечку с ' + String(win.start).padStart(2, '0') + ':00', act: 'hh' };
+      } else if (mins >= hhEnd) {
+        s = { icon: 'sun', title: 'Завтрак к утру?', sub: 'Оформите предзаказ на завтра', act: 'preorder' };
+      } else {
+        s = { icon: 'gift', title: 'Приведи друга', sub: 'Подарок вам обоим', act: 'referral' };
+      }
+      var hhLive = s.act === 'hh' && mins >= hhStart && mins < hhEnd;
+      var tone = s.tone || (hhLive ? 'pink' : 'gold');
+      hhLive = tone !== 'gold';   // белый текст на цветном фоне
+      var TONES = {
+        gold:  ['#F5C840', 'rgba(220,170,30,0.38)'],
+        pink:  ['linear-gradient(90deg,#E05252,#F08080)', 'rgba(224,82,82,0.38)'],
+        green: ['linear-gradient(90deg,#2E9E5B,#4CC17A)', 'rgba(46,158,91,0.38)'],
+        red:   ['linear-gradient(90deg,#B83A3A,#D45B5B)', 'rgba(184,58,58,0.35)']
+      };
+      bar.style.background = TONES[tone][0];
+      bar.style.boxShadow = '0 4px 16px ' + TONES[tone][1];
+      var stepsEl = document.getElementById('smart-bar-steps');
+      if (stepsEl) {
+        if (s.steps) {
+          stepsEl.style.display = 'block';
+          stepsEl.innerHTML = _stepsHTML(s.steps, s.stepIdx, hhLive);
+        } else { stepsEl.style.display = 'none'; stepsEl.innerHTML = ''; }
+      }
+      document.getElementById('smart-bar-title').style.color = hhLive ? '#fff' : '#3d1f0a';
+      document.getElementById('smart-bar-sub').style.color = hhLive ? 'rgba(255,255,255,.9)' : '#7a4e1a';
+      document.getElementById('smart-bar-icon').style.color = hhLive ? '#fff' : '#6b4208';
+      document.getElementById('smart-bar-icon').style.background = hhLive ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.45)';
+      bar.lastElementChild.style.stroke = hhLive ? '#fff' : '#7a4e1a';
+      document.getElementById('smart-bar-icon').innerHTML = SB_ICONS[s.icon];
+      document.getElementById('smart-bar-title').textContent = s.title;
+      document.getElementById('smart-bar-sub').textContent = s.sub;
+      bar.setAttribute('aria-label', s.title + '. ' + s.sub);
+      _smartBarAction = s.act;
+    }
+    // ── Статус активного заказа (реальный, из CRM через /api/orders/history) ─
+    var ORDER_FLOW = {
+      pickup:   ['Оформлен', 'Готовится', 'Готов'],
+      delivery: ['Оформлен', 'Готовится', 'Готов', 'В пути']
+    };
+    function _orderStatusState(order) {
+      var st = String(order.status || 'Новый').toLowerCase();
+      var delivery = order.whenLabel === 'Привезём';
+      var flow = delivery ? ORDER_FLOW.delivery : ORDER_FLOW.pickup;
+      var when = (order.whenLabel || '') + ' ' + (order.when || '');
+      if (st.indexOf('отмен') === 0 || st.indexOf('отклон') === 0) {
+        return { icon: 'x', tone: 'red', title: 'Заказ №' + order.num + ' отменён', sub: 'Подробности — в чате с ботом · скрыть', act: 'dismiss' };
+      }
+      var idx = 0;
+      if (st === 'принят') idx = 1;
+      else if (st === 'готов') idx = 2;
+      else if (st === 'в доставке') idx = 3;
+      if (idx === 2 && !delivery) {
+        return { icon: 'qr', tone: 'green', title: 'Заказ №' + order.num + ' готов!', sub: 'Можно забирать · показать код', act: 'qr', steps: flow, stepIdx: idx };
+      }
+      var titles = ['Заказ №' + order.num + ' оформлен', 'Заказ №' + order.num + ' готовится', 'Заказ №' + order.num + ' собран', 'Курьер в пути'];
+      return { icon: 'qr', title: titles[idx], sub: when + ' · показать код', act: 'qr', steps: flow, stepIdx: idx };
+    }
+    function _stepsHTML(steps, cur, onColor) {
+      var done = onColor ? '#fff' : '#3d1f0a', todo = onColor ? 'rgba(255,255,255,.35)' : 'rgba(61,31,10,.18)';
+      var lblOn = onColor ? '#fff' : '#3d1f0a', lblOff = onColor ? 'rgba(255,255,255,.7)' : 'rgba(61,31,10,.5)';
+      var bars = '', labels = '';
+      for (var i = 0; i < steps.length; i++) {
+        bars += '<span style="flex:1;height:4px;border-radius:2px;background:' + (i <= cur ? done : todo) + ';"></span>';
+        labels += '<span style="flex:1;font-size:10px;font-weight:' + (i === cur ? 700 : 600) + ';color:' + (i <= cur ? lblOn : lblOff) + ';">' + steps[i] + '</span>';
+      }
+      return '<span style="display:flex;gap:4px;">' + bars + '</span><span style="display:flex;gap:4px;margin-top:4px;">' + labels + '</span>';
+    }
+    var _statusPollBusy = false;
+    function _pollOrderStatus() {
+      var order = _getActiveOrder();
+      if (!order || _statusPollBusy || typeof _tgInitData === 'undefined' || !_tgInitData) return;
+      _statusPollBusy = true;
+      fetch('/api/orders/history', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tgInitData: _tgInitData }) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var list = d && d.orders;
+          if (!list) return;
+          var row = list.find(function (o) { return String(o.orderNumber) === String(order.num); });
+          if (!row) return;
+          var st = String(row.status || '').toLowerCase();
+          if (['выдан', 'доставлен', 'выполнен'].indexOf(st) !== -1) {
+            try { localStorage.removeItem(ACTIVE_ORDER_KEY); } catch (e) {}   // заказ завершён — плашка и точка на QR уходят
+          } else if (st !== String(order.status || '').toLowerCase()) {
+            var fresh = Object.assign({}, order, { status: row.status });
+            try { localStorage.setItem(ACTIVE_ORDER_KEY, JSON.stringify(fresh)); } catch (e) {}
+            if (st === 'готов') {
+              try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) Telegram.WebApp.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+            }
+          }
+          _syncQrDot();
+          _renderSmartBar();
+        })
+        .catch(function () {})
+        .then(function () { _statusPollBusy = false; });
+    }
+    // Опрос только пока есть активный заказ и приложение на экране
+    setInterval(function () { if (document.visibilityState === 'visible') _pollOrderStatus(); }, 20000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') _pollOrderStatus(); });
+
+    function smartBarTap() {
+      if (_smartBarAction === 'dismiss') { try { localStorage.removeItem(ACTIVE_ORDER_KEY); } catch (e) {} _syncQrDot(); _renderSmartBar(); return; }
+      if (_smartBarAction === 'qr') openQrSheet();
+      else if (_smartBarAction === 'preorder') showScreen('preorder');
+      else if (_smartBarAction === 'referral') showScreen('referral');
+      else if (_smartBarAction === 'hh') {
+        var g = document.getElementById('products-grid');
+        if (g && g.scrollIntoView) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    setInterval(function () {
+      var mainEl = document.getElementById('screen-main');
+      if (mainEl && mainEl.style.display !== 'none') _renderSmartBar();
+    }, 60000);
+
+    function _setTabbarBadge(count) {
+      var b = document.getElementById('tabbar-badge');
+      if (!b) return;
+      b.textContent = count > 99 ? '99+' : String(count);
+      b.style.display = count > 0 ? 'flex' : 'none';
+    }
+    document.addEventListener('click', function (e) {
+      var item = e.target.closest && e.target.closest('.tabbar-item');
+      if (!item) return;
+      var tab = item.getAttribute('data-tab');
+      if (item.classList.contains('active')) {
+        // повторное нажатие на активную вкладку — прокрутка наверх, как в iOS
+        var sc = document.getElementById('screen-' + tab);
+        if (sc && sc.scrollTo) sc.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (err) {}
+      showScreen(tab);
+    });
+
     function updateFloatingCart() {
       const floatingCartBtn = document.getElementById('floating-cart-btn');
       const badge = document.getElementById('float-cart-badge');
@@ -3618,6 +3933,7 @@
       const emptyState = document.getElementById('float-cart-empty');
       let count = 0, total = 0;
       for (let ci = 0; ci < cart.length; ci++) { count += cart[ci].quantity; total += cart[ci].price * cart[ci].quantity; }
+      _setTabbarBadge(count);
       const onMain = document.getElementById('screen-main')?.style.display !== 'none';
       if (count === 0 || !onMain) {
         floatingCartBtn.style.transform = 'scale(0)';
@@ -4204,12 +4520,12 @@
       var m = /^(\d{4})-(\d{2})-(\d{2}) в (\d{1,2}:\d{2})$/.exec(time || '');
       document.getElementById('receipt-when-label').textContent = m ? 'Заберите ' + m[3] + '.' + m[2] : 'Заберите';
       document.getElementById('receipt-when').textContent = m ? m[4] : (time || '—');
-      document.getElementById('receipt-when').style.fontSize = '60px';
+      document.getElementById('receipt-when').style.fontSize = '50px';
       document.getElementById('receipt-when-sub').textContent = 'Предзаказ';
       _setReceiptPlace('Предзаказ', 'Витебск', BAKERY_STREET, true);
       _setReceiptPayment('Оплата в пекарне', 'При получении');
-      showScreen('receipt');
-      _playReceipt();
+      _saveActiveOrder({ num: _displayNum(orderId), whenLabel: 'Предзаказ', when: (m ? m[3] + '.' + m[2] + ' в ' + m[4] : (time || '')), place: BAKERY_STREET, preorder: true });
+      _openReceiptModal();
       showToast(`Предзаказ принят! Номер: ${_displayNum(orderId)}`, '🌅');
     }
 
@@ -4406,6 +4722,35 @@
       var overlay = document.getElementById('order-history-overlay');
       if (overlay) overlay.style.display = 'none';
     }
+    // Пустая корзина: карточка последнего заказа с кнопкой «Повторить»
+    function _renderLastOrderCard() {
+      var box = document.getElementById('cart-last-order');
+      if (!box) return;
+      var history = [];
+      try { history = JSON.parse(localStorage.getItem('mh_order_history') || '[]'); } catch (e) {}
+      var last = history[0];
+      if (!last || !last.items || !last.items.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      var names = last.items.slice(0, 3).map(function (i) {
+        return escHtml(i.product_name) + (i.quantity > 1 ? ' ×' + i.quantity : '');
+      }).join(', ');
+      var more = last.items.length > 3 ? ' и ещё ' + (last.items.length - 3) : '';
+      var total = last.items.reduce(function (s, i) { return s + i.price * i.quantity; }, 0);
+      box.innerHTML =
+        '<div style="background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 8px 26px rgba(45,21,5,.08),0 1px 3px rgba(45,21,5,.05);">'
+        + '<div style="font:600 12px Montserrat,sans-serif;color:#a07850;">Ваш прошлый заказ · ' + escHtml(last.date || '') + '</div>'
+        + '<div style="font:600 15px Montserrat,sans-serif;color:#2d1505;line-height:1.4;margin-top:6px;">' + names + more + '</div>'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;">'
+        + '<div style="font:700 18px Montserrat,sans-serif;color:#2d1505;font-variant-numeric:tabular-nums;">' + total.toFixed(2) + BYN + '</div>'
+        + '<button type="button" data-action="repeatLastOrder" style="padding:11px 18px;border:none;border-radius:14px;background:linear-gradient(90deg,#C9A227,#E8B430);color:#fff;font:700 14px Montserrat,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">Повторить</button>'
+        + '</div></div>';
+      box.style.display = 'block';
+    }
+    function repeatLastOrder() {
+      var history = [];
+      try { history = JSON.parse(localStorage.getItem('mh_order_history') || '[]'); } catch (e) {}
+      if (history[0]) repeatOrder(history[0].id);
+    }
+
     function repeatOrder(historyId) {
       var history = [];
       try { history = JSON.parse(localStorage.getItem('mh_order_history') || '[]'); } catch(e) {}
@@ -4555,6 +4900,10 @@
     }
     // ── Start ──────────────────────────────────────────────────────────────────
     initApp();
+    _syncTabbar('main');
+    _syncQrDot();
+    _renderSmartBar();
+    _pollOrderStatus();
 
     // ── Делегированные обработчики кликов/форм/инпутов (CSP-совместимые) ─────────
     (function () {
@@ -4590,6 +4939,10 @@
         closeReviewForm:        function ()      { closeReviewForm(); },
         setRating:              function (el)    { setRating(+el.dataset.arg); },
         showOrderHistory:       function ()      { showOrderHistory(); },
+        repeatLastOrder:        function ()      { repeatLastOrder(); },
+        openQrSheet:            function ()      { openQrSheet(); },
+        smartBarTap:            function ()      { smartBarTap(); },
+        closeQrSheet:           function ()      { closeQrSheet(); },
         closeOrderHistory:      function ()      { closeOrderHistory(); },
       };
       document.addEventListener('click', function (e) {
