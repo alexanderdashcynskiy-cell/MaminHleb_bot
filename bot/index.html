@@ -1001,13 +1001,13 @@
    #screen-receipt{--rc-ink:#24140a;--rc-muted:#8a7357;--rc-line:#E9E1D5;--rc-gold:#C9A227;--rc-gold-ink:#9A7A16;--rc-panel:#F6EBD8;--rc-paper:#FFFEFB;--rc-serif:'Playfair Receipt','Playfair Display',serif;--rc-sans:'Montserrat Receipt','Montserrat',sans-serif;font-family:var(--rc-sans);color:var(--rc-ink);background:radial-gradient(120% 55% at 50% 0%,#FBF7F1 0%,#F1EBE3 60%,#ECE4DA 100%)}
    #screen-receipt .rc-num{font-variant-numeric:lining-nums tabular-nums}
    /* Аппарат: статичные градиенты, не анимируются */
-   #screen-receipt .rc-printer{position:relative;z-index:2;height:74px;margin:0 10px;border-radius:24px;background:linear-gradient(180deg,#FCF8F1 0%,#F3EADC 62%,#EADFCC 100%);box-shadow:0 18px 36px rgba(61,31,10,.12),0 4px 10px rgba(61,31,10,.06),inset 0 1px 0 #fff,inset 0 -6px 12px rgba(61,31,10,.06)}
-   #screen-receipt .rc-led{position:absolute;top:14px;right:20px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(201,162,39,.25),0 0 6px 2px rgba(255,255,255,.9)}
+   #screen-receipt .rc-printer{position:relative;z-index:2;height:150px;margin:0 10px;border-radius:28px;text-align:center;padding-top:14px;background:linear-gradient(180deg,#FCF8F1 0%,#F3EADC 62%,#EADFCC 100%);box-shadow:0 18px 36px rgba(61,31,10,.12),0 4px 10px rgba(61,31,10,.06),inset 0 1px 0 #fff,inset 0 -6px 12px rgba(61,31,10,.06)}
+   #screen-receipt .rc-led{position:absolute;top:54px;right:22px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(201,162,39,.25),0 0 6px 2px rgba(255,255,255,.9)}
    #screen-receipt .rc-led::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:radial-gradient(circle,#F5CF55 0%,rgba(245,207,85,.55) 45%,transparent 70%);opacity:0}
-   #screen-receipt .rc-slot{position:absolute;left:16px;right:16px;bottom:22px;height:24px;border-radius:13px;background:linear-gradient(180deg,#FAE7A4 0%,#DDB545 45%,#B88E1C 100%);box-shadow:0 1px 0 rgba(255,255,255,.85),0 3px 6px rgba(120,80,0,.22)}
+   #screen-receipt .rc-slot{position:absolute;left:20px;right:20px;bottom:38px;height:26px;border-radius:14px;background:linear-gradient(180deg,#FAE7A4 0%,#DDB545 45%,#B88E1C 100%);box-shadow:0 1px 0 rgba(255,255,255,.85),0 3px 6px rgba(120,80,0,.22)}
    #screen-receipt .rc-slot::before{content:"";position:absolute;left:7px;right:7px;top:7px;bottom:7px;border-radius:6px;background:linear-gradient(180deg,#3a2806,#1c1302);box-shadow:inset 0 3px 4px rgba(0,0,0,.55)}
    /* Окно подачи: верх — середина щели, бумага поверх корпуса */
-   #screen-receipt .rc-feed{position:relative;z-index:3;margin-top:-34px;padding:0 37px 30px;overflow:hidden}
+   #screen-receipt .rc-feed{position:relative;z-index:3;margin-top:-51px;padding:0 44px 30px;overflow:hidden}
    #screen-receipt .rc-paper{position:relative;background:var(--rc-paper);box-shadow:0 18px 40px rgba(61,31,10,.10),0 2px 6px rgba(61,31,10,.05),inset 0 16px 14px -12px rgba(61,31,10,.16);padding-top:20px}
    #screen-receipt .rc-paper::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:10px;background:radial-gradient(circle at 7px 0,var(--rc-paper) 6.5px,transparent 7px) 0 0/14px 10px repeat-x}
    #screen-receipt .rc-hr{height:1px;background:var(--rc-line);margin:0 18px}
@@ -1015,7 +1015,7 @@
    #screen-receipt .rc-perf::before,#screen-receipt .rc-perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:#EFE8DF;box-shadow:inset 0 2px 3px rgba(61,31,10,.10)}
    #screen-receipt .rc-perf::before{left:-29px}
    #screen-receipt .rc-perf::after{right:-29px}
-   #screen-receipt .rc-btn-ghost{flex-shrink:0;padding:10px 16px;border:1.5px solid var(--rc-gold);border-radius:99px;background:none;color:var(--rc-ink);font:600 14px var(--rc-sans);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   #screen-receipt .rc-btn-ghost{flex-shrink:0;padding:9px 13px;border:1.5px solid var(--rc-gold);border-radius:99px;background:none;color:var(--rc-ink);font:600 13px var(--rc-sans);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    #screen-receipt .rc-row{display:flex;align-items:center;gap:14px;padding:5px 0}
    #screen-receipt .rc-row-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;align-self:stretch;border-bottom:1px solid var(--rc-line);font-size:15px;font-weight:500}
    #screen-receipt .rc-row:last-child .rc-row-main{border-bottom:none}
@@ -1043,18 +1043,17 @@
    <div style="flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;">
     <div style="height:max(env(safe-area-inset-top,12px),16px);"></div>
     <!-- Аппарат -->
-    <div class="rc-printer"><span class="rc-led" aria-hidden="true"></span><div class="rc-slot"></div></div>
+    <div class="rc-printer">
+     <svg width="20" height="23" viewBox="0 0 26 30" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="display:block;margin:0 auto 4px;transform:rotate(20deg);"><path d="M13 29V7"/><path d="M13 8c-3-1-4.5-3.5-4-6.5 3 .5 4.5 3 4 6.5zM13 8c3-1 4.5-3.5 4-6.5-3 .5-4.5 3-4 6.5z"/><path d="M13 15c-3.4-.6-5.4-3-5.2-6.2 3.3.3 5.3 2.8 5.2 6.2zM13 15c3.4-.6 5.4-3 5.2-6.2-3.3.3-5.3 2.8-5.2 6.2z"/><path d="M13 22c-3.4-.6-5.4-3-5.2-6.2 3.3.3 5.3 2.8 5.2 6.2zM13 22c3.4-.6 5.4-3 5.2-6.2-3.3.3-5.3 2.8-5.2 6.2z"/></svg>
+     <div style="font-family:var(--rc-serif);font-weight:700;font-size:15px;letter-spacing:.34em;padding-left:.34em;">МАМИН ХЛЕБ</div>
+     <div style="font-size:8px;font-weight:600;letter-spacing:.55em;padding-left:.55em;margin-top:4px;color:var(--rc-muted);">ПЕКАРНЯ</div>
+     <span class="rc-led" aria-hidden="true"></span>
+     <div class="rc-slot"></div>
+    </div>
     <div class="rc-feed">
      <div class="rc-paper">
-      <!-- Логотип -->
-      <div style="text-align:center;padding:2px 18px 14px;">
-       <svg width="26" height="30" viewBox="0 0 26 30" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="display:block;margin:0 auto 6px;transform:rotate(20deg);"><path d="M13 29V7"/><path d="M13 8c-3-1-4.5-3.5-4-6.5 3 .5 4.5 3 4 6.5zM13 8c3-1 4.5-3.5 4-6.5-3 .5-4.5 3-4 6.5z"/><path d="M13 15c-3.4-.6-5.4-3-5.2-6.2 3.3.3 5.3 2.8 5.2 6.2zM13 15c3.4-.6 5.4-3 5.2-6.2-3.3.3-5.3 2.8-5.2 6.2z"/><path d="M13 22c-3.4-.6-5.4-3-5.2-6.2 3.3.3 5.3 2.8 5.2 6.2zM13 22c3.4-.6 5.4-3 5.2-6.2-3.3.3-5.3 2.8-5.2 6.2z"/></svg>
-       <div style="font-family:var(--rc-serif);font-weight:700;font-size:16px;letter-spacing:.34em;padding-left:.34em;">МАМИН ХЛЕБ</div>
-       <div style="font-size:9px;font-weight:600;letter-spacing:.55em;padding-left:.55em;margin-top:4px;">ПЕКАРНЯ</div>
-      </div>
-      <div class="rc-hr"></div>
       <!-- Заголовок и печать -->
-      <div style="display:flex;align-items:center;gap:10px;padding:16px 18px 0 20px;">
+      <div style="display:flex;align-items:center;gap:10px;padding:4px 16px 0 20px;">
        <div style="flex:1;min-width:0;">
         <h1 id="receipt-title" style="font-family:var(--rc-serif);font-style:italic;font-size:32px;font-weight:700;margin:0;line-height:1.1;">Заказ принят</h1>
         <div id="receipt-order-id" class="rc-num" style="font-family:var(--rc-serif);font-size:16px;margin-top:6px;">№0000</div>
@@ -1081,7 +1080,7 @@
         <div id="receipt-when-sub" style="font-size:14px;font-weight:500;color:var(--rc-muted);margin-top:4px;"></div>
        </div>
        <div style="width:1px;background:var(--rc-line);"></div>
-       <div style="width:128px;flex-shrink:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+       <div style="width:118px;flex-shrink:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;">
         <div id="receipt-qr" style="width:92px;height:92px;" role="img" aria-label="QR-код заказа"></div>
         <div id="receipt-qr-caption" style="font-size:11px;font-weight:500;line-height:1.3;color:var(--rc-muted);margin-top:6px;">Покажите этот код при получении заказа</div>
        </div>
@@ -1093,7 +1092,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-7.75 7-13a7 7 0 10-14 0c0 5.25 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
        </div>
        <div style="flex:1;min-width:0;">
-        <div id="receipt-place-label" style="font-size:12px;font-weight:500;color:var(--rc-muted);">Мамин Хлеб · Витебск</div>
+        <div id="receipt-place-label" style="font-size:12px;font-weight:500;color:var(--rc-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Мамин Хлеб · Витебск</div>
         <div id="receipt-place" style="font-family:var(--rc-serif);font-size:17px;font-weight:700;line-height:1.25;margin-top:1px;">ул. Ленина, 74</div>
        </div>
        <button id="receipt-route-btn" type="button" data-action="openReceiptRoute" class="rc-btn-ghost">Маршрут ↗</button>
