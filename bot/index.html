@@ -996,13 +996,14 @@
      box-shadow:0 0 0 .5px rgba(0,0,0,.08),inset 0 0 0 .5px rgba(255,255,255,.75),0 10px 30px rgba(45,21,5,.14),0 1px 3px rgba(45,21,5,.06);
      font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',system-ui,sans-serif}
    .tabbar.on{display:block}
-   .tabbar-row{position:relative;display:grid;grid-template-columns:72px 72px 62px 72px 72px}
-   .tabbar-pill{position:absolute;top:0;left:0;width:72px;height:52px;border-radius:999px;background:rgba(201,162,39,.16);transition:transform .38s cubic-bezier(.34,1.35,.64,1);will-change:transform}
-   .tabbar-item{position:relative;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;color:rgba(60,60,67,.6);
-     font-size:10px;font-weight:600;letter-spacing:.01em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .2s,transform .15s}
+   .tabbar-row{position:relative;display:grid;grid-template-columns:78px 78px 68px 78px 78px}
+   .tabbar-pill{position:absolute;top:0;left:0;width:78px;height:58px;border-radius:999px;background:rgba(201,162,39,.16);transition:transform .38s cubic-bezier(.34,1.35,.64,1);will-change:transform}
+   .tabbar-item{position:relative;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;color:rgba(60,60,67,.6);
+     font-size:11px;font-weight:600;letter-spacing:.01em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .2s,transform .15s}
    .tabbar-item:active{transform:scale(.92)}
+   .tabbar-item svg{width:26px;height:26px}
    .tabbar-qr{display:flex;align-items:center;justify-content:center;border:none;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-   .tabbar-qr span{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#D9B13F,#B8901F);box-shadow:0 6px 14px rgba(184,144,31,.38),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;transition:transform .15s}
+   .tabbar-qr span{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#D9B13F,#B8901F);box-shadow:0 6px 14px rgba(184,144,31,.38),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;transition:transform .15s}
    .tabbar-qr:active span{transform:scale(.9)}
    .tabbar-qr .qr-dot{position:absolute;top:6px;right:9px;width:10px;height:10px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 2px rgba(250,248,245,.95);display:none}
    /* Шторка с кодом */
@@ -1014,9 +1015,9 @@
    .tabbar-item.active{color:#A9811A}
    .tabbar-item .ic-fill{display:none}.tabbar-item.active .ic-fill{display:block}.tabbar-item.active .ic-line{display:none}
    .tabbar-badge{position:absolute;top:3px;left:calc(50% + 3px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#FF3B30;color:#fff;font-size:11px;font-weight:600;display:none;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
-   body.tabbar-on #screen-main{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 96px)!important}
-   body.tabbar-on #preorder-bottom-bar{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 66px)!important;padding-bottom:0!important}
-   body.tabbar-on #cart-footer{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 62px)!important;padding-bottom:12px!important}
+   body.tabbar-on #screen-main{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 104px)!important}
+   body.tabbar-on #preorder-bottom-bar{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 74px)!important;padding-bottom:0!important}
+   body.tabbar-on #cart-footer{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 70px)!important;padding-bottom:12px!important}
    #floating-cart-btn{display:none!important}
    @media (prefers-reduced-motion:reduce){.tabbar-pill{transition:none}}
    /* ЛК: сгруппированные списки как в Настройках iOS */
@@ -3690,7 +3691,7 @@
         if (i === idx) items[i].setAttribute('aria-current', 'page'); else items[i].removeAttribute('aria-current');
       }
       var pill = document.getElementById('tabbar-pill');
-      if (pill) pill.style.transform = 'translateX(' + [0, 72, 206, 278][idx] + 'px)';
+      if (pill) pill.style.transform = 'translateX(' + [0, 78, 224, 302][idx] + 'px)';
       if (screenName === 'profile') {
         var n = (document.getElementById('user-greeting-name') || {}).textContent || '';
         n = n.trim();
