@@ -24,6 +24,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use(express.text({ type: 'text/plain', limit: '100kb' }));
 app.use('/images',     express.static(path.join(__dirname, 'public/images')));
 app.use('/fonts',      express.static(path.join(__dirname, 'public/fonts')));
+app.use('/vendor',     express.static(path.join(__dirname, 'public/vendor'), { maxAge: '30d' }));
 // BOT-M2: статический CSS вместо Tailwind CDN
 app.use('/styles.css', express.static(path.join(__dirname, 'public/styles.css')));
 
