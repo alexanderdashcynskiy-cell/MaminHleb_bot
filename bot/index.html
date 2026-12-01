@@ -572,7 +572,7 @@
       <div style="width:1px;height:32px;background:rgba(0,0,0,0.08);flex-shrink:0;"></div>
       <!-- Total -->
       <div style="min-width:0;">
-       <div style="font-size:18px;font-weight:800;color:#2d1505;line-height:1.2;white-space:nowrap;"><span id="cart-total-full">0.00</span> ₽</div>
+       <div style="font-size:18px;font-weight:800;color:#2d1505;line-height:1.2;white-space:nowrap;"><span id="cart-total-full">0.00</span><span class="icon icon-rub"></span></div>
        <div style="font-size:11px;color:#aaa;margin-top:2px;">Итого</div>
       </div>
       <!-- Checkout button -->
@@ -1392,7 +1392,7 @@
       </div>
       <div style="width:1px;height:32px;background:rgba(0,0,0,0.08);flex-shrink:0;"></div>
       <div style="min-width:0;">
-       <div style="font-size:18px;font-weight:800;color:#2d1505;line-height:1.2;white-space:nowrap;"><span id="preorder-confirm-total">0.00</span> ₽</div>
+       <div style="font-size:18px;font-weight:800;color:#2d1505;line-height:1.2;white-space:nowrap;"><span id="preorder-confirm-total">0.00</span><span class="icon icon-rub"></span></div>
        <div style="font-size:11px;color:#aaa;margin-top:2px;">Итого</div>
       </div>
       <div style="flex:1;display:flex;min-width:0;">
@@ -3835,7 +3835,7 @@
       var st = String(order.status || 'Новый').toLowerCase();
       var delivery = order.whenLabel === 'Привезём';
       var flow = delivery ? ORDER_FLOW.delivery : ORDER_FLOW.pickup;
-      var when = (order.whenLabel || '') + ' ' + (order.when || '');
+      var when = order.when ? ((order.whenLabel || '') + ' ' + order.when).trim() : (order.place || 'ул. Ленина, 74');
       if (st.indexOf('отмен') === 0 || st.indexOf('отклон') === 0) {
         return { icon: 'x', tone: 'red', title: 'Заказ №' + order.num + ' отменён', sub: 'Подробности — в чате с ботом · скрыть', act: 'dismiss' };
       }
@@ -4387,7 +4387,7 @@
           + '<button type="button" onclick="updatePreorderQuantityFromForm(' + escHtml(JSON.stringify(pid)) + ',1)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#C9A227,#E8B430);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;line-height:1;font-weight:600;">+</button>'
           + '</div>'
           + '<div style="display:flex;align-items:center;gap:7px;">'
-          + '<span style="font-size:14px;font-weight:800;color:#2d1505;">' + (item.price * item.quantity).toFixed(2) + ' ₽</span>'
+          + '<span style="font-size:14px;font-weight:800;color:#2d1505;">' + (item.price * item.quantity).toFixed(2) + BYN + '</span>'
           + '<button type="button" onclick="removePreorderFormItem(' + escHtml(JSON.stringify(pid)) + ')" style="width:28px;height:28px;border:none;background:#F5EDE3;border-radius:8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;padding:0;">' + trashSvg + '</button>'
           + '</div></div>'
           + '</div></div>';
@@ -4682,7 +4682,8 @@
       var todayEl = document.getElementById('order-history-today-date');
       if (todayEl) todayEl.textContent = new Date().toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric' });
       list.innerHTML = '<div style="text-align:center;padding:50px 16px;"><div style="font-size:1.5rem;margin-bottom:10px;">⏳</div><p style="font-family:\'Montserrat\',sans-serif;font-size:13px;color:#9a8060;">Загружаем историю...</p></div>';
-      var initData = window._tgInitData || '';
+      // initData спрятан в замыкании (_tgInitData), на window его нет — иначе история не грузилась
+      var initData = (typeof _tgInitData !== 'undefined' && _tgInitData) || '';
       if (initData) {
         // BOT-H1: POST с tgInitData — сервер сам извлекает telegramId из верифицированного payload
         fetch('/api/orders/history', {
@@ -4904,6 +4905,19 @@
     _syncQrDot();
     _renderSmartBar();
     _pollOrderStatus();
+    // Открыто кнопкой «Открыть заказ / Показать код» из «живого» сообщения в чате (?order=7189)
+    (function () {
+      var num = null;
+      try { num = new URLSearchParams(location.search).get('order'); } catch (e) {}
+      if (!num || !/^[A-Za-z0-9_-]{1,32}$/.test(num)) return;
+      var cur = _getActiveOrder();
+      if (!cur || String(cur.num) !== num) {
+        // другой телефон или чистый кэш — заводим заказ по номеру, статус подтянет опрос
+        _saveActiveOrder({ num: num, whenLabel: 'Заказ', when: '', place: BAKERY_STREET });
+        _pollOrderStatus();
+      }
+      setTimeout(openQrSheet, 300);
+    })();
 
     // ── Делегированные обработчики кликов/форм/инпутов (CSP-совместимые) ─────────
     (function () {
