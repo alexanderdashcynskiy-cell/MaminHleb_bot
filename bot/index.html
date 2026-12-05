@@ -454,9 +454,19 @@
     .mc-ib{width:44px;height:44px;padding:0;border:none;background:none;color:var(--mc-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .mc-scroll{flex:1 1 0%;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 32px 16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
     .mc-h2{font-size:23px;font-weight:600;letter-spacing:-.01em;margin:20px 0 16px}
-    #cart-items-full{display:flex;flex-direction:column;gap:6px}
+    #cart-items-full{display:flex;flex-direction:column;gap:12px;padding:14px 0 2px}
     .cc-del{position:absolute;inset:0;border-radius:24px;background:#D9534F;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-right:24px;color:#fff;font:600 13px 'Montserrat',sans-serif;opacity:0}
-    .cart-card{position:relative;display:flex;align-items:center;gap:18px;padding:7px 0;background:#FCFAF7;touch-action:pan-y}
+    .cart-card{position:relative;display:flex;align-items:stretch;gap:16px;padding:12px;border-radius:24px;background:#fff;box-shadow:0 6px 20px rgba(45,21,5,.06),0 0 0 1px var(--mc-line);touch-action:pan-y}
+    .cart-card .mc-ph{background:#F6F2EC;border-radius:18px}
+    .cart-card .mc-t{display:flex;flex-direction:column;padding:4px 30px 0 0}
+    .cart-card .mc-p{margin-top:auto;color:#B8901F}
+    .cart-card .mc-q{position:absolute;right:12px;bottom:12px;gap:8px}
+    .cart-card .mc-q button{border:none;background:#F3EDE5;color:var(--mc-ink)}
+    .cart-card .mc-q button.pl{background:linear-gradient(135deg,#C9A227,#E3B23C);color:#fff;box-shadow:0 4px 10px rgba(201,162,39,.3)}
+    .cc-more{position:absolute;top:6px;right:6px;width:40px;height:36px;padding:0;border:none;background:none;color:#9C8B7A;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .cc-menu{position:absolute;top:40px;right:10px;z-index:5;padding:6px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(45,21,5,.16),0 0 0 1px var(--mc-line)}
+    .cc-menu button{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border:none;border-radius:12px;background:none;color:#B5473F;font:600 15px 'Montserrat',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .cc-menu button:active{background:#FBEDEA}
     .mc-ph{width:96px;height:96px;border-radius:24px;overflow:hidden;background:var(--mc-tile);flex-shrink:0;display:flex;align-items:center;justify-content:center}
     .mc-ph img{width:100%;height:100%;object-fit:cover}
     .mc-t{flex:1;min-width:0}
@@ -467,18 +477,32 @@
     .mc-q span{min-width:16px;text-align:center}
     .mc-q button{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid #DED3C5;background:none;color:var(--mc-sub);font:500 18px/1 'Montserrat',sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .mc-q button.pl{background:var(--mc-ink);border-color:var(--mc-ink);color:#fff}
-    .mc-foot{flex-shrink:0;margin:0 32px;padding:18px 0 max(env(safe-area-inset-bottom,0px),24px);border-top:1px solid var(--mc-line)}
+    .mc-foot{flex-shrink:0;padding:22px 32px max(env(safe-area-inset-bottom,0px),24px);background:#fff;border-radius:32px 32px 0 0;box-shadow:0 -10px 30px rgba(45,21,5,.07),0 -1px 0 var(--mc-line)}
     .mc-row{display:flex;align-items:center;gap:16px}
     .mc-tile{width:56px;height:56px;border-radius:16px;background:var(--mc-tile);color:#5e4d3d;display:flex;align-items:center;justify-content:center;flex-shrink:0}
     .mc-a{display:block;font-size:16px;font-weight:600}
     .mc-b{display:block;font-size:13px;font-weight:500;color:var(--mc-mut);margin-top:4px}
     .mc-sw{width:50px;height:30px;border-radius:999px;background:#E6DED1;position:relative;flex-shrink:0;transition:background .2s}
     .mc-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.15);transition:transform .2s}
-    #cart-summary .cs-row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:500;color:var(--mc-mut);padding:4px 0}
+    .cs-bon{padding:8px 14px 8px 8px;border-radius:22px;background:#F7F3EE}
+    .cs-bon .mc-row{gap:12px}
+    .cs-bon .mc-tile{width:38px;height:38px;border-radius:13px;background:#fff;font-size:16px!important}
+    .cs-bon .mc-a{font-size:15px}
+    .cs-bon .mc-b{display:inline;margin:0 4px 0 0;font-size:14px;font-weight:600;color:var(--mc-sub);white-space:nowrap}
+    .cs-bon-pick{margin:12px 2px 4px 8px;padding-top:12px;border-top:1px solid #ECE4D9}
+    .cs-h{margin:22px 0 8px;font-size:18px;font-weight:600}
+    .cs-sum .mc-tot{margin-top:10px;padding-top:12px;border-top:1px solid var(--mc-line)}
+    .cs-bon-top{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:500;color:var(--mc-mut)}
+    .cs-bon-top b{font-size:17px;font-weight:600;color:var(--mc-ink);font-variant-numeric:lining-nums tabular-nums}
+    .cs-bon-pick input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:16px 0 8px;border-radius:3px;outline:none;background:linear-gradient(90deg,#C9A227 var(--p,0%),#EDE5DA var(--p,0%));touch-action:pan-y}
+    .cs-bon-pick input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #C9A227;box-shadow:0 2px 8px rgba(45,21,5,.18);cursor:pointer}
+    .cs-bon-pick input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #C9A227;box-shadow:0 2px 8px rgba(45,21,5,.18);cursor:pointer}
+    .cs-bon-lim{display:flex;justify-content:space-between;font-size:12px;font-weight:500;color:var(--mc-mut);font-variant-numeric:tabular-nums}
+    #cart-summary .cs-row{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;font-weight:500;color:var(--mc-mut);padding:4px 0}
     #cart-summary .cs-row b{font-weight:500;font-variant-numeric:lining-nums tabular-nums}
     #cart-summary .cs-row.cs-save b{color:#B5473F}
-    .mc-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:15px;font-weight:600}
-    .mc-tot b{font-size:28px;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+    .mc-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:17px;font-weight:600}
+    .mc-tot b{font-size:31px;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
     .mc-btn,.co-btn{width:100%;height:66px;border:none;border-radius:999px;background:linear-gradient(90deg,#C9A227,#E3B23C);color:#fff;font:600 17px 'Montserrat',sans-serif;box-shadow:0 12px 24px rgba(201,162,39,.28);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
     .mc-btn:active,.co-btn:active{transform:scale(.98)}
     .mc-btn{margin-top:18px}
@@ -559,14 +583,25 @@
     <div id="cart-footer" class="mc-foot" style="display:none;">
      <div id="cart-summary" style="display:none;">
       <!-- Бонусы к списанию: баланс появится вместе с программой лояльности -->
-      <label id="cs-bonus" class="mc-row" style="position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;">
-       <span class="mc-tile" style="color:var(--mc-goldi);font-size:18px;font-weight:700;">Б</span>
-       <span style="flex:1;min-width:0;"><span class="mc-a">Списать бонусы</span><span id="cs-bonus-sub" class="mc-b">Копите с каждого заказа · скоро</span></span>
-       <input id="cs-bonus-toggle" type="checkbox" onchange="toggleBonus(this)" style="position:absolute;opacity:0;pointer-events:none;">
-       <span id="cs-bonus-sw" class="mc-sw"><i></i></span>
-      </label>
-      <div id="cs-rows" style="margin-top:14px;"></div>
-      <div class="mc-tot"><span>Итого</span><b id="cs-total">0.00</b></div>
+      <div class="cs-bon">
+       <label id="cs-bonus" class="mc-row" style="position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+        <span class="mc-tile" style="color:var(--mc-goldi);font-size:18px;font-weight:700;">Б</span>
+        <span class="mc-a" style="flex:1;min-width:0;">Списать бонусы</span><span id="cs-bonus-sub" class="mc-b">скоро</span>
+        <input id="cs-bonus-toggle" type="checkbox" onchange="toggleBonus(this)" style="position:absolute;opacity:0;pointer-events:none;">
+        <span id="cs-bonus-sw" class="mc-sw"><i></i></span>
+       </label>
+       <!-- Сколько бонусов списать: появляется при включённом переключателе -->
+       <div id="cs-bon-pick" class="cs-bon-pick" style="display:none;">
+        <div class="cs-bon-top"><span>Списать</span><b id="cs-bon-val">0</b></div>
+        <input id="cs-bon-range" type="range" min="0" max="0" step="1" value="0" oninput="setBonusUse(this.value)" aria-label="Сколько бонусов списать">
+        <div class="cs-bon-lim"><span>0</span><span id="cs-bon-max">0</span></div>
+       </div>
+      </div>
+      <div class="cs-sum">
+       <div class="cs-h">Сумма заказа</div>
+       <div id="cs-rows"></div>
+       <div class="mc-tot"><span>Итого</span><b id="cs-total">0.00</b></div>
+      </div>
      </div>
      <span style="display:none;"><span id="cart-items-count2">0</span><span id="cart-footer-item-word"></span><span id="cart-footer-delivery-type"></span></span>
      <button id="cart-checkout-btn" type="button" class="mc-btn" ontouchend="event.preventDefault();startCheckout(this.dataset.arg);" data-action="startCheckout" data-arg="now">
@@ -1122,12 +1157,8 @@
    <div style="min-height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 130px);box-sizing:border-box;">
     <!-- Hero Header: тёплый фон + фото круассана с кофе справа -->
     <div style="position:relative;flex-shrink:0;height:calc(max(var(--safe-top,16px),16px) + 330px);overflow:hidden;background:radial-gradient(120% 90% at 78% 40%,#7a4a26 0%,#4a2a14 55%,#2e1a0c 100%);">
-     <img src="/images/mpriorder.png" alt="" style="position:absolute;right:-86px;top:calc(max(var(--safe-top,16px),16px) + 10px);width:350px;height:auto;pointer-events:none;" data-fb="hide">
+     <img src="/images/mpriorder.png" alt="" style="position:absolute;right:-70px;top:calc(max(var(--safe-top,16px),16px) + 22px);width:310px;height:auto;pointer-events:none;" data-fb="hide">
      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(46,26,12,0.55) 0%,rgba(46,26,12,0.15) 55%,rgba(46,26,12,0) 100%);pointer-events:none;"></div>
-     <button data-action="showScreen" data-arg="main" aria-label="В меню" style="position:absolute;left:16px;top:max(var(--safe-top,16px),16px);z-index:2;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:7px 14px 7px 10px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
-      <svg width="13" height="13" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><path d="M15 19l-7-7 7-7"/></svg>
-      <span style="font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;color:#fff;">В меню</span>
-     </button>
      <div style="position:absolute;left:20px;right:20px;bottom:56px;z-index:2;">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="#E3B23C"/><g stroke="#E3B23C" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></g></svg>
       <h1 style="font-family:'Playfair Display',serif;font-size:44px;font-weight:700;color:#FBF1E4;line-height:1.05;margin:6px 0 0;">Утренний<br>предзаказ</h1>
@@ -2706,7 +2737,7 @@
       var view = cartView, vItems = view === 'morning' ? mItems : nowItems;
       count = 0; subtotal = 0;
       vItems.forEach(function (i) { count += i.quantity; subtotal += i.price * i.quantity; });
-      if (orderLabel) { orderLabel.style.display = both ? 'none' : 'block'; orderLabel.textContent = view === 'morning' ? 'Предзаказ к утру' : 'Мой заказ'; }
+      if (orderLabel) orderLabel.style.display = 'none'; // заголовок дублировал «Корзину» в шапке
       _renderCartTabs(both, view, nowItems, mItems);
       _renderCartButtons(view);
       if (infoBlock) infoBlock.style.display = 'flex';
@@ -2751,6 +2782,7 @@
           +   '<div class="mc-t"><div class="mc-n">' + escHtml(item.product_name) + '</div>'
           +     (sub ? '<div class="mc-w mc-num">' + sub + '</div>' : '')
           +     '<div class="mc-p mc-num">' + (item.price * item.quantity).toFixed(2) + BYN + '</div></div>'
+          +   '<button type="button" class="cc-more" onclick="cartMenu(this,' + idx + ')" aria-label="Ещё"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>'
           +   '<div class="mc-q mc-num">'
           +     '<button type="button" onclick="cartQtyAt(' + idx + ',-1)" aria-label="Меньше">−</button>'
           +     '<span>' + item.quantity + '</span>'
@@ -2796,6 +2828,7 @@
 
     // Сводка корзины + живая подпись (счастливый час / к какому времени соберём)
     function _renderCartSummary(count, subtotal, items) {
+      _renderCartSummary.last = [count, subtotal, items];
       var box = document.getElementById('cart-summary');
       if (!box) return;
       box.style.display = count ? 'block' : 'none';
@@ -2810,11 +2843,26 @@
       document.getElementById('cs-rows').innerHTML =
         row('Товары (' + count + ')', (subtotal + saved).toFixed(2) + BYN)
         + (saved >= 0.01 ? row('Счастливый час', '−' + saved.toFixed(2) + BYN, 'cs-save') : '');
-      document.getElementById('cs-total').innerHTML = subtotal.toFixed(2) + BYN;
+      var bonusOff = _renderBonusPick(subtotal);
+      if (bonusOff > 0) document.getElementById('cs-rows').innerHTML += row('Бонусы', '−' + bonusOff.toFixed(2) + BYN, 'cs-save');
+      document.getElementById('cs-total').innerHTML = Math.max(0, subtotal - bonusOff).toFixed(2) + BYN;
     }
 
     // ── Корзина: удаление с «Вернуть», свайп, очистка, шторка ──
     var _undo = null, _undoTimer = null;
+    // «…» на карточке: маленькое меню с «Удалить»; закрывается касанием мимо
+    function _closeCartMenu() { var m = document.querySelector('.cc-menu'); if (m) m.remove(); }
+    function cartMenu(btn, idx) {
+      var had = btn.parentNode.querySelector('.cc-menu');
+      _closeCartMenu();
+      if (had) return;
+      var m = document.createElement('div');
+      m.className = 'cc-menu';
+      m.innerHTML = '<button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>Удалить</button>';
+      m.firstChild.onclick = function (e) { e.stopPropagation(); _closeCartMenu(); cartRemoveAt(idx); };
+      btn.parentNode.appendChild(m);
+    }
+    document.addEventListener('click', function (e) { if (!e.target.closest('.cc-menu, .cc-more')) _closeCartMenu(); }, true);
     function cartRemoveAt(idx) {
       var item = cart[idx];
       if (!item) return;
@@ -2885,17 +2933,55 @@
       });
     })();
 
-    // Бонусы: баланса пока нет (программа лояльности не запущена) — переключатель не включается
+    // Бонусы: баланса пока нет (программа лояльности не запущена) — переключатель не включается.
+    // Списание пока только на экране корзины: сервер считает сумму сам и бонусы не учитывает.
     var _bonusBalance = 0;
+    var BONUS_VALUE = 0.01;      // 1 бонус = 1 копейка
+    var BONUS_MAX_SHARE = 0.5;   // бонусами — не больше половины суммы
+    var _bonusOn = false, _bonusUse = 0, _bonusSub = 0;
+    function _bonusWord(n) {
+      var m100 = n % 100, m10 = n % 10;
+      if (m100 >= 11 && m100 <= 19) return 'бонусов';
+      if (m10 === 1) return 'бонус';
+      if (m10 >= 2 && m10 <= 4) return 'бонуса';
+      return 'бонусов';
+    }
+    function _bonusMax(subtotal) {
+      return Math.max(0, Math.min(_bonusBalance, Math.floor(subtotal * BONUS_MAX_SHARE / BONUS_VALUE + 1e-6)));
+    }
+    // Рисует ползунок и возвращает скидку в рублях
+    function _renderBonusPick(subtotal) {
+      _bonusSub = subtotal;
+      var pick = document.getElementById('cs-bon-pick'), sub = document.getElementById('cs-bonus-sub');
+      if (sub && _bonusBalance > 0) sub.textContent = _bonusBalance + ' ' + _bonusWord(_bonusBalance);
+      var max = _bonusMax(subtotal);
+      if (_bonusUse > max) _bonusUse = max;
+      if (!pick) return 0;
+      pick.style.display = _bonusOn ? 'block' : 'none';
+      if (!_bonusOn) return 0;
+      var r = document.getElementById('cs-bon-range');
+      r.max = max; r.value = _bonusUse;
+      r.style.setProperty('--p', (max ? _bonusUse / max * 100 : 0) + '%');
+      document.getElementById('cs-bon-val').innerHTML = _bonusUse + ' ' + _bonusWord(_bonusUse) + ' · −' + (_bonusUse * BONUS_VALUE).toFixed(2) + BYN;
+      document.getElementById('cs-bon-max').textContent = max;
+      return _bonusUse * BONUS_VALUE;
+    }
+    function setBonusUse(v) {
+      _bonusUse = Math.max(0, parseInt(v, 10) || 0);
+      _renderCartSummary.last && _renderCartSummary.apply(null, _renderCartSummary.last);
+    }
     function toggleBonus(el) {
       if (_bonusBalance <= 0) {
         el.checked = false;
         showToast('Бонусная программа скоро появится', 'ℹ');
         return;
       }
+      _bonusOn = el.checked;
+      if (_bonusOn) _bonusUse = _bonusMax(_bonusSub);
       var sw = document.getElementById('cs-bonus-sw');
       sw.style.background = el.checked ? '#C9A227' : '#E6DED1';
       sw.firstChild.style.transform = el.checked ? 'translateX(20px)' : 'none';
+      _renderCartSummary.last && _renderCartSummary.apply(null, _renderCartSummary.last);
     }
 
     function pluralItems(n) {
@@ -4650,7 +4736,7 @@
       var totalQty = mItems.reduce(function(s, i) { return s + i.quantity; }, 0);
       var bar = document.getElementById('preorder-bottom-bar');
       if (!bar) return;
-      bar.style.display = mItems.length > 0 ? 'block' : 'none';
+      bar.style.display = 'none'; // плашка «N товаров · Оформить» на экране предзаказа убрана: корзина и счётчик — в нижнем меню
       var countEl = document.getElementById('preorder-bar-count');
       if (countEl) countEl.textContent = totalQty;
       var wordEl = document.getElementById('preorder-bar-item-word');
