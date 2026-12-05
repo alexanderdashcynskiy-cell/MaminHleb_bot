@@ -54,6 +54,10 @@
 
     /* ── Responsive: Adaptive layout ───────────────────────────────── */
     :root {
+      /* Верхний отступ под чёлку/Dynamic Island. env() внутри Telegram на полном
+         экране часто 0 — JS ниже берёт отступы из Telegram (safeAreaInset +
+         contentSafeAreaInset) с поправкой на масштаб страницы */
+      --safe-top: env(safe-area-inset-top, 0px);
       --app-px: clamp(10px, 4vw, 16px);
       --card-gap: clamp(8px, 2.5vw, 13px);
       --font-sm: clamp(10px, 2.8vw, 12px);
@@ -216,7 +220,7 @@
  <body class="h-full bg-cream font-montserrat text-coffee">
   <div id="app" class="w-full h-full flex flex-col bg-gradient-to-br from-[#FFFEFC] via-[#FFFDF9] to-[#FFFCF7]">
    <!-- Top Header Navigation -->
-   <header style="background:rgba(255,253,249,0.92);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);position:sticky;top:0;z-index:20;flex-shrink:0;padding:max(env(safe-area-inset-top,20px),20px) clamp(10px,4vw,16px) 22px;border-bottom:1px solid rgba(255,255,255,0.5);">
+   <header style="background:rgba(255,253,249,0.92);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);position:sticky;top:0;z-index:20;flex-shrink:0;padding:max(var(--safe-top,20px),20px) clamp(10px,4vw,16px) 22px;border-bottom:1px solid rgba(255,255,255,0.5);">
 
     <!-- Profile row -->
     <div style="display:flex;align-items:center;gap:10px;">
@@ -439,7 +443,9 @@
       <div style="font-size:24px;font-weight:800;color:#2d1505;font-family:'Playfair Display',serif;line-height:1.15;">Мамин хлеб</div>
       <div style="font-size:15px;color:#C9A227;font-family:'Playfair Display',serif;font-style:italic;line-height:1.3;">Корзина</div>
      </div>
-     <span aria-hidden="true" style="width:42px;height:42px;flex-shrink:0;"></span>
+     <button id="cart-clear-btn" type="button" onclick="askClearCart()" aria-label="Очистить корзину" style="width:42px;height:42px;border-radius:13px;background:rgba(0,0,0,0.06);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#3d1f0a;">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>
+     </button>
     </div>
     <!-- Delivery toggle + pickup address -->
     <div style="flex-shrink:0;padding:0 clamp(10px,3.5vw,14px) 6px;">
@@ -471,13 +477,13 @@
     </div>
 
     <!-- "Ваш заказ" label -->
-    <div id="cart-order-label" style="display:none;flex-shrink:0;padding:6px clamp(10px,4vw,16px) 10px;">
-     <span style="font-size:12px;font-weight:800;color:#C9A227;font-family:'Montserrat',sans-serif;letter-spacing:0.1em;text-transform:uppercase;">Ваш заказ</span>
+    <div id="cart-order-label" style="display:none;flex-shrink:0;padding:6px 16px 10px;">
+     <span style="font-size:14px;font-weight:800;color:#C9A227;font-family:'Montserrat',sans-serif;letter-spacing:0.1em;text-transform:uppercase;">Ваш заказ</span>
     </div>
 
     <!-- Scroll area -->
-    <div style="flex:1 1 0%;overflow-y:auto;overflow-x:hidden;min-height:0;padding-bottom:140px;">
-     <div id="cart-items-full" class="hide-scrollbar" style="display:flex;flex-direction:column;gap:10px;padding:0 clamp(8px,3vw,12px) 0;"></div>
+    <div style="flex:1 1 0%;overflow-y:auto;overflow-x:hidden;min-height:0;padding-bottom:420px;">
+     <div id="cart-items-full" class="hide-scrollbar" style="display:flex;flex-direction:column;gap:12px;padding:6px 16px 0;"></div>
      <div id="cart-empty-full" style="display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 0;">
       <span style="font-size:3.75rem;margin-bottom:1rem;">🥐</span>
       <p style="color:#E8B430;font-size:1.125rem;font-weight:600;">Корзина пуста</p>
@@ -553,260 +559,172 @@
      </div>
     </div>
 
-    <!-- Bottom checkout bar — floating card -->
-    <div id="cart-footer" style="display:none;position:absolute;bottom:0;left:0;right:0;padding:10px 14px max(20px,calc(env(safe-area-inset-bottom,16px) + 10px));z-index:20;pointer-events:none;">
-     <div style="background:#fff;border-radius:24px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 36px rgba(45,21,5,0.14),0 2px 8px rgba(45,21,5,0.07);pointer-events:auto;">
-      <!-- Bag icon with badge -->
-      <div style="position:relative;flex-shrink:0;">
-       <div style="width:48px;height:48px;border-radius:14px;background:#EDE0C4;display:flex;align-items:center;justify-content:center;">
-        <svg width="22" height="22" fill="none" stroke="#C9A227" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-       </div>
-       <div id="cart-footer-badge" style="position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:99px;background:linear-gradient(135deg,#C9A227,#E8B430);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;padding:0 4px;border:1.5px solid #FFFEFC;"><span id="cart-items-count">0</span></div>
-      </div>
-      <!-- Count text + delivery -->
-      <div style="min-width:0;">
-       <div style="font-size:15px;font-weight:700;color:#2d1505;line-height:1.2;white-space:nowrap;"><span id="cart-items-count2">0</span> <span id="cart-footer-item-word">товар</span></div>
-       <div style="font-size:12px;color:#aaa;margin-top:2px;white-space:nowrap;display:flex;align-items:center;gap:3px;"><span id="cart-footer-delivery-type">Самовывоз</span><svg width="10" height="10" viewBox="0 0 24 24" fill="#E05252" stroke="none" style="flex-shrink:0;"><path d="M12 22s-8-7.5-8-13a8 8 0 1116 0c0 5.5-8 13-8 13z"/><circle cx="12" cy="9" r="3" fill="#fff"/></svg></div>
-      </div>
-      <div style="width:1px;height:32px;background:rgba(0,0,0,0.08);flex-shrink:0;"></div>
-      <!-- Total -->
-      <div style="min-width:0;">
-       <div style="font-size:18px;font-weight:800;color:#2d1505;line-height:1.2;white-space:nowrap;"><span id="cart-total-full">0.00</span><span class="icon icon-rub"></span></div>
-       <div style="font-size:11px;color:#aaa;margin-top:2px;">Итого</div>
-      </div>
-      <!-- Checkout button -->
-      <div style="flex:1;display:flex;min-width:0;">
-       <button id="cart-checkout-btn" ontouchend="event.preventDefault();startCheckout();" data-action="startCheckout" style="width:100%;background:linear-gradient(90deg,#C9A227,#E8B430);border-radius:18px;padding:12px 8px;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 12px rgba(201,162,39,0.38);text-align:center;">
-        <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.2;pointer-events:none;">Оформить заказ →</div>
-        <div id="cart-checkout-btn-sub" style="font-size:10px;color:rgba(255,255,255,0.8);margin-top:2px;pointer-events:none;">Самовывоз</div>
-       </button>
+    <!-- Подвал корзины: сводка + кнопка в одном спокойном блоке (без «плавающей» карточки) -->
+    <div id="cart-footer" style="display:none;position:absolute;bottom:calc(max(env(safe-area-inset-bottom,0px),12px) + 12px);left:16px;right:16px;z-index:20;padding:14px 14px 16px;background:#fff;border-radius:32px;box-shadow:0 18px 44px rgba(45,21,5,.16),0 3px 10px rgba(45,21,5,.06);">
+     <style>
+      #cart-summary .cs-row{padding-left:4px!important;padding-right:4px!important;display:flex;justify-content:space-between;align-items:baseline;font:500 16px 'Montserrat',sans-serif;color:#B3A796;padding:5px 0}
+      #cart-summary .cs-row b{font-weight:600;color:#22150b;font-variant-numeric:lining-nums tabular-nums}
+      #cart-summary .cs-row.cs-save b{color:#C2453F}
+     </style>
+     <div id="cart-summary" style="display:none;">
+      <!-- Бонусы к списанию: баланс появится вместе с программой лояльности -->
+      <label id="cs-bonus" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 16px;border-radius:22px;background:#FBF6EA;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+       <span style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#C9A227,#E3B23C);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font:800 18px 'Montserrat',sans-serif;">Б</span>
+       <span style="flex:1;min-width:0;">
+        <span style="display:block;font:600 17px 'Montserrat',sans-serif;color:#22150b;">Списать бонусы</span>
+        <span id="cs-bonus-sub" style="display:block;font:500 14px 'Montserrat',sans-serif;color:#9A7A16;margin-top:2px;">Копите с каждого заказа · скоро</span>
+       </span>
+       <input id="cs-bonus-toggle" type="checkbox" onchange="toggleBonus(this)" style="position:absolute;opacity:0;pointer-events:none;">
+       <span id="cs-bonus-sw" style="width:50px;height:30px;border-radius:999px;background:#E6DED1;position:relative;flex-shrink:0;transition:background .2s;"><i style="position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .2s;"></i></span>
+      </label>
+      <div style="font:700 21px 'Montserrat',sans-serif;color:#22150b;margin:0 4px 8px;">Сводка заказа</div>
+      <div id="cs-rows"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #F1ECE4;margin:10px 4px 0;padding:14px 0 18px;font:700 19px 'Montserrat',sans-serif;color:#22150b;">
+       <span>Итого</span><b id="cs-total" style="font-weight:700;font-variant-numeric:lining-nums tabular-nums;">0.00</b>
       </div>
      </div>
+     <span style="display:none;"><span id="cart-items-count2">0</span><span id="cart-footer-item-word"></span><span id="cart-footer-delivery-type"></span></span>
+     <button id="cart-checkout-btn" ontouchend="event.preventDefault();startCheckout();" data-action="startCheckout" style="width:100%;height:66px;position:relative;display:flex;align-items:center;justify-content:center;border:none;border-radius:999px;background:linear-gradient(90deg,#C9A227,#E3B23C);color:#fff;font:700 19px 'Montserrat',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
+      Оформить заказ<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;position:absolute;right:26px;top:50%;transform:translateY(-50%);"><path d="M7 17L17 7M8 7h9v9"/></svg><span id="cart-total-full" style="display:none;">0.00</span><span id="cart-checkout-btn-sub" style="display:none;"></span>
+     </button>
+     <span id="cart-footer-badge" style="display:none;"></span>
      <span id="cart-subtotal-display" style="display:none;"></span>
      <div id="cart-delivery-cost-row" style="display:none;"></div>
     </div>
+    <!-- «Удалено · Вернуть» после удаления товара -->
+    <div id="cart-undo" style="display:none;position:absolute;left:16px;right:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),12px) + 12px);z-index:30;align-items:center;gap:10px;padding:12px 8px 12px 18px;border-radius:999px;background:#22150b;color:#fff;font:500 16px 'Montserrat',sans-serif;box-shadow:0 10px 28px rgba(34,21,11,.25);">
+     <span id="cart-undo-text" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Удалено</span>
+     <button type="button" onclick="undoRemove()" style="flex-shrink:0;height:34px;padding:0 16px;border:none;border-radius:999px;background:#C9A227;color:#fff;font:700 14px 'Montserrat',sans-serif;cursor:pointer;">Вернуть</button>
+    </div>
    </div>
 
-   <!-- Checkout Screen -->
-   <div id="screen-checkout" style="display:none;flex-direction:column;overflow:hidden;background:#FFFEFC;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overscroll-behavior:none;">
-    <div style="flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;">
+   <!-- Checkout Screen: оформление (карточки: получатель · самовывоз/доставка · комментарий · итог) -->
+   <style>
+    #screen-checkout{--co-ink:#22150b;--co-ink2:#5e4d3d;--co-mut:#9a8670;--co-line:#EDE4D8;--co-bg:#F7F2EB;--co-tint:#FBF3E1;--co-goldi:#9A7A16;
+      font-family:'Montserrat',sans-serif;color:var(--co-ink);background:var(--co-bg)}
+    #screen-checkout .co-num{font-variant-numeric:lining-nums tabular-nums}
+    #screen-checkout .co-sec{background:#fff;border-radius:22px;padding:16px;box-shadow:0 1px 0 rgba(61,31,10,.03),0 8px 24px rgba(61,31,10,.05)}
+    #screen-checkout .co-lab{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--co-mut);margin-bottom:12px}
+    #screen-checkout .co-lab button{border:none;background:none;padding:0;font:700 12px 'Montserrat',sans-serif;letter-spacing:0;text-transform:none;color:var(--co-goldi);cursor:pointer}
+    #screen-checkout .co-ico{width:40px;height:40px;border-radius:12px;background:var(--co-tint);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--co-goldi)}
+    #screen-checkout .co-f{display:block;border:1px solid var(--co-line);border-radius:14px;padding:8px 13px 7px;background:#FCFAF7;transition:border-color .15s,box-shadow .15s}
+    #screen-checkout .co-f:focus-within{border-color:#C9A227;box-shadow:0 0 0 3px rgba(201,162,39,.15);background:#fff}
+    #screen-checkout .co-f.co-err{border-color:#E39A93;background:#FFF8F7}
+    #screen-checkout .co-f small{display:block;font-size:11px;font-weight:600;color:var(--co-mut)}
+    #screen-checkout .co-f input,#screen-checkout .co-f textarea{display:block;width:100%;border:none;outline:none;background:none;padding:1px 0 0;font:600 16px 'Montserrat',sans-serif;color:var(--co-ink)}
+    #screen-checkout .co-f input::placeholder,#screen-checkout .co-f textarea::placeholder{color:#C9BBA9;font-weight:500}
+    #screen-checkout .co-errt{display:none;align-items:center;gap:6px;font-size:12px;color:#C2493F;font-weight:600;margin-top:6px}
+    #screen-checkout .co-seg{display:grid;gap:4px;padding:4px;background:#F4EEE5;border-radius:14px}
+    #screen-checkout .co-seg button{border:none;background:none;padding:10px 2px;border-radius:11px;text-align:center;font:600 13px 'Montserrat',sans-serif;color:var(--co-ink2);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,box-shadow .2s}
+    #screen-checkout .co-seg button small{display:block;font-size:10px;font-weight:500;color:var(--co-mut);margin-top:1px}
+    #screen-checkout .co-seg button.on{background:#fff;color:var(--co-ink);box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 10px rgba(61,31,10,.08)}
+    #screen-checkout .co-seg button.on small{color:var(--co-goldi)}
+    #screen-checkout .co-r{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:500;color:var(--co-ink2);padding:3px 0}
+    #screen-checkout .co-r b{color:var(--co-ink);font-weight:600;white-space:nowrap}
+    #screen-checkout .co-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 22px;height:60px;border:none;border-radius:20px;background:linear-gradient(90deg,#C9A227,#E3B23C);color:#fff;font:800 16px 'Montserrat',sans-serif;box-shadow:0 12px 26px rgba(201,162,39,.35),inset 0 1px 0 rgba(255,255,255,.3);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+    #screen-checkout .co-btn:active{transform:scale(.98)}
+    #screen-checkout .co-btn em{font-style:normal;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.22);font-size:15px}
+    #screen-checkout .co-btn.co-off{background:#E4DACB;box-shadow:none}
+    #screen-checkout .co-btn.co-off em{background:rgba(255,255,255,.3)}
+   </style>
+   <div id="screen-checkout" style="display:none;flex-direction:column;overflow:hidden;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overscroll-behavior:none;">
+    <form id="checkout-form" novalidate style="display:flex;flex-direction:column;height:100%;">
+     <!-- Шапка -->
+     <div style="flex-shrink:0;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;padding:max(var(--safe-top,12px),20px) 18px 12px;">
+      <button type="button" data-action="showScreen" data-arg="cart" aria-label="Назад" style="width:40px;height:40px;border-radius:50%;border:none;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04),0 4px 12px rgba(61,31,10,.06);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
+       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22150b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div style="text-align:center;font-size:17px;font-weight:700;">Оформление
+       <div style="display:flex;justify-content:center;gap:6px;margin-top:6px;" aria-hidden="true"><i style="width:18px;height:3px;border-radius:2px;background:#C9A227"></i><i style="width:18px;height:3px;border-radius:2px;background:#C9A227"></i><i style="width:18px;height:3px;border-radius:2px;background:#E6DCCD"></i></div>
+      </div>
+      <span></span>
+     </div>
 
-     <!-- Header: title centered, illustration absolute top-right -->
-     <div style="position:relative;padding:max(env(safe-area-inset-top,12px),36px) 20px 4px;overflow:visible;min-height:70px;">
-      <!-- Header bar: back button left, title centered -->
-      <div style="display:flex;align-items:center;justify-content:center;position:relative;z-index:1;">
-       <button data-action="showScreen" data-arg="cart" style="position:absolute;left:-6px;width:41px;height:41px;border-radius:12px;background:rgba(0,0,0,0.05);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;">
-        <svg width="22" height="22" fill="none" stroke="#3d1f0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><path d="M15 19l-7-7 7-7"/></svg>
-       </button>
-       <div style="text-align:center;">
-        <div style="font-size:22px;font-weight:700;color:#2d1505;font-family:'Playfair Display',serif;line-height:1.2;">Мамин хлеб</div>
-        <div style="font-size:12px;color:#B8942A;font-weight:500;margin-top:2px;letter-spacing:0.01em;">Оформление заказа</div>
+     <div style="flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 18px 16px;display:flex;flex-direction:column;gap:12px;">
+      <!-- Способ получения -->
+      <div class="co-seg" id="co-mode" role="tablist" style="grid-template-columns:1fr 1fr;padding:4px;border-radius:18px;background:#EDE5D9;">
+       <button type="button" id="co-mode-pickup" data-action="coSetMode" data-arg="pickup" role="tab" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 4px;border-radius:14px;font-size:14px;font-weight:700;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>Самовывоз</button>
+       <button type="button" id="co-mode-delivery" data-action="coSetMode" data-arg="delivery" role="tab" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 4px;border-radius:14px;font-size:14px;font-weight:700;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2-5h10l3 5v4H3z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="16" cy="17.5" r="1.8"/></svg>Доставка <small class="co-num" style="display:inline;margin:0;font-size:11px;font-weight:600;">+<span id="co-del-cost">3.50</span></small></button>
+      </div>
+
+      <!-- Получатель -->
+      <div class="co-sec">
+       <div class="co-lab">Получатель<button type="button" id="co-who-edit" data-action="coEditWho" style="display:none;">Изменить</button></div>
+       <div id="co-who-short" style="display:none;align-items:center;gap:12px;">
+        <div class="co-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/></svg></div>
+        <div style="min-width:0;"><div id="co-who-name" style="font-size:16px;font-weight:700;"></div><div id="co-who-phone" class="co-num" style="font-size:13px;color:var(--co-ink2);font-weight:500;margin-top:2px;"></div></div>
+       </div>
+       <div id="co-who-form">
+        <label class="co-f"><small>Имя</small><input id="checkout-name" type="text" autocomplete="given-name" maxlength="100" placeholder="Как к вам обращаться"></label>
+        <button type="button" id="co-tg-phone" data-action="coShareTgPhone" style="display:none;width:100%;margin:10px 0 8px;align-items:center;justify-content:center;gap:8px;padding:13px;border:none;border-radius:14px;background:#2AABEE;color:#fff;font:700 14px 'Montserrat',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
+         <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M21.5 3.6L2.9 10.8c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.5z"/></svg>Поделиться номером из Telegram
+        </button>
+        <div id="co-or" style="display:none;align-items:center;gap:10px;font-size:11px;font-weight:600;color:var(--co-mut);margin:2px 0 8px;"><span style="flex:1;height:1px;background:var(--co-line)"></span>или вручную<span style="flex:1;height:1px;background:var(--co-line)"></span></div>
+        <label class="co-f" id="co-phone-f" style="margin-top:8px;"><small>Телефон</small><input id="checkout-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+375 (__) ___-__-__" class="co-num"></label>
+        <div class="co-errt" id="co-phone-err"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg><span>Номер вида +375 (29) 123-45-67</span></div>
        </div>
       </div>
-      <!-- Wheat + bread illustration: smaller, pushed down -->
-      <div style="position:absolute;right:0;top:8px;width:110px;height:90px;pointer-events:none;z-index:0;">
-       <svg width="150" height="130" viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Stalk 1 -->
-        <path d="M130 178 Q128 140 125 56" stroke="#D4A84B" stroke-width="1.3" fill="none" opacity="0.55"/>
-        <ellipse cx="125" cy="56" rx="5" ry="11" fill="none" stroke="#D4A84B" stroke-width="1.1" opacity="0.55"/>
-        <ellipse cx="119" cy="69" rx="4.5" ry="8.5" fill="none" stroke="#D4A84B" stroke-width="1" transform="rotate(-18 119 69)" opacity="0.5"/>
-        <ellipse cx="131" cy="69" rx="4.5" ry="8.5" fill="none" stroke="#D4A84B" stroke-width="1" transform="rotate(18 131 69)" opacity="0.5"/>
-        <ellipse cx="118" cy="84" rx="4" ry="7.5" fill="none" stroke="#D4A84B" stroke-width="1" transform="rotate(-22 118 84)" opacity="0.45"/>
-        <ellipse cx="132" cy="84" rx="4" ry="7.5" fill="none" stroke="#D4A84B" stroke-width="1" transform="rotate(22 132 84)" opacity="0.45"/>
-        <ellipse cx="117" cy="98" rx="3.5" ry="6.5" fill="none" stroke="#D4A84B" stroke-width="0.9" transform="rotate(-20 117 98)" opacity="0.4"/>
-        <ellipse cx="133" cy="98" rx="3.5" ry="6.5" fill="none" stroke="#D4A84B" stroke-width="0.9" transform="rotate(20 133 98)" opacity="0.4"/>
-        <!-- Stalk 2 -->
-        <path d="M162 178 Q161 146 159 66" stroke="#D4A84B" stroke-width="1.3" fill="none" opacity="0.55"/>
-        <ellipse cx="159" cy="66" rx="4.5" ry="10" fill="none" stroke="#D4A84B" stroke-width="1.1" opacity="0.55"/>
-        <ellipse cx="153" cy="78" rx="4" ry="7.5" fill="none" stroke="#D4A84B" stroke-width="1" transform="rotate(-18 153 78)" opacity="0.5"/>
-        <ellipse cx="165" cy="78" rx="4" ry="7.5" fill="none" stroke="#D4A84B" stroke-width="1" transform="rotate(18 165 78)" opacity="0.5"/>
-        <ellipse cx="152" cy="92" rx="3.5" ry="6.5" fill="none" stroke="#D4A84B" stroke-width="0.9" transform="rotate(-22 152 92)" opacity="0.45"/>
-        <ellipse cx="166" cy="92" rx="3.5" ry="6.5" fill="none" stroke="#D4A84B" stroke-width="0.9" transform="rotate(22 166 92)" opacity="0.45"/>
-        <!-- Bread loaf -->
-        <ellipse cx="112" cy="152" rx="46" ry="24" fill="none" stroke="#D4A84B" stroke-width="1.2" opacity="0.45"/>
-        <path d="M66 152 Q72 126 112 124 Q152 126 158 152" fill="none" stroke="#D4A84B" stroke-width="1.2" opacity="0.45"/>
-        <!-- Score lines -->
-        <path d="M88 128 Q91 140 90 160" fill="none" stroke="#D4A84B" stroke-width="0.9" opacity="0.4"/>
-        <path d="M112 124 Q115 138 114 164" fill="none" stroke="#D4A84B" stroke-width="0.9" opacity="0.4"/>
-        <path d="M136 128 Q139 140 138 160" fill="none" stroke="#D4A84B" stroke-width="0.9" opacity="0.4"/>
-       </svg>
+
+      <!-- Самовывоз -->
+      <div class="co-sec" id="pickup-time-section">
+       <div class="co-lab">Самовывоз</div>
+       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div class="co-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-7.75 7-13a7 7 0 10-14 0c0 5.25 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+        <div style="min-width:0;"><div style="font-size:15px;font-weight:700;">ул. Ленина, 74</div><div style="font-size:12px;color:var(--co-mut);font-weight:500;">Витебск · до 20:00</div></div>
+        <button type="button" data-action="openReceiptRoute" style="margin-left:auto;border:none;font:700 12px 'Montserrat',sans-serif;color:var(--co-goldi);padding:8px 12px;border-radius:99px;background:var(--co-tint);cursor:pointer;white-space:nowrap;">Маршрут ↗</button>
+       </div>
+       <div class="co-seg co-num" id="co-times" style="grid-template-columns:repeat(4,1fr);"></div>
+       <div id="pickup-time-chips" style="display:none;margin-top:10px;"><div id="pickup-chips-container" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
+       <div id="co-time-hint" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--co-ink2);margin-top:10px;"><span style="width:6px;height:6px;border-radius:50%;background:#3FA66B;"></span><span id="pickup-time-display">Выберите время</span></div>
+       <input type="hidden" id="checkout-pickup-time">
+      </div>
+
+      <!-- Доставка -->
+      <div class="co-sec" id="address-section" style="position:relative;">
+       <div class="co-lab">Доставка<span class="co-num" style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--co-ink2);">30–40 мин</span></div>
+       <label class="co-f" id="co-street-f"><small>Улица и дом</small><input id="checkout-address" type="text" autocomplete="off" maxlength="200" placeholder="ул. Ленина, 10"></label>
+       <div id="address-dropdown" style="display:none;position:absolute;left:16px;right:16px;z-index:5;margin-top:4px;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(61,31,10,.15);overflow:hidden;"></div>
+       <div class="co-num" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;">
+        <label class="co-f"><small>Кв.</small><input id="checkout-apartment" type="text" inputmode="numeric" maxlength="10"></label>
+        <label class="co-f"><small>Подъезд</small><input id="checkout-entrance" type="text" inputmode="numeric" maxlength="10"></label>
+        <label class="co-f"><small>Этаж</small><input id="checkout-floor" type="text" inputmode="numeric" maxlength="10"></label>
+        <label class="co-f"><small>Домофон</small><input id="checkout-intercom" type="text" maxlength="20"></label>
+       </div>
+       <input type="hidden" id="checkout-building">
+      </div>
+
+      <!-- Комментарий -->
+      <button type="button" id="co-note-add" data-action="coShowNote" style="display:flex;align-items:center;gap:8px;border:none;background:none;padding:2px 4px;font:600 13px 'Montserrat',sans-serif;color:var(--co-ink2);cursor:pointer;">
+       <i style="width:22px;height:22px;border-radius:50%;border:1.5px dashed #CDBEA9;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--co-goldi);">+</i>Комментарий к заказу
+      </button>
+      <label class="co-f" id="co-note-f" style="display:none;"><small>Комментарий</small><textarea id="checkout-note" rows="2" maxlength="500" placeholder="Например: нарезать хлеб" style="resize:none;"></textarea></label>
+
+      <!-- Оплата и итог -->
+      <div class="co-sec">
+       <div class="co-lab" id="co-pay-label">Итого</div>
+       <div id="payment-section" style="display:none;margin-bottom:12px;">
+        <div class="co-seg" id="payment-toggle" style="grid-template-columns:1fr 1fr;">
+         <button type="button" id="pay-cash-btn" data-action="selectPayment" data-arg="cash">Наличными</button>
+         <button type="button" id="pay-card-btn" data-action="selectPayment" data-arg="card">Картой</button>
+        </div>
+        <span id="payment-slider" hidden></span>
+       </div>
+       <input type="hidden" id="checkout-payment">
+       <div id="co-lines"></div>
+       <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--co-line);margin-top:10px;padding-top:12px;">
+        <span style="font-size:15px;font-weight:700;">К оплате</span>
+        <div style="text-align:right;"><div style="font:700 30px 'Playfair Display',serif;letter-spacing:-.01em;" class="co-num"><span id="checkout-total">0.00</span><span class="icon icon-rub"></span></div>
+         <div id="co-pay-note" style="font-size:12px;font-weight:500;color:var(--co-mut);margin-top:2px;">в пекарне · картой или наличными</div></div>
+       </div>
       </div>
      </div>
 
-     <!-- Form -->
-     <form id="checkout-form" style="padding:0 16px 28px;">
-
-      <!-- Контактные данные -->
-      <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#2d1505;margin:4px 0 10px;">Контактные данные</div>
-
-      <!-- Имя -->
-      <div style="background:#fff;border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 8px rgba(180,140,80,0.09);margin-bottom:8px;">
-       <div style="width:36px;height:36px;border-radius:10px;background:#F4EDE4;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-        <svg width="20" height="20" fill="none" stroke="#B8942A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;width:17px;height:17px;"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-       </div>
-       <div style="flex:1;min-width:0;">
-        <div style="font-size:12px;font-weight:600;color:#B8942A;margin-bottom:2px;">Ваше имя*</div>
-        <input type="text" id="checkout-name" placeholder="Введите ваше имя" required
-         style="width:100%;box-sizing:border-box;border:none;outline:none;background:transparent;font-size:15px;color:#9ca3af;font-family:inherit;padding:0;line-height:1.3;">
-       </div>
-      </div>
-
-      <!-- Телефон -->
-      <div style="background:#fff;border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 8px rgba(180,140,80,0.09);margin-bottom:16px;">
-       <div style="width:36px;height:36px;border-radius:10px;background:#F4EDE4;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-        <svg width="20" height="20" fill="none" stroke="#B8942A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.5 19.79 19.79 0 012 .82 2 2 0 014 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-       </div>
-       <div style="flex:1;min-width:0;">
-        <div style="font-size:12px;font-weight:600;color:#B8942A;margin-bottom:2px;">Номер телефона*</div>
-        <input type="tel" id="checkout-phone" placeholder="+375 (хх) ХХХ-ХХ-ХХ" maxlength="19" required
-
-         style="width:100%;box-sizing:border-box;border:none;outline:none;background:transparent;font-size:15px;color:#9ca3af;font-family:inherit;padding:0;line-height:1.3;">
-       </div>
-      </div>
-
-      <!-- Адрес доставки (delivery only) -->
-      <div id="address-section" style="display:none;margin-bottom:24px;">
-       <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#2d1505;margin-bottom:10px;">Адрес доставки</div>
-       <div style="position:relative;margin-bottom:10px;">
-        <div style="background:#fff;border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 8px rgba(180,140,80,0.09);">
-         <div style="width:36px;height:36px;border-radius:10px;background:#F4EDE4;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-          <svg width="20" height="20" fill="none" stroke="#B8942A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-         </div>
-         <div style="flex:1;min-width:0;">
-          <div style="font-size:12px;font-weight:600;color:#B8942A;margin-bottom:2px;">Улица и дом*</div>
-          <input type="text" id="checkout-address" placeholder="Улица и номер дома" autocomplete="off"
-
-           style="width:100%;box-sizing:border-box;border:none;outline:none;background:transparent;font-size:15px;color:#9ca3af;font-family:inherit;padding:0;line-height:1.3;">
-         </div>
-        </div>
-        <div id="address-dropdown" style="display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-radius:0 0 14px 14px;z-index:100;max-height:180px;overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,0.12);margin-top:2px;"></div>
-       </div>
-       <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;">
-        <input type="number" inputmode="numeric" id="checkout-building" placeholder="Корп." autocomplete="off"
-         style="width:100%;box-sizing:border-box;background:#fff;border:none;border-radius:50px;padding:14px 6px;font-size:13px;color:#3d1f0a;text-align:center;outline:none;font-family:inherit;box-shadow:0 1px 6px rgba(140,100,60,0.08);">
-        <input type="number" inputmode="numeric" id="checkout-entrance" placeholder="Подъезд" autocomplete="off"
-         style="width:100%;box-sizing:border-box;background:#fff;border:none;border-radius:50px;padding:14px 6px;font-size:13px;color:#3d1f0a;text-align:center;outline:none;font-family:inherit;box-shadow:0 1px 6px rgba(140,100,60,0.08);">
-        <input type="number" inputmode="numeric" id="checkout-floor" placeholder="Этаж" autocomplete="off"
-         style="width:100%;box-sizing:border-box;background:#fff;border:none;border-radius:50px;padding:14px 6px;font-size:13px;color:#3d1f0a;text-align:center;outline:none;font-family:inherit;box-shadow:0 1px 6px rgba(140,100,60,0.08);">
-        <input type="number" inputmode="numeric" id="checkout-apartment" placeholder="Кв." autocomplete="off"
-         style="width:100%;box-sizing:border-box;background:#fff;border:none;border-radius:50px;padding:14px 6px;font-size:13px;color:#3d1f0a;text-align:center;outline:none;font-family:inherit;box-shadow:0 1px 6px rgba(140,100,60,0.08);">
-       </div>
-      </div>
-
-      <!-- Способ оплаты (delivery only — keep existing toggle) -->
-      <div id="payment-section" style="display:none;margin-bottom:24px;">
-       <label style="display:block;font-size:14px;font-weight:700;color:#2d1505;margin-bottom:10px;">Способ оплаты*</label>
-       <div id="payment-toggle" style="position:relative;background:rgba(255,255,255,0.18);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:2.5rem;padding:5px;border:1px solid rgba(255,255,255,0.35);box-shadow:0 20px 40px rgba(0,0,0,0.08),inset 0 1px 2px rgba(255,255,255,0.55);overflow:hidden;">
-        <div id="payment-slider" style="position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 7px);border-radius:2rem;background:linear-gradient(90deg,#C9A227,#E8B430);box-shadow:0 8px 20px rgba(201,162,39,0.35),inset 0 2px 8px rgba(255,255,255,0.3);transition:transform 0.42s cubic-bezier(0.34,1.56,0.64,1),opacity 0.25s ease;opacity:1;pointer-events:none;z-index:0;">
-         <div style="position:absolute;inset:0;border-radius:2rem;background:linear-gradient(135deg,rgba(255,255,255,0.38) 0%,transparent 55%);pointer-events:none;"></div>
-        </div>
-        <div style="position:relative;z-index:1;display:flex;width:100%;gap:2px;">
-         <button type="button" id="pay-card-btn" data-action="selectPayment" data-arg="card"
-          style="flex:1;padding:11px;border-radius:2rem;border:none;font-size:14px;font-weight:800;letter-spacing:0.03em;cursor:pointer;touch-action:manipulation;background:transparent;color:#fff;transition:color 0.3s ease;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;gap:6px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;flex-shrink:0;"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-          Картой
-         </button>
-         <button type="button" id="pay-cash-btn" data-action="selectPayment" data-arg="cash"
-          style="flex:1;padding:11px;border-radius:2rem;border:none;font-size:14px;font-weight:800;letter-spacing:0.03em;cursor:pointer;touch-action:manipulation;background:transparent;color:rgba(61,31,10,0.38);transition:color 0.3s ease;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;gap:6px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;flex-shrink:0;"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg>
-          Наличными
-         </button>
-        </div>
-       </div>
-       <input type="hidden" id="checkout-payment" value="">
-      </div>
-
-      <!-- Получение заказа -->
-      <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#2d1505;margin:4px 0 10px;">Получение заказа</div>
-
-      <!-- Время (самовывоз) -->
-      <div id="pickup-time-section" style="display:none;margin-bottom:0;">
-       <div style="background:#fff;border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 8px rgba(180,140,80,0.09);">
-        <div style="width:36px;height:36px;border-radius:10px;background:#F4EDE4;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-         <svg width="20" height="20" fill="none" stroke="#B8942A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        </div>
-        <button type="button" id="pickup-time-row" data-action="togglePickupTimePicker"
-         style="flex:1;border:none;outline:none;background:transparent;display:flex;align-items:center;justify-content:space-between;cursor:pointer;touch-action:manipulation;padding:0;-webkit-tap-highlight-color:transparent;">
-         <div style="text-align:left;">
-          <div style="font-size:12px;font-weight:600;color:#B8942A;margin-bottom:2px;">Время получения</div>
-          <span id="pickup-time-display" style="font-size:15px;color:#9ca3af;font-family:inherit;line-height:1.3;">Выберите время</span>
-         </div>
-         <svg style="width:20px;height:20px;flex-shrink:0;margin-left:10px;" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><path d="M19 9l-7 7-7-7"/></svg>
-        </button>
-       </div>
-       <div id="pickup-time-chips" style="display:none;margin-top:8px;padding:14px 16px;background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(180,140,80,0.1);">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="pickup-chips-container"></div>
-       </div>
-       <input type="hidden" id="checkout-pickup-time" value="">
-       <!-- Working hours hint -->
-       <div style="font-size:12px;color:#a07b50;margin:8px 0 16px;display:flex;align-items:center;gap:5px;padding:0 4px;">
-        <svg width="14" height="14" fill="none" stroke="#a07b50" stroke-width="1.6" viewBox="0 0 24 24" style="flex-shrink:0;pointer-events:none;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        Заказы принимаются с 08:00 до 20:00
-       </div>
-      </div>
-
-      <!-- Примечание -->
-      <div style="margin-bottom:4px;">
-       <div style="background:#fff;border-radius:14px;padding:11px 14px;display:flex;align-items:flex-start;gap:12px;box-shadow:0 1px 8px rgba(180,140,80,0.09);">
-        <div style="width:36px;height:36px;border-radius:10px;background:#F4EDE4;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
-         <svg width="20" height="20" fill="none" stroke="#B8942A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="17" y2="13"/><line x1="7" y1="17" x2="13" y2="17"/></svg>
-        </div>
-        <div style="flex:1;min-width:0;">
-         <div style="font-size:12px;font-weight:600;color:#B8942A;margin-bottom:2px;">Примечание (опционально)</div>
-         <textarea id="checkout-note" placeholder="Ваши пожелания..." rows="1"
-          style="width:100%;box-sizing:border-box;border:none;outline:none;background:transparent;font-size:17px;color:#9ca3af;font-family:inherit;resize:none;padding:0;line-height:1.3;"></textarea>
-        </div>
-       </div>
-      </div>
-      <!-- Note caption -->
-      <div style="font-size:11px;color:#a07b50;margin:4px 0 16px;display:flex;align-items:center;gap:5px;padding:0 4px;">
-       <svg width="13" height="13" fill="none" stroke="#a07b50" stroke-width="1.7" viewBox="0 0 24 24" style="flex-shrink:0;pointer-events:none;"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-       Мы сделаем всё, чтобы вам понравилось
-      </div>
-
-      <!-- Итого к оплате -->
-      <div style="background:#E8D5B8;border-radius:16px;padding:14px 18px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 8px rgba(180,140,80,0.1);">
-       <div>
-        <div style="font-size:15px;font-weight:700;color:#2d1505;line-height:1.2;">Итого к оплате</div>
-        <div style="font-size:13px;color:#9a8060;margin-top:4px;">Оплата при получении</div>
-       </div>
-       <div style="display:flex;align-items:baseline;gap:5px;">
-        <span style="font-size:28px;font-weight:700;color:#B8922A;font-family:'Montserrat',sans-serif;line-height:1;"><span id="checkout-total">0.00</span></span>
-        <span class="icon icon-rub"></span>
-       </div>
-      </div>
-
-      <!-- Подтвердить заказ -->
-      <button type="submit" id="submit-checkout-btn"
-       style="width:100%;background:linear-gradient(90deg,#C9A227,#E8B430);border:none;border-radius:16px;padding:13px 20px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 14px rgba(180,140,30,0.35);text-align:center;">
-       <div style="font-size:17px;font-weight:700;color:#fff;line-height:1.2;pointer-events:none;">Подтвердить заказ →</div>
-       <div id="checkout-submit-sub" style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:3px;pointer-events:none;">Самовывоз</div>
-      </button>
-
-      <!-- Trust badges -->
-      <div style="display:flex;justify-content:center;gap:0;padding:14px 0 8px;">
-       <div style="flex:1;text-align:center;padding:0 8px;">
-        <div style="display:flex;justify-content:center;margin-bottom:7px;">
-         <svg width="24" height="24" fill="none" stroke="#b09060" stroke-width="1.4" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        </div>
-        <div style="font-size:11px;color:#8b6530;line-height:1.4;">Свежие продукты<br>каждый день</div>
-       </div>
-       <div style="flex:1;text-align:center;padding:0 8px;">
-        <div style="display:flex;justify-content:center;margin-bottom:7px;">
-         <svg width="24" height="24" fill="none" stroke="#b09060" stroke-width="1.4" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
-        </div>
-        <div style="font-size:11px;color:#8b6530;line-height:1.4;">Качество<br>и контроль</div>
-       </div>
-       <div style="flex:1;text-align:center;padding:0 8px;">
-        <div style="display:flex;justify-content:center;margin-bottom:7px;">
-         <svg width="24" height="24" fill="none" stroke="#b09060" stroke-width="1.4" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-        </div>
-        <div style="font-size:11px;color:#8b6530;line-height:1.4;">Сделано<br>с любовью</div>
-       </div>
-      </div>
-
-     </form>
-    </div>
+     <!-- Кнопка -->
+     <div style="flex-shrink:0;padding:12px 18px max(env(safe-area-inset-bottom,0px),18px);background:linear-gradient(rgba(247,242,235,0),var(--co-bg) 28%);">
+      <button type="submit" id="submit-checkout-btn" class="co-btn"><span id="co-btn-text">Подтвердить заказ</span><em class="co-num"><span id="co-btn-sum">0.00</span><span class="icon icon-rub"></span></em></button>
+      <div id="checkout-submit-sub" style="text-align:center;font-size:11px;color:var(--co-mut);font-weight:500;margin-top:10px;">Нажимая, вы соглашаетесь с условиями заказа</div>
+     </div>
+    </form>
    </div>
 
    <!-- Referral Screen -->
@@ -951,7 +869,7 @@
    </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-28 left-4 right-4 bg-coffee text-white px-4 py-3 rounded-xl shadow-xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3">
+  <div id="toast" class="fixed bottom-28 left-4 right-4 bg-coffee text-white px-4 py-3 rounded-xl shadow-xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3" style="pointer-events:none;z-index:90;">
    <span id="toast-icon" class="text-xl">✓</span><span id="toast-text">Добавлено в корзину</span>
   </div>
 
@@ -1020,28 +938,103 @@
    body.tabbar-on #cart-footer{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 70px)!important;padding-bottom:12px!important}
    #floating-cart-btn{display:none!important}
    @media (prefers-reduced-motion:reduce){.tabbar-pill{transition:none}}
-   /* ЛК: сгруппированные списки как в Настройках iOS */
-   .lk-group{margin:0 16px 22px;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.03)}
-   .lk-row{box-sizing:border-box;width:100%;white-space:nowrap;display:flex;align-items:center;gap:12px;padding:13px 16px;border:none;background:none;text-align:left;font:500 16px -apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',sans-serif;color:#1c1c1e;cursor:pointer;-webkit-tap-highlight-color:transparent}
-   .lk-row + .lk-row{border-top:.5px solid rgba(60,60,67,.18)}
-   .lk-row:active{background:rgba(0,0,0,.04)}
-   .lk-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-   .lk-chev{margin-left:auto;color:rgba(60,60,67,.3)}
   </style>
-  <!-- ЛК (пока базовый: заказы, приглашения, пекарня; бонусы — позже) -->
-  <div id="screen-profile" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overflow-y:auto;background:#F4F1EC;padding:max(env(safe-area-inset-top,14px),18px) 0 calc(max(env(safe-area-inset-bottom,0px),10px) + 100px);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',sans-serif;">
-   <div style="padding:8px 20px 18px;font-size:32px;font-weight:700;letter-spacing:-.02em;color:#1c1c1e;">Профиль</div>
-   <div class="lk-group" style="display:flex;align-items:center;gap:14px;padding:14px 16px;">
-    <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#E8B430,#C9A227);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:600;" id="lk-avatar">М</div>
-    <div style="min-width:0;"><div id="lk-name" style="font-size:19px;font-weight:600;color:#1c1c1e;">Гость</div><div style="font-size:14px;color:rgba(60,60,67,.6);margin-top:2px;">Покупатель «Мамин Хлеб»</div></div>
+  <!-- ЛК: профиль, заказы, бонусы, приглашение, пекарня, предложение -->
+  <style>
+   #screen-profile{--lk-ink:#2a1a0e;--lk-muted:#8a7660;--lk-gold:#C9A227;--lk-gold2:#E8B430;--lk-gold-ink:#9A7A16;--lk-card:#FFFBF5;--lk-bg:#F6EFE5;
+     font-family:'Montserrat',sans-serif;color:var(--lk-ink);background:var(--lk-bg)}
+   #screen-profile .lk-card{background:var(--lk-card);border-radius:28px;box-shadow:0 10px 26px rgba(61,31,10,.07),0 1px 2px rgba(61,31,10,.04)}
+   #screen-profile .lk-tap{border:none;text-align:left;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+   #screen-profile .lk-tap:active{transform:scale(.98)}
+   #screen-profile .lk-arrow{width:52px;height:44px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+   #screen-profile .lk-chip{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;padding:11px 14px;border-radius:16px;background:#F3EBDF;font-size:13px;font-weight:500}
+   #screen-profile .lk-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+   /* На весь экран: блоки делят высоту, всё по центральной оси */
+   #screen-profile .lk-wrap{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;gap:14px;
+     padding:max(var(--safe-top,14px),18px) 16px calc(max(env(safe-area-inset-bottom,0px),10px) + 104px)}
+   #screen-profile .lk-wrap > *{margin-top:0!important}
+   #screen-profile .lk-grow{flex:1 1 0;min-height:max-content}
+   #screen-profile .lk-center{display:flex;flex-direction:column;justify-content:center}
+  </style>
+  <div id="screen-profile" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch;">
+   <div class="lk-wrap">
+   <!-- Шапка -->
+   <div style="padding:6px 0 4px;text-align:center;">
+    <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:30px;line-height:1;">Мамин хлеб</div>
+    <div style="font-size:10px;font-weight:600;letter-spacing:.5em;padding-left:.5em;margin-top:6px;">ПЕКАРНЯ</div>
    </div>
-   <div class="lk-group">
-    <button class="lk-row" data-action="showOrderHistory"><span class="lk-ic" style="background:#C9A227;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>Мои заказы<svg class="lk-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>
-    <div class="lk-row" style="cursor:default;"><span class="lk-ic" style="background:#E2B33F;"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M12 6.5c-.9 2-2.5 3.3-4.5 3.8 2 .5 3.6 1.8 4.5 3.8.9-2 2.5-3.3 4.5-3.8-2-.5-3.6-1.8-4.5-3.8z"/></svg></span>Бонусы<span style="margin-left:auto;font-size:15px;color:rgba(60,60,67,.45);">Скоро</span></div>
-    <button class="lk-row" data-action="showScreen" data-arg="referral"><span class="lk-ic" style="background:#34C759;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Пригласить друга<svg class="lk-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>
+   <!-- Профиль -->
+   <div class="lk-card lk-grow lk-center" style="padding:20px 18px 18px;text-align:center;">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+     <div style="width:64px;height:64px;border-radius:50%;background:#F1E5CF;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;">
+      <img id="lk-avatar-img" alt="" style="display:none;width:100%;height:100%;object-fit:cover;">
+      <span id="lk-avatar" style="font-size:28px;font-weight:700;color:#B08A2E;">М</span>
+     </div>
+     <div id="lk-name" style="font-size:22px;font-weight:800;line-height:1.15;">Гость</div>
+    </div>
+    <div id="lk-contacts" style="display:none;grid-template-columns:1fr;gap:8px;margin-top:16px;"></div>
    </div>
-   <div class="lk-group">
-    <button class="lk-row" data-action="showScreen" data-arg="locations"><span class="lk-ic" style="background:#8E8E93;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.6 6.5-11.5a6.5 6.5 0 1 0-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.2"/></svg></span>Пекарня<span style="margin-left:auto;font-size:15px;color:rgba(60,60,67,.6);margin-right:6px;">ул. Ленина, 74</span><svg class="lk-chev" style="margin-left:0" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>
+   <!-- Мои заказы -->
+   <button type="button" class="lk-tap lk-grow" data-action="showOrderHistory" style="position:relative;overflow:hidden;width:100%;padding:22px 20px;border-radius:28px;background:linear-gradient(135deg,#C9A227,#E8B430);color:#fff;display:flex;align-items:center;gap:12px;box-shadow:0 12px 26px rgba(201,162,39,.32);">
+    <span aria-hidden="true" style="position:absolute;right:-40px;top:-30px;width:200px;height:200px;border-radius:50%;background:#fff;opacity:.16;"></span>
+    <span style="position:relative;flex:1;min-width:0;">
+     <span style="display:block;font-size:26px;font-weight:800;line-height:1.1;">Мои заказы</span>
+     <span style="display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:6px;">История и статус заказов</span>
+    </span>
+    <span class="lk-arrow" style="position:relative;background:rgba(255,255,255,.55);color:var(--lk-ink);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+   </button>
+   <!-- Бонусы | Пригласить -->
+   <div class="lk-grow" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex-grow:1.3;">
+    <div class="lk-card" style="padding:18px;display:flex;flex-direction:column;min-height:140px;">
+     <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:17px;font-weight:800;">Бонусы</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A2E" stroke-width="1.6" aria-hidden="true"><ellipse cx="9" cy="17" rx="6" ry="2.5"/><path d="M3 17v-3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v3"/><ellipse cx="15" cy="7" rx="6" ry="2.5"/><path d="M9 7v3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7M9 10v3"/></svg>
+     </div>
+     <div style="margin-top:auto;">
+      <div style="font-size:24px;font-weight:800;color:var(--lk-gold-ink);line-height:1.1;">Скоро</div>
+      <div style="font-size:13px;font-weight:500;color:var(--lk-muted);margin-top:4px;">копите баллы за заказы</div>
+     </div>
+    </div>
+    <button type="button" class="lk-tap lk-card" data-action="showScreen" data-arg="referral" style="padding:18px;display:flex;flex-direction:column;min-height:140px;">
+     <span style="display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:17px;font-weight:800;">Друзья</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A2E" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5.5 6.5-5.5 1.6 0 3 .5 4.1 1.4M18 13v6M15 16h6"/></svg>
+     </span>
+     <span style="margin-top:auto;">
+      <span style="display:block;font-size:24px;font-weight:800;color:var(--lk-gold-ink);line-height:1.1;">Пригласить</span>
+      <span style="display:block;font-size:13px;font-weight:500;color:var(--lk-muted);margin-top:4px;">подарок вам обоим</span>
+     </span>
+    </button>
+   </div>
+   <!-- Моя пекарня -->
+   <div class="lk-card lk-grow lk-center" style="padding:18px 18px 16px;">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding-bottom:14px;border-bottom:1px solid #EDE3D5;">
+     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A2E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-7.75 7-13a7 7 0 10-14 0c0 5.25 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
+     <span style="font-size:18px;font-weight:800;">Моя пекарня</span>
+    </div>
+    <button type="button" class="lk-tap" data-action="openReceiptRoute" style="width:100%;display:flex;align-items:center;gap:12px;padding-top:14px;background:none;">
+     <span style="flex:1;min-width:0;">
+      <span style="display:block;font-size:16px;font-weight:700;">Мамин Хлеб на Ленина</span>
+      <span style="display:block;font-size:14px;font-weight:500;color:var(--lk-muted);margin-top:3px;">г. Витебск, ул. Ленина, 74</span>
+     </span>
+     <span class="lk-arrow" style="background:#F3EBDF;color:var(--lk-ink);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </button>
+   </div>
+   <!-- Предложение (настоящее: счастливый час) -->
+   <button type="button" id="lk-offer" class="lk-tap lk-card lk-grow lk-center" data-action="smartBarTap" style="position:relative;overflow:hidden;width:100%;padding:18px;display:flex;">
+    <span aria-hidden="true" style="position:absolute;right:-60px;bottom:-80px;width:220px;height:220px;border-radius:50%;background:#F6EAD0;"></span>
+    <span style="position:relative;display:flex;align-items:center;justify-content:center;gap:10px;">
+     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5V4a1 1 0 011-1h8.5l8.5 8.5-9.5 9.5z"/><circle cx="8" cy="8" r="1.6"/></svg>
+     <span style="font-size:18px;font-weight:800;">Предложение для вас</span>
+    </span>
+    <span style="position:relative;display:flex;align-items:flex-end;gap:12px;margin-top:16px;">
+     <span style="flex:1;min-width:0;text-align:left;">
+      <span id="lk-offer-title" style="display:block;font-size:24px;font-weight:800;color:var(--lk-gold-ink);line-height:1.1;">Скидка 30%</span>
+      <span id="lk-offer-sub" style="display:block;font-size:14px;font-weight:500;color:var(--lk-muted);margin-top:4px;">на выпечку в «Счастливый час»</span>
+     </span>
+     <span class="lk-arrow" style="background:linear-gradient(135deg,#C9A227,#E8B430);color:#fff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </span>
+   </button>
    </div>
   </div>
 
@@ -1093,7 +1086,7 @@
    }
    #screen-receipt .rc-postmark{transform:rotate(-8deg);transform-origin:40% 50%}
   </style>
-  <div id="screen-receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;align-items:center;justify-content:center;padding:max(env(safe-area-inset-top,0px),16px) 12px max(env(safe-area-inset-bottom,0px),16px);">
+  <div id="screen-receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;align-items:center;justify-content:center;padding:max(var(--safe-top,0px),16px) 12px max(env(safe-area-inset-bottom,0px),16px);">
    <div class="rc-modal">
     <button type="button" class="rc-close" data-action="closeReceipt" aria-label="Закрыть">
      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#24140a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -1165,7 +1158,7 @@
    <!-- Scroll area -->
    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-x:clip;">
     <!-- Hero Header -->
-    <div style="background:#FFFEFC;padding:max(env(safe-area-inset-top,16px),16px) 16px 0;position:relative;">
+    <div style="background:#FFFEFC;padding:max(var(--safe-top,16px),16px) 16px 0;position:relative;">
      <!-- Card -->
      <div style="background:#FEF3E8;border-radius:24px;position:relative;overflow:hidden;min-height:160px;padding:18px 20px 22px;margin-bottom:12px;">
       <!-- Left: text content -->
@@ -1287,7 +1280,7 @@
    <!-- Form overlay — full screen -->
    <div id="preorder-form-overlay" style="display:none;position:absolute;inset:0;background:#FFFEFC;z-index:20;flex-direction:column;overflow:hidden;">
     <!-- Scrollable content -->
-    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(env(safe-area-inset-top,20px),20px) 16px 140px;">
+    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(var(--safe-top,20px),20px) 16px 140px;">
 
      <!-- TOP CARD: bag header + product list -->
      <div style="background:#fff;border-radius:24px;box-shadow:0 2px 16px rgba(0,0,0,0.07);margin-bottom:22px;overflow:hidden;">
@@ -1411,7 +1404,7 @@
   <!-- Order history overlay -->
   <div id="order-history-overlay" style="display:none;position:fixed;inset:0;background:#FFFEFC;z-index:150;flex-direction:column;">
    <!-- Header -->
-   <div style="background:#fff;padding:max(env(safe-area-inset-top,16px),16px) 20px 14px;flex-shrink:0;box-shadow:0 1px 0 rgba(0,0,0,0.06);">
+   <div style="background:#fff;padding:max(var(--safe-top,16px),16px) 20px 14px;flex-shrink:0;box-shadow:0 1px 0 rgba(0,0,0,0.06);">
     <div style="display:flex;align-items:center;gap:12px;">
      <button type="button" data-action="closeOrderHistory" style="width:40px;height:40px;border-radius:12px;background:#FFFEFC;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 6px rgba(0,0,0,0.08);">
       <svg width="20" height="20" fill="none" stroke="#2d1505" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><path d="M15 19l-7-7 7-7"/></svg>
@@ -1595,6 +1588,26 @@
 
     // ── Telegram init ──────────────────────────────────────────────────────────
     let telegramId = null;
+    // Отступ сверху под чёлку айфона и шапку Telegram (кнопки «Закрыть»/«⋯»)
+    function _applySafeTop() {
+      try {
+        var tg = window.Telegram && Telegram.WebApp;
+        if (!tg) return;
+        var sa = tg.safeAreaInset || {}, csa = tg.contentSafeAreaInset || {};
+        var dip = (sa.top || 0) + (csa.top || 0);           // в точках экрана
+        var scale = (window.visualViewport && visualViewport.scale) || 1;  // у нас initial-scale 0.8
+        var px = Math.round(dip / scale);
+        if (px > 0) document.documentElement.style.setProperty('--safe-top', 'max(env(safe-area-inset-top, 0px), ' + px + 'px)');
+      } catch (e) {}
+    }
+    _applySafeTop();
+    try {
+      Telegram.WebApp.onEvent('safeAreaChanged', _applySafeTop);
+      Telegram.WebApp.onEvent('contentSafeAreaChanged', _applySafeTop);
+      Telegram.WebApp.onEvent('fullscreenChanged', _applySafeTop);
+    } catch (e) {}
+    if (window.visualViewport) visualViewport.addEventListener('resize', _applySafeTop);
+
     let telegramName = "";
     let _tgInitData = "";  // closure-scoped; not on window to prevent external access
     if (window.Telegram && Telegram.WebApp) {
@@ -2800,7 +2813,7 @@
 
       let count = 0, subtotal = 0;
       for (let ci = 0; ci < cart.length; ci++) { count += cart[ci].quantity; subtotal += cart[ci].price * cart[ci].quantity; }
-      const total = subtotal + (deliveryMethod === 'delivery' ? DELIVERY_COST : 0);
+      const total = subtotal; // доставка добавляется в оформлении
       badgeCount.textContent = count;
       var badgeDot = document.getElementById('cart-badge-dot');
       if (badgeDot) { badgeDot.style.display = count === 0 ? 'none' : 'flex'; }
@@ -2828,8 +2841,9 @@
       if (infoBlock) infoBlock.style.display = 'flex';
       const delivTgl = document.getElementById('cart-delivery-toggle');
       const pickupInfo = document.getElementById('cart-pickup-info');
-      if (delivTgl) delivTgl.style.display = 'flex';
-      if (pickupInfo) pickupInfo.style.display = deliveryMethod === 'pickup' ? 'flex' : 'none';
+      // Способ получения выбирается в оформлении — в корзине переключателя нет
+      if (delivTgl) delivTgl.style.display = 'none';
+      if (pickupInfo) pickupInfo.style.display = 'none';
       footer.style.display = 'block';
       const itemsCount = document.getElementById('cart-items-count');
       const subtotalDisp = document.getElementById('cart-subtotal-display');
@@ -2839,65 +2853,160 @@
       var itemsCount2 = document.getElementById('cart-items-count2');
       if (itemsCount2) itemsCount2.textContent = count;
       if (itemWord) itemWord.textContent = pluralItems(count);
-      if (delivType) delivType.textContent = deliveryMethod === 'pickup' ? 'Самовывоз' : 'Доставка';
+      if (delivType) delivType.textContent = 'Получение — далее';
       var checkoutBtnSub = document.getElementById('cart-checkout-btn-sub');
-      if (checkoutBtnSub) checkoutBtnSub.textContent = deliveryMethod === 'pickup' ? 'Самовывоз' : 'Доставка';
+      if (checkoutBtnSub) checkoutBtnSub.textContent = 'Самовывоз или доставка';
       if (subtotalDisp) subtotalDisp.innerHTML = subtotal.toFixed(2) + BYN;
-      renderCartSuggestions();
-      var trashSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a8060" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>';
-      itemsContainer.innerHTML = cart.map(function(item) {
+      // Карусель «Добавьте к заказу» убрана из корзины: мешала оформлению и портила вид
+      var _sugg = document.getElementById('cart-suggestions-section');
+      if (_sugg) _sugg.style.display = 'none';
+      _renderCartSummary(count, subtotal);
+      var _clr = document.getElementById('cart-clear-btn'); if (_clr) _clr.style.visibility = count ? 'visible' : 'hidden';
+      // Карточка корзины: фото «выходит» за левый край, справа — название,
+      // удаление, подписи «Вес / Цена» и «Количество / Итого»
+      itemsContainer.innerHTML = cart.map(function(item, idx) {
         var product = productsById.get(item.product_id);
-        var sizeOrWeight = item.selected_size || (product && product.weight) || '';
-        var fallbackEmoji = product ? product.image : '🍞';
+        var weight = item.selected_size || (product && product.weight) || '';
         var pid = item.product_id;
         var size = item.selected_size || '';
         var imgHTML = (product && productImages[product.id])
-          ? '<img src="' + productImages[product.id] + '" style="width:100%;height:100%;object-fit:cover;" alt="' + escHtml(item.product_name) + '">'
-          : '<span style="font-size:2.8rem;">' + escHtml(fallbackEmoji) + '</span>';
-        var isNew = product && product.isNew;
-        var cat = product ? (product.category || '') : '';
-        var tagText = '', tagStyle = '';
-        if (isNew) {
-          tagText = 'НОВИНКА'; tagStyle = 'background:#E53935;color:#fff;';
-        } else if (cat === 'Напитки') {
-          tagText = 'НАТУРАЛЬНЫЙ'; tagStyle = 'background:#E8F5E9;color:#2E7D32;';
-        } else if (cat === 'Хлеб') {
-          tagText = 'С ХРУСТЯЩЕЙ КОРОЧКОЙ'; tagStyle = 'background:#EDE7F6;color:#512DA8;';
-        } else if (cat === 'Торты' || cat === 'Пироги') {
-          tagText = 'АВТОРСКИЙ'; tagStyle = 'background:#FFF3E0;color:#E65100;';
-        } else if (cat === 'Снеки' || cat === 'Выпечка') {
-          tagText = 'ИЗ ПЕЧИ'; tagStyle = 'background:#FFF3E0;color:#BF360C;';
-        }
-        var tagHtml = tagText ? '<span style="font-size:9px;font-weight:700;padding:3px 8px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.03em;white-space:nowrap;' + tagStyle + '">' + tagText + '</span>' : '';
-        var ratingVal = product ? (4.5 + ((pid.split('').reduce(function(h,c){return (h*31+c.charCodeAt(0))&0xFFFF;},0) % 6) * 0.1)).toFixed(1) : '';
-        var dot = '<span style="font-size:11px;color:#C8A87A;line-height:1;margin:0 1px;">•</span>';
-        var secondaryParts = [];
-        if (sizeOrWeight) secondaryParts.push('<span style="font-size:11px;color:#a07b50;white-space:nowrap;">' + escHtml(sizeOrWeight) + '</span>');
-        if (tagHtml) secondaryParts.push(tagHtml);
-        if (ratingVal) secondaryParts.push('<span style="font-size:11px;font-weight:600;color:#8b6040;white-space:nowrap;">★ ' + ratingVal + '</span>');
-        var secondaryRow = secondaryParts.join(dot);
-        return '<div style="background:#fff;border-radius:18px;display:flex;padding:10px;gap:10px;box-shadow:0 1px 8px rgba(0,0,0,0.08);">'
-          + '<div style="width:100px;height:120px;flex-shrink:0;border-radius:12px;background:#F5E6D3;overflow:hidden;display:flex;align-items:center;justify-content:center;">' + imgHTML + '</div>'
-          + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:2px 0;">'
-          + '<div style="display:flex;flex-direction:column;gap:13px;">'
-          + '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;">'
-          + '<div style="font-family:\'Montserrat\',sans-serif;font-weight:600;color:#2d1505;font-size:14px;line-height:1.3;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">' + escHtml(item.product_name) + '</div>'
-          + '<span style="color:#c0a87a;font-size:14px;letter-spacing:2px;flex-shrink:0;line-height:1;margin-top:3px;cursor:default;">···</span>'
+          ? '<img src="' + escHtml(productImages[product.id]) + '" style="width:100%;height:100%;object-fit:cover;" alt="' + escHtml(item.product_name) + '">'
+          : '<span style="font-size:2.8rem;">' + escHtml(product ? product.image : '🍞') + '</span>';
+        var P = escHtml(JSON.stringify(pid)), S = escHtml(JSON.stringify(size));
+        var lbl = 'font-size:12px;font-weight:500;color:#a8957f;';
+        var qBtn = 'width:32px;height:32px;border-radius:50%;border:none;background:#F3ECE2;color:#6b5a48;font:600 20px/1 Montserrat,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
+        return '<div class="cc-wrap" style="position:relative;">'
+          + '<div class="cc-del" style="position:absolute;top:0;bottom:0;right:0;left:18px;border-radius:24px;background:#D9534F;display:flex;align-items:center;justify-content:flex-end;padding-right:26px;color:#fff;font:700 13px Montserrat,sans-serif;gap:8px;opacity:0;">Удалить<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></div>'
+          + '<div class="cart-card" data-idx="' + idx + '" style="position:relative;margin-left:18px;touch-action:pan-y;">'
+          + '<div style="position:absolute;left:-18px;top:50%;transform:translateY(-50%);width:104px;height:104px;border-radius:24px;overflow:hidden;background:#F5E6D3;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 26px rgba(45,21,5,.18),0 3px 8px rgba(45,21,5,.10);z-index:1;">' + imgHTML + '</div>'
+          + '<div style="background:#fff;border-radius:24px;padding:14px 16px 14px 106px;box-shadow:0 2px 14px rgba(45,21,5,.06);">'
+          +   '<div style="display:flex;align-items:flex-start;gap:8px;">'
+          +     '<div style="flex:1;min-width:0;font:700 17px/1.25 Montserrat,sans-serif;color:#1f140b;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + escHtml(item.product_name) + '</div>'
+          +     '<button type="button" onclick="cartRemoveAt(' + idx + ')" aria-label="Удалить" style="flex-shrink:0;width:32px;height:32px;margin:-5px -7px 0 0;border:none;background:none;color:#8a7a68;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;">'
+          +       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>'
+          +     '</button>'
+          +   '</div>'
+          +   '<div style="display:grid;grid-template-columns:1fr auto;row-gap:0;align-items:end;margin-top:6px;font-family:Montserrat,sans-serif;">'
+          +     '<span style="' + lbl + '">' + (weight ? 'Вес' : '&nbsp;') + '</span><span style="' + lbl + 'text-align:right;">Цена</span>'
+          +     '<span style="font-size:14px;font-weight:600;color:#6b5a48;">' + (weight ? escHtml(weight) : '') + '</span>'
+          +     '<span style="font-size:16px;font-weight:700;color:#1f140b;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">' + item.price.toFixed(2) + BYN + '</span>'
+          +     '<span style="' + lbl + 'margin-top:4px;">Количество</span><span style="' + lbl + 'margin-top:4px;text-align:right;">Итого</span>'
+          +     '<span style="display:flex;align-items:center;gap:12px;">'
+          +       '<button type="button" onclick="updateQuantity(' + P + ',-1,' + S + ')" aria-label="Меньше" style="' + qBtn + '">−</button>'
+          +       '<span style="font-size:18px;font-weight:700;color:#1f140b;min-width:16px;text-align:center;font-variant-numeric:tabular-nums;">' + item.quantity + '</span>'
+          +       '<button type="button" onclick="updateQuantity(' + P + ',1,' + S + ')" aria-label="Больше" style="' + qBtn + 'background:#C9A227;color:#fff;">+</button>'
+          +     '</span>'
+          +     '<span style="font-size:19px;font-weight:800;color:#1f140b;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (item.price * item.quantity).toFixed(2) + BYN + '</span>'
+          +   '</div>'
           + '</div>'
-          + '<div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;">' + secondaryRow + '</div>'
           + '</div>'
-          + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:25px;">'
-          + '<span style="font-family:\'Montserrat\',sans-serif;font-size:18px;font-weight:800;color:#C9A227;line-height:1;">' + item.price.toFixed(2) + BYN + '</span>'
-          + '<div style="display:flex;align-items:center;gap:5px;">'
-          + '<button onclick="updateQuantity(' + escHtml(JSON.stringify(pid)) + ',-1,' + escHtml(JSON.stringify(size)) + ')" style="width:28px;height:28px;border-radius:50%;background:none;border:1.5px solid rgba(0,0,0,0.13);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#2d1505;font-size:16px;line-height:1;font-weight:400;">−</button>'
-          + '<span style="font-weight:700;font-size:14px;color:#2d1505;min-width:16px;text-align:center;">' + item.quantity + '</span>'
-          + '<button onclick="updateQuantity(' + escHtml(JSON.stringify(pid)) + ',1,' + escHtml(JSON.stringify(size)) + ')" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#C9A227,#E8B430);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;line-height:1;font-weight:600;">+</button>'
-          + '<button onclick="removeFromCart(' + escHtml(JSON.stringify(pid)) + ')" style="width:28px;height:28px;border:none;background:#F5EDE3;border-radius:8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;padding:0;margin-left:6px;">' + trashSvg + '</button>'
-          + '</div></div>'
-          + '</div></div>';
+          + '</div>';
       }).join('');
     }
 
+
+    // Сводка корзины + живая подпись (счастливый час / к какому времени соберём)
+    function _renderCartSummary(count, subtotal) {
+      var box = document.getElementById('cart-summary');
+      if (!box) return;
+      box.style.display = count ? 'block' : 'none';
+      if (!count) return;
+      // экономия в счастливый час: разница каталожной цены и цены в корзине
+      var saved = 0;
+      cart.forEach(function (i) {
+        var p = productsById.get(i.product_id);
+        if (p && !i.selected_size && p.price > i.price) saved += (p.price - i.price) * i.quantity;
+      });
+      var row = function (k, v, cls) { return '<div class="cs-row' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'; };
+      document.getElementById('cs-rows').innerHTML =
+        row('Товары (' + count + ')', (subtotal + saved).toFixed(2) + BYN)
+        + (saved >= 0.01 ? row('Счастливый час', '−' + saved.toFixed(2) + BYN, 'cs-save') : '')
+        + row('Доставка', 'бесплатно при самовывозе');
+      document.getElementById('cs-total').innerHTML = subtotal.toFixed(2) + BYN;
+    }
+
+    // ── Корзина: удаление с «Вернуть», свайп, очистка, шторка ──
+    var _undo = null, _undoTimer = null;
+    function cartRemoveAt(idx) {
+      var item = cart[idx];
+      if (!item) return;
+      cart.splice(idx, 1);
+      _undo = { item: item, idx: idx };
+      updateCartUI(); updateFloatingCart(); updateProductCardButtons(item.product_id);
+      try { Telegram.WebApp.HapticFeedback.impactOccurred('light'); } catch (e) {}
+      var bar = document.getElementById('cart-undo');
+      document.getElementById('cart-undo-text').textContent = 'Удалено: ' + item.product_name;
+      bar.style.display = 'flex';
+      // плашка встаёт прямо над парящим блоком (или на его место, если корзина опустела)
+      var ft = document.getElementById('cart-footer');
+      bar.style.transform = 'none';
+      if (ft && ft.style.display !== 'none') bar.style.transform = 'translateY(' + (ft.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 10) + 'px)';
+      if (_undoTimer) clearTimeout(_undoTimer);
+      _undoTimer = setTimeout(_hideUndo, 4000);
+    }
+    function _hideUndo() { var b = document.getElementById('cart-undo'); if (b) b.style.display = 'none'; _undo = null; }
+    function undoRemove() {
+      if (!_undo) return;
+      cart.splice(Math.min(_undo.idx, cart.length), 0, _undo.item);
+      var pid = _undo.item.product_id;
+      if (_undoTimer) clearTimeout(_undoTimer);
+      _hideUndo();
+      updateCartUI(); updateFloatingCart(); updateProductCardButtons(pid);
+    }
+    function askClearCart() {
+      if (!cart.length) return;
+      var go = function (ok) { if (ok) { clearCart(); _hideUndo(); } };
+      try { if (Telegram.WebApp.showConfirm && Telegram.WebApp.isVersionAtLeast('6.2')) return Telegram.WebApp.showConfirm('Очистить корзину?', go); } catch (e) {}
+      go(window.confirm('Очистить корзину?'));
+    }
+    // Свайп влево по карточке: тянется за пальцем, дальше трети ширины — удаление
+    (function () {
+      var box = document.getElementById('cart-items-full');
+      if (!box) return;
+      var card = null, del = null, x0 = 0, y0 = 0, dx = 0, mode = '';
+      box.addEventListener('touchstart', function (e) {
+        var c = e.target.closest('.cart-card');
+        if (!c || e.target.closest('button')) { card = null; return; }
+        card = c; del = c.parentNode.querySelector('.cc-del');
+        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; mode = '';
+        card.style.transition = 'none';
+      }, { passive: true });
+      box.addEventListener('touchmove', function (e) {
+        if (!card) return;
+        var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+        if (!mode) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; mode = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; }
+        if (mode !== 'x') return;
+        dx = Math.min(0, mx);
+        card.style.transform = 'translateX(' + dx + 'px)';
+        del.style.opacity = Math.min(1, -dx / 60);
+      }, { passive: true });
+      box.addEventListener('touchend', function () {
+        if (!card || mode !== 'x') { card = null; return; }
+        var c = card, w = c.offsetWidth;
+        c.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)';
+        if (-dx > w / 3) {
+          c.style.transform = 'translateX(-110%)';
+          setTimeout(function () { cartRemoveAt(+c.dataset.idx); }, 200);
+        } else {
+          c.style.transform = 'none';
+          setTimeout(function () { del.style.opacity = 0; }, 200);
+        }
+        card = null;
+      });
+    })();
+
+    // Бонусы: баланса пока нет (программа лояльности не запущена) — переключатель не включается
+    var _bonusBalance = 0;
+    function toggleBonus(el) {
+      if (_bonusBalance <= 0) {
+        el.checked = false;
+        showToast('Бонусная программа скоро появится', 'ℹ');
+        return;
+      }
+      var sw = document.getElementById('cs-bonus-sw');
+      sw.style.background = el.checked ? '#C9A227' : '#E6DED1';
+      sw.firstChild.style.transform = el.checked ? 'translateX(20px)' : 'none';
+    }
 
     function pluralItems(n) {
       const mod100 = n % 100, mod10 = n % 10;
@@ -3176,14 +3285,86 @@
       if (delivType) delivType.textContent = isDelivery ? 'Доставка' : 'Самовывоз';
       var cSub = document.getElementById('cart-checkout-btn-sub');
       if (cSub) cSub.textContent = isDelivery ? 'Доставка' : 'Самовывоз';
-      var chSub = document.getElementById('checkout-submit-sub');
-      if (chSub) chSub.textContent = isDelivery ? 'Доставка' : 'Самовывоз';
       updateCartUI();
     }
 
     function updateCheckoutTotal() {
       const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
-      document.getElementById('checkout-total').textContent = (subtotal + (deliveryMethod === 'delivery' ? DELIVERY_COST : 0)).toFixed(2);
+      const isDel = deliveryMethod === 'delivery';
+      const total = subtotal + (isDel ? DELIVERY_COST : 0);
+      document.getElementById('checkout-total').textContent = total.toFixed(2);
+      var sum = document.getElementById('co-btn-sum'); if (sum) sum.textContent = total.toFixed(2);
+      var lines = document.getElementById('co-lines');
+      if (lines) {
+        var rows = isDel
+          ? [[cart.reduce((s, i) => s + i.quantity, 0) + ' ' + pluralItems(cart.reduce((s, i) => s + i.quantity, 0)), subtotal], ['Доставка', DELIVERY_COST]]
+          : cart.map(function (i) { return [escHtml(i.product_name) + (i.quantity > 1 ? ' × ' + i.quantity : ''), i.price * i.quantity]; });
+        lines.innerHTML = rows.map(function (r) {
+          return '<div class="co-r"><span>' + r[0] + '</span><b class="co-num">' + r[1].toFixed(2) + BYN + '</b></div>';
+        }).join('');
+      }
+      _syncCheckoutBtn();
+    }
+
+    // ── Оформление: состояние кнопки, получатель, время, комментарий ───────
+    function _checkoutMissing() {
+      var phone = (document.getElementById('checkout-phone').value || '').trim();
+      var name = (document.getElementById('checkout-name').value || '').trim();
+      if (!name) return 'Укажите имя';
+      if (!validatePhone(phone)) return 'Укажите телефон';
+      if (deliveryMethod === 'delivery') {
+        if (!(document.getElementById('checkout-address').value || '').trim()) return 'Укажите адрес';
+        if (!document.getElementById('checkout-payment').value) return 'Выберите оплату';
+      } else if (!document.getElementById('checkout-pickup-time').value) return 'Выберите время';
+      return '';
+    }
+    function _syncCheckoutBtn() {
+      var btn = document.getElementById('submit-checkout-btn');
+      if (!btn || _checkoutLock) return;
+      var miss = _checkoutMissing();
+      btn.classList.toggle('co-off', !!miss);
+      document.getElementById('co-btn-text').textContent = miss || 'Подтвердить заказ';
+      var ph = (document.getElementById('checkout-phone').value || '').trim();
+      var bad = ph.length >= 6 && !validatePhone(ph);
+      document.getElementById('co-phone-f').classList.toggle('co-err', bad);
+      document.getElementById('co-phone-err').style.display = bad ? 'flex' : 'none';
+    }
+    function _hhmmAfter(min) {
+      var d = new Date(Date.now() + min * 60000);
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    function _renderCoTimes() {
+      var box = document.getElementById('co-times');
+      if (!box) return;
+      var cur = document.getElementById('checkout-pickup-time').value;
+      var quick = ['20 мин', '30 мин', '45 мин'];
+      var other = cur && quick.indexOf(cur) === -1;
+      box.innerHTML = quick.map(function (l) {
+        return '<button type="button" class="' + (cur === l ? 'on' : '') + '" onclick="selectPickupTime(\'' + l + '\')">' + l + '<small>' + _hhmmAfter(parseInt(l, 10)) + '</small></button>';
+      }).join('') + '<button type="button" class="' + (other ? 'on' : '') + '" onclick="togglePickupTimePicker()">' + (other ? cur : 'Время') + '<small>' + (other ? _hhmmAfter(parseInt(cur, 10)) : 'выбрать') + '</small></button>';
+    }
+    function coEditWho() {
+      document.getElementById('co-who-short').style.display = 'none';
+      document.getElementById('co-who-edit').style.display = 'none';
+      document.getElementById('co-who-form').style.display = 'block';
+    }
+    function coShowNote() {
+      document.getElementById('co-note-add').style.display = 'none';
+      document.getElementById('co-note-f').style.display = 'block';
+      var n = document.getElementById('checkout-note'); if (n) n.focus();
+    }
+    // Номер из Telegram: клиент подтверждает в системном окне, Telegram отдаёт контакт
+    function coShareTgPhone() {
+      var tg = window.Telegram && Telegram.WebApp;
+      if (!tg || !tg.requestContact) return;
+      try {
+        tg.requestContact(function (ok, res) {
+          var num = ok && res && res.responseUnsafe && res.responseUnsafe.contact && res.responseUnsafe.contact.phone_number;
+          if (!num) { if (ok) showToast('Номер получен ботом — введите его здесь вручную', 'ℹ️'); return; }
+          var inp = document.getElementById('checkout-phone');
+          inp.value = String(num); formatPhone(inp); _syncCheckoutBtn();
+        });
+      } catch (e) {}
     }
 
     // ── Phone formatting ────────────────────────────────────────────────────────
@@ -3317,6 +3498,7 @@
       if (input) input.value = addr;
       const dd = document.getElementById('address-dropdown');
       if (dd) dd.style.display = 'none';
+      _syncCheckoutBtn();
     }
     document.addEventListener('click', e => {
       const dd = document.getElementById('address-dropdown');
@@ -3328,20 +3510,12 @@
 
     function selectPayment(type) {
       document.getElementById('checkout-payment').value = type;
-      const slider = document.getElementById('payment-slider');
-      const cardBtn = document.getElementById('pay-card-btn');
-      const cashBtn = document.getElementById('pay-cash-btn');
-      if (!cardBtn || !cashBtn) return;
-      if (!type) {
-        if (slider) { slider.style.opacity = '0'; slider.style.transform = 'translateX(0)'; }
-        cardBtn.style.color = 'rgba(61,31,10,0.38)';
-        cashBtn.style.color = 'rgba(61,31,10,0.38)';
-        return;
-      }
-      const isCard = type === 'card';
-      if (slider) { slider.style.opacity = '1'; slider.style.transform = isCard ? 'translateX(0)' : 'translateX(calc(100% + 4px))'; }
-      cardBtn.style.color = isCard ? '#fff' : 'rgba(61,31,10,0.38)';
-      cashBtn.style.color = isCard ? 'rgba(61,31,10,0.38)' : '#fff';
+      var cash = document.getElementById('pay-cash-btn'), card = document.getElementById('pay-card-btn');
+      if (cash) cash.classList.toggle('on', type === 'cash');
+      if (card) card.classList.toggle('on', type === 'card');
+      var note = document.getElementById('co-pay-note');
+      if (note && deliveryMethod === 'delivery') note.textContent = type === 'card' ? 'картой курьеру' : type === 'cash' ? 'наличными курьеру' : 'курьеру при получении';
+      if (typeof _syncCheckoutBtn === 'function' && document.getElementById('co-btn-text')) _syncCheckoutBtn();
     }
 
     function togglePickupTimePicker() {
@@ -3365,26 +3539,70 @@
     function selectPickupTime(time) {
       document.getElementById('checkout-pickup-time').value = time;
       const disp = document.getElementById('pickup-time-display');
-      if (disp) { disp.textContent = '🕐 ' + time; disp.style.color = '#3d2010'; }
+      if (disp) disp.textContent = 'Соберём к ' + _hhmmAfter(parseInt(time, 10)) + ' и напишем в Telegram';
       const chips = document.getElementById('pickup-time-chips');
       if (chips) chips.style.display = 'none';
+      _renderCoTimes();
+      _syncCheckoutBtn();
     }
 
     function startCheckout() {
-      updateCheckoutTotal();
-      document.getElementById('checkout-pickup-time').value = '';
-      const disp = document.getElementById('pickup-time-display');
-      if (disp) { disp.textContent = 'Выберите время'; disp.style.color = '#9ca3af'; }
-      const chips = document.getElementById('pickup-time-chips');
-      if (chips) chips.style.display = 'none';
-      document.getElementById('address-section').style.display = deliveryMethod === 'delivery' ? 'block' : 'none';
-      document.getElementById('payment-section').style.display = deliveryMethod === 'delivery' ? 'block' : 'none';
-      ['checkout-name','checkout-phone','checkout-address','checkout-building','checkout-entrance','checkout-floor','checkout-apartment','checkout-note'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      ['checkout-name','checkout-phone','checkout-address','checkout-building','checkout-entrance','checkout-floor','checkout-apartment','checkout-intercom','checkout-note','checkout-pickup-time'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+      // Постоянный клиент: имя и телефон из прошлого заказа (хранятся только на этом устройстве)
+      var c = {};
+      try { c = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e) {}
+      var tgName = '';
+      try { tgName = (Telegram.WebApp.initDataUnsafe.user || {}).first_name || ''; } catch (e) {}
+      document.getElementById('checkout-name').value = c.name || tgName || '';
+      if (c.phone) document.getElementById('checkout-phone').value = c.phone;
+      var known = !!(c.phone && validatePhone(c.phone) && document.getElementById('checkout-name').value);
+      document.getElementById('co-who-short').style.display = known ? 'flex' : 'none';
+      document.getElementById('co-who-edit').style.display = known ? '' : 'none';
+      document.getElementById('co-who-form').style.display = known ? 'none' : 'block';
+      if (known) {
+        document.getElementById('co-who-name').textContent = document.getElementById('checkout-name').value;
+        document.getElementById('co-who-phone').textContent = c.phone;
+      }
+      var canTg = !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.requestContact && Telegram.WebApp.isVersionAtLeast && Telegram.WebApp.isVersionAtLeast('6.9'));
+      document.getElementById('co-tg-phone').style.display = canTg ? 'flex' : 'none';
+      document.getElementById('co-or').style.display = canTg ? 'flex' : 'none';
+      document.getElementById('co-phone-f').style.marginTop = canTg ? '0' : '8px';
+      if (c.address) document.getElementById('checkout-address').value = c.address;
+      document.getElementById('co-note-add').style.display = 'flex';
+      document.getElementById('co-note-f').style.display = 'none';
       const dd = document.getElementById('address-dropdown');
       if (dd) dd.style.display = 'none';
+      const chips = document.getElementById('pickup-time-chips');
+      if (chips) chips.style.display = 'none';
       selectPayment('');
-      document.getElementById('pickup-time-section').style.display = deliveryMethod === 'pickup' ? 'block' : 'none';
+      selectPickupTime('30 мин');
+      // Прошлый выбор способа получения
+      var lastMode = '';
+      try { lastMode = localStorage.getItem('mh_mode') || ''; } catch (e) {}
+      coSetMode(lastMode === 'delivery' ? 'delivery' : 'pickup', true);
       showScreen('checkout');
+    }
+
+    // Самовывоз / доставка — переключение на месте, введённое не теряется
+    function coSetMode(method, silent) {
+      deliveryMethod = method === 'delivery' ? 'delivery' : 'pickup';
+      var isDel = deliveryMethod === 'delivery';
+      try { localStorage.setItem('mh_mode', deliveryMethod); } catch (e) {}
+      document.getElementById('co-mode-pickup').classList.toggle('on', !isDel);
+      document.getElementById('co-mode-delivery').classList.toggle('on', isDel);
+      document.getElementById('co-mode-pickup').setAttribute('aria-selected', String(!isDel));
+      document.getElementById('co-mode-delivery').setAttribute('aria-selected', String(isDel));
+      document.getElementById('co-del-cost').textContent = DELIVERY_COST.toFixed(2);
+      document.getElementById('address-section').style.display = isDel ? 'block' : 'none';
+      document.getElementById('payment-section').style.display = isDel ? 'block' : 'none';
+      document.getElementById('pickup-time-section').style.display = isDel ? 'none' : 'block';
+      document.getElementById('co-pay-label').textContent = isDel ? 'Оплата курьеру' : 'Итого';
+      var pm = document.getElementById('checkout-payment').value;
+      document.getElementById('co-pay-note').textContent = isDel
+        ? (pm === 'card' ? 'картой курьеру' : pm === 'cash' ? 'наличными курьеру' : 'курьеру при получении')
+        : 'в пекарне · картой или наличными';
+      updateCheckoutTotal();
+      if (!silent) { try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {} }
     }
 
     let _checkoutLock = false;
@@ -3393,7 +3611,7 @@
       if (_checkoutLock) return;
       _checkoutLock = true;
       const btn = document.getElementById('submit-checkout-btn');
-      const resetBtn = () => { btn.disabled = false; btn.textContent = 'Подтвердить заказ'; _checkoutLock = false; };
+      const resetBtn = () => { btn.disabled = false; _checkoutLock = false; _syncCheckoutBtn(); };
       try {
         const name = document.getElementById('checkout-name').value.trim();
         const phone = document.getElementById('checkout-phone').value.trim();
@@ -3413,6 +3631,8 @@
           if (entrance) address += ', подъезд ' + entrance;
           if (floor) address += ', этаж ' + floor;
           if (apartment) address += ', кв. ' + apartment;
+          const intercom = (document.getElementById('checkout-intercom').value || '').trim();
+          if (intercom) address += ', домофон ' + intercom;
           paymentMethod = document.getElementById('checkout-payment').value;
           if (!paymentMethod) { resetBtn(); showToast('Пожалуйста, выберите способ оплаты', '⚠️'); return; }
         }
@@ -3421,7 +3641,7 @@
         if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', '⚠️'); return; }
         if (deliveryMethod === 'delivery' && !address) { resetBtn(); showToast('Пожалуйста, укажите адрес доставки', '⚠️'); return; }
         if (deliveryMethod === 'pickup' && !pickupTime) { resetBtn(); showToast('Пожалуйста, выберите время получения', '⚠️'); return; }
-        btn.disabled = true; btn.textContent = 'Обработка...';
+        btn.disabled = true; document.getElementById('co-btn-text').textContent = 'Отправляем…';
         let cartSnapshot;
         try { cartSnapshot = JSON.parse(JSON.stringify(cart)); } catch(e) { cartSnapshot = cart.slice(); }
         const subtotal = cartSnapshot.reduce((s, i) => s + i.price * i.quantity, 0);
@@ -3680,7 +3900,8 @@
     function _syncTabbar(screenName) {
       var bar = document.getElementById('tabbar');
       if (!bar) return;
-      var idx = TAB_ORDER.indexOf(screenName);
+      // В корзине панели нет: там свой подвал «Оформить заказ» и стрелка «назад»
+      var idx = screenName === 'cart' ? -1 : TAB_ORDER.indexOf(screenName);
       bar.classList.toggle('on', idx !== -1);
       if (screenName === 'main') _renderSmartBar();
       document.body.classList.toggle('tabbar-on', idx !== -1);
@@ -3692,14 +3913,7 @@
       }
       var pill = document.getElementById('tabbar-pill');
       if (pill) pill.style.transform = 'translateX(' + [0, 78, 224, 302][idx] + 'px)';
-      if (screenName === 'profile') {
-        var n = (document.getElementById('user-greeting-name') || {}).textContent || '';
-        n = n.trim();
-        if (n) {
-          document.getElementById('lk-name').textContent = n;
-          document.getElementById('lk-avatar').textContent = n.charAt(0).toUpperCase();
-        }
-      }
+      if (screenName === 'profile') _renderProfile();
     }
     // ── QR в панели: код активного заказа (позже — карта лояльности) ──────
     var ACTIVE_ORDER_KEY = 'mh_active_order';
@@ -3906,6 +4120,41 @@
       var mainEl = document.getElementById('screen-main');
       if (mainEl && mainEl.style.display !== 'none') _renderSmartBar();
     }, 60000);
+
+    // ── ЛК: имя и фото из Telegram, телефон — из последнего заказа (только на этом устройстве)
+    function _renderProfile() {
+      var tgUser = null;
+      try { tgUser = Telegram.WebApp.initDataUnsafe.user || null; } catch (e) {}
+      var name = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : '';
+      if (!name) name = ((document.getElementById('user-greeting-name') || {}).textContent || '').trim();
+      var contact = {};
+      try { contact = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e) {}
+      if (!name && contact.name) name = contact.name;
+      document.getElementById('lk-name').textContent = name || 'Гость';
+      document.getElementById('lk-avatar').textContent = (name || 'М').charAt(0).toUpperCase();
+      var img = document.getElementById('lk-avatar-img');
+      if (tgUser && tgUser.photo_url && /^https:\/\/(t\.me|cdn\.telegram\.org)\//.test(tgUser.photo_url)) {
+        img.src = tgUser.photo_url; img.style.display = 'block';
+        document.getElementById('lk-avatar').style.display = 'none';
+      }
+      var chips = [];
+      var PHONE_IC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>';
+      var TG_IC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l9-7"/></svg>';
+      if (tgUser && tgUser.username) chips.push('<div class="lk-chip">' + TG_IC + '<span>@' + escHtml(tgUser.username) + '</span></div>');
+      if (contact.phone) chips.push('<div class="lk-chip">' + PHONE_IC + '<span>' + escHtml(contact.phone) + '</span></div>');
+      var box = document.getElementById('lk-contacts');
+      box.innerHTML = chips.join('');
+      box.style.display = chips.length ? 'grid' : 'none';
+      box.style.gridTemplateColumns = chips.length > 1 ? '1fr 1fr' : '1fr';
+      // Предложение: живой «Счастливый час»
+      var msk = new Date(Date.now() + 3 * 3600 * 1000);
+      var win = (msk.getUTCDay() === 0 || msk.getUTCDay() === 6) ? HAPPY_HOUR_SCHEDULE.weekend : HAPPY_HOUR_SCHEDULE.weekday;
+      var h = msk.getUTCHours(), pct = Math.round(_hhDiscount * 100);
+      document.getElementById('lk-offer-title').textContent = 'Скидка ' + pct + '%';
+      document.getElementById('lk-offer-sub').textContent = (h >= win.start && h < win.end)
+        ? 'на выпечку прямо сейчас — до ' + win.end + ':00'
+        : 'на выпечку сегодня с ' + win.start + ':00 до ' + win.end + ':00';
+    }
 
     function _setTabbarBadge(count) {
       var b = document.getElementById('tabbar-badge');
@@ -4860,6 +5109,13 @@
     function saveOrderToHistory(items, total, name, phone, type) {
       if (!items || items.length === 0) return;
       try {
+        if (phone) {
+          var prev = {}; try { prev = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e2) {}
+          var street = type === 'delivery' ? (document.getElementById('checkout-address').value || '').trim() : '';
+          localStorage.setItem('mh_contact', JSON.stringify({ name: name || '', phone: phone, address: street || prev.address || '' }));
+        }
+      } catch (e) {}
+      try {
         var history = JSON.parse(localStorage.getItem('mh_order_history') || '[]');
         var now = new Date();
         var dateStr = now.toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric' });
@@ -4955,6 +5211,10 @@
         setRating:              function (el)    { setRating(+el.dataset.arg); },
         showOrderHistory:       function ()      { showOrderHistory(); },
         repeatLastOrder:        function ()      { repeatLastOrder(); },
+        coEditWho:              function ()      { coEditWho(); },
+        coShowNote:             function ()      { coShowNote(); },
+        coSetMode:              function (el)    { coSetMode(el.dataset.arg); },
+        coShareTgPhone:         function ()      { coShareTgPhone(); },
         openQrSheet:            function ()      { openQrSheet(); },
         smartBarTap:            function ()      { smartBarTap(); },
         closeQrSheet:           function ()      { closeQrSheet(); },
@@ -4972,7 +5232,8 @@
       _f = document.getElementById('review-form');   if (_f) _f.addEventListener('submit', submitReview);
       var _i;
       _i = document.getElementById('search-input');     if (_i) _i.addEventListener('input', function () { searchProducts(); });
-      _i = document.getElementById('checkout-phone');   if (_i) _i.addEventListener('input', function () { formatPhone(this); });
+      _i = document.getElementById('checkout-phone');   if (_i) _i.addEventListener('input', function () { formatPhone(this); _syncCheckoutBtn(); });
+      ['checkout-name','checkout-address'].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener('input', _syncCheckoutBtn); });
       _i = document.getElementById('checkout-address'); if (_i) {
         _i.addEventListener('input', function () { filterAddressSuggestions(this.value); });
         _i.addEventListener('focus', function () { filterAddressSuggestions(this.value); });
