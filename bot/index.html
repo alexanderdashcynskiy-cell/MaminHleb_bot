@@ -1122,12 +1122,8 @@
    <div style="min-height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 130px);box-sizing:border-box;">
     <!-- Hero Header: тёплый фон + фото круассана с кофе справа -->
     <div style="position:relative;flex-shrink:0;height:calc(max(var(--safe-top,16px),16px) + 330px);overflow:hidden;background:radial-gradient(120% 90% at 78% 40%,#7a4a26 0%,#4a2a14 55%,#2e1a0c 100%);">
-     <img src="/images/mpriorder.png" alt="" style="position:absolute;right:-86px;top:calc(max(var(--safe-top,16px),16px) + 10px);width:350px;height:auto;pointer-events:none;" data-fb="hide">
+     <img src="/images/mpriorder.png" alt="" style="position:absolute;right:-70px;top:calc(max(var(--safe-top,16px),16px) + 22px);width:310px;height:auto;pointer-events:none;" data-fb="hide">
      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(46,26,12,0.55) 0%,rgba(46,26,12,0.15) 55%,rgba(46,26,12,0) 100%);pointer-events:none;"></div>
-     <button data-action="showScreen" data-arg="main" aria-label="В меню" style="position:absolute;left:16px;top:max(var(--safe-top,16px),16px);z-index:2;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:7px 14px 7px 10px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
-      <svg width="13" height="13" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><path d="M15 19l-7-7 7-7"/></svg>
-      <span style="font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;color:#fff;">В меню</span>
-     </button>
      <div style="position:absolute;left:20px;right:20px;bottom:56px;z-index:2;">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="#E3B23C"/><g stroke="#E3B23C" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></g></svg>
       <h1 style="font-family:'Playfair Display',serif;font-size:44px;font-weight:700;color:#FBF1E4;line-height:1.05;margin:6px 0 0;">Утренний<br>предзаказ</h1>
@@ -4650,7 +4646,7 @@
       var totalQty = mItems.reduce(function(s, i) { return s + i.quantity; }, 0);
       var bar = document.getElementById('preorder-bottom-bar');
       if (!bar) return;
-      bar.style.display = mItems.length > 0 ? 'block' : 'none';
+      bar.style.display = 'none'; // плашка «N товаров · Оформить» на экране предзаказа убрана: корзина и счётчик — в нижнем меню
       var countEl = document.getElementById('preorder-bar-count');
       if (countEl) countEl.textContent = totalQty;
       var wordEl = document.getElementById('preorder-bar-item-word');
