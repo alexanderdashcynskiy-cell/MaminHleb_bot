@@ -557,7 +557,7 @@
      </div>
      <span style="display:none;"><span id="cart-items-count2">0</span><span id="cart-footer-item-word"></span><span id="cart-footer-delivery-type"></span></span>
      <button id="cart-checkout-btn" type="button" class="mc-btn" ontouchend="event.preventDefault();startCheckout();" data-action="startCheckout">
-      Оформить заказ<span id="cart-total-full" style="display:none;">0.00</span><span id="cart-checkout-btn-sub" style="display:none;"></span>
+      <span id="cart-checkout-label">Оформить заказ</span><span id="cart-total-full" style="display:none;">0.00</span><span id="cart-checkout-btn-sub" style="display:none;"></span>
      </button>
      <span id="cart-footer-badge" style="display:none;"></span>
      <span id="cart-subtotal-display" style="display:none;"></span>
@@ -596,6 +596,20 @@
       </div>
       <div class="co-errt" id="co-phone-err"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg><span>Номер вида +375 (29) 123-45-67</span></div>
       <div id="co-tg-phone" style="display:none;justify-content:flex-end;margin-top:8px;"><button type="button" class="co-lnk" data-action="coShareTgPhone" data-arg="checkout-phone">Взять номер из Telegram</button></div>
+
+      <!-- К утру: самовывоз 07:00–11:00, оплата в пекарне -->
+      <div id="co-morning-section" style="display:none;">
+       <div class="mc-row" style="margin-top:22px;">
+        <div class="mc-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.6 6.5-11.5a6.5 6.5 0 10-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg></div>
+        <div style="flex:1;min-width:0;"><span class="mc-a">ул. Ленина, 74</span><span class="mc-b">Самовывоз утром · оплата в пекарне</span></div>
+        <button type="button" class="co-lnk" data-action="openReceiptRoute">Маршрут ↗</button>
+       </div>
+       <div class="co-two">
+       <label class="co-pick"><span class="co-lbl">Дата</span><span class="co-in mc-num"><span id="preorder-date-display" style="color:#CDBFAE;">Выберите</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7d6a57" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><input type="date" id="preorder-date" required></label>
+       <label class="co-pick"><span class="co-lbl">Время · 07:00–11:00</span><span class="co-in mc-num"><span id="preorder-time-display" style="color:#CDBFAE;">Выберите</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7d6a57" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><input type="time" id="preorder-time" min="07:00" max="11:00" required></label>
+      </div>
+       <div id="co-morning-warn" class="co-errt" style="display:none;margin-top:12px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg><span id="co-morning-warn-text"></span></div>
+      </div>
 
       <!-- Самовывоз -->
       <div id="pickup-time-section">
@@ -1077,37 +1091,36 @@
   <div id="screen-preorder" style="display:none;flex-direction:column;overflow:hidden;background:#FFFEFC;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overscroll-behavior:none;">
    <!-- Scroll area: блоки растянуты на высоту экрана до нижнего бара -->
    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-x:clip;">
-   <div style="min-height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 130px);box-sizing:border-box;">
-    <!-- Hero Header -->
-    <div style="background:#FFFEFC;padding:max(var(--safe-top,16px),16px) 16px 0;position:relative;flex-shrink:0;">
-     <!-- Card -->
-     <div style="background:#FEF3E8;border-radius:24px;position:relative;overflow:hidden;min-height:180px;padding:22px 20px 24px;margin-bottom:0;">
-      <!-- Left: text content -->
-      <div style="max-width:54%;position:relative;z-index:2;">
-       <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-        <div style="width:38px;height:38px;background:#F5EDDA;border:1.5px solid rgba(201,162,39,0.30);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="#C9A227"/><line x1="12" y1="2" x2="12" y2="4" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="22" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="12" x2="4" y2="12" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/><line x1="20" y1="12" x2="22" y2="12" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/></svg>
-        </div>
-        <h1 style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#2d1505;line-height:1.2;margin:0;white-space:nowrap;">Утренний предзаказ</h1>
+   <div style="min-height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 130px);box-sizing:border-box;">
+    <!-- Hero Header: тёплый фон + фото круассана с кофе справа -->
+    <div style="position:relative;flex-shrink:0;height:calc(max(var(--safe-top,16px),16px) + 370px);overflow:hidden;background:radial-gradient(120% 90% at 78% 40%,#7a4a26 0%,#4a2a14 55%,#2e1a0c 100%);">
+     <img src="/images/mpriorder.png" alt="" style="position:absolute;right:-96px;top:calc(max(var(--safe-top,16px),16px) + 14px);width:390px;height:auto;pointer-events:none;" data-fb="hide">
+     <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(46,26,12,0.55) 0%,rgba(46,26,12,0.15) 55%,rgba(46,26,12,0) 100%);pointer-events:none;"></div>
+     <button data-action="showScreen" data-arg="main" aria-label="В меню" style="position:absolute;left:16px;top:max(var(--safe-top,16px),16px);z-index:2;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:7px 14px 7px 10px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
+      <svg width="13" height="13" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><path d="M15 19l-7-7 7-7"/></svg>
+      <span style="font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;color:#fff;">В меню</span>
+     </button>
+     <div style="position:absolute;left:20px;right:20px;bottom:56px;z-index:2;">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="#E3B23C"/><g stroke="#E3B23C" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></g></svg>
+      <h1 style="font-family:'Playfair Display',serif;font-size:44px;font-weight:700;color:#FBF1E4;line-height:1.05;margin:6px 0 0;">Утренний<br>предзаказ</h1>
+      <p style="font-family:'Playfair Display',serif;font-size:16px;color:#EADFCF;margin:12px 0 18px;position:relative;line-height:1.3;">Свежая выпечка и кофе к завтраку</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+       <div style="display:inline-flex;align-items:center;gap:7px;height:42px;border-radius:22px;padding:0 16px;background:#FBF1E4;box-shadow:0 4px 14px rgba(20,10,3,0.18);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d1505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:#2d1505;">07:00 — 11:00</span>
        </div>
-       <p style="font-family:'Montserrat',sans-serif;font-size:12px;color:#8B6040;margin:0 0 12px;line-height:1.4;">Свежая выпечка и кофе к завтраку</p>
-       <div style="display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:6px 14px;background:rgba(255,255,255,0.75);margin-bottom:10px;">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <span style="font-size:12px;font-weight:700;color:#8B5E20;font-family:'Montserrat',sans-serif;">07:00 – 11:00</span>
-       </div>
-       <br>
-       <button data-action="showScreen" data-arg="main" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.60);border:none;border-radius:20px;padding:5px 12px 5px 9px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
-        <svg width="13" height="13" fill="none" stroke="#8B5E20" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><path d="M15 19l-7-7 7-7"/></svg>
-        <span style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:#8B5E20;">В меню</span>
-       </button>
-      </div>
-      <!-- Right: hero image -->
-      <div style="position:absolute;right:0;top:0;width:60%;height:100%;pointer-events:none;z-index:1;">
-       <img src="/images/mpriorder.png" style="width:100%;height:100%;object-fit:cover;object-position:left center;" data-fb="hide">
+       <label style="display:inline-flex;align-items:center;gap:7px;height:42px;border-radius:22px;padding:0 16px;background:#FBF1E4;box-shadow:0 4px 14px rgba(20,10,3,0.18);position:relative;cursor:pointer;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d1505" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        <span id="po-hero-date-text" style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:#2d1505;">Выберите дату</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2d1505" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        <input type="date" id="po-hero-date" aria-label="Дата предзаказа" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;cursor:pointer;">
+       </label>
       </div>
      </div>
     </div>
 
+    <!-- Блок выбора: выпечка + кофе + «как работает», скруглённые края, наезжает на фото -->
+    <div style="position:relative;z-index:2;flex-shrink:0;margin:-30px 4px 0;background:#FBF3E8;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(60,40,20,0.10);border:1px solid rgba(255,255,255,0.7);">
     <!-- Section 1: Bakery -->
     <div style="padding-top:16px;flex-shrink:0;">
      <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:0 16px;margin-bottom:10px;">
@@ -1123,14 +1136,14 @@
        <svg width="10" height="10" fill="none" stroke="#C9A227" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
       </button>
      </div>
-     <div id="preorder-bakery-carousel" class="hide-scrollbar" style="overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 0 24px;" onscroll="onPreorderBakeryScroll(this)">
+     <div id="preorder-bakery-carousel" class="hide-scrollbar" style="overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 16px;" onscroll="onPreorderBakeryScroll(this)">
       <div id="preorder-bakery" class="flex" style="gap:12px;"></div>
      </div>
     </div>
 
     <!-- Section 2: Coffee -->
-    <div style="flex-shrink:0;">
-     <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:0 16px;">
+    <div style="flex-shrink:0;border-top:1px solid rgba(45,21,5,0.08);margin:0 16px;padding-top:14px;">
+     <div style="display:flex;align-items:flex-start;justify-content:space-between;">
       <div>
       <div style="display:flex;align-items:center;gap:10px;">
        <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
@@ -1146,31 +1159,17 @@
       <p style="font-family:'Montserrat',sans-serif;font-size:12px;color:#9a8060;margin:4px 0 0 34px;">Идеальное дополнение к выпечке</p>
       </div>
      </div>
-     <div id="preorder-coffee" class="hide-scrollbar" style="overflow-x:auto;padding:104px 16px 22px;display:flex;gap:16px;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding:0 16px;"></div>
+     <div id="preorder-coffee" class="hide-scrollbar" style="overflow-x:auto;margin:-46px -16px 0;padding:104px 16px 14px;display:flex;gap:16px;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding:0 16px;"></div>
     </div>
 
-    <!-- "Готовим свежо" banner -->
-    <div style="padding:0 16px;flex-shrink:0;">
-     <div style="background:linear-gradient(120deg,#FFF8EE 0%,#FDF5E6 100%);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(45,21,5,0.06);">
-      <div style="width:46px;height:46px;border-radius:50%;border:2px solid rgba(201,162,39,0.55);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(255,255,255,0.70);">
-       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      </div>
-      <div style="flex:1;min-width:0;">
-       <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px;color:#2d1505;line-height:1.3;">Готовим свежо каждый день</div>
-       <div style="font-family:'Montserrat',sans-serif;font-size:11px;color:#9a8060;margin-top:3px;line-height:1.3;">Ваш заказ будет готов в указанное время</div>
-      </div>
-      <!-- decorative wheat SVG -->
-      <svg style="position:absolute;right:10px;top:50%;transform:translateY(-50%);opacity:0.13;pointer-events:none;" width="70" height="60" viewBox="0 0 70 60" fill="none">
-       <ellipse cx="15" cy="50" rx="4" ry="14" fill="#C9A227" transform="rotate(-15 15 50)"/>
-       <ellipse cx="15" cy="30" rx="3" ry="8" fill="#C9A227" transform="rotate(-25 15 30)"/>
-       <ellipse cx="25" cy="48" rx="4" ry="14" fill="#C9A227" transform="rotate(-5 25 48)"/>
-       <ellipse cx="25" cy="28" rx="3" ry="8" fill="#C9A227" transform="rotate(-10 25 28)"/>
-       <ellipse cx="35" cy="50" rx="4" ry="14" fill="#C9A227" transform="rotate(5 35 50)"/>
-       <ellipse cx="35" cy="30" rx="3" ry="8" fill="#C9A227" transform="rotate(0 35 30)"/>
-       <ellipse cx="45" cy="48" rx="4" ry="14" fill="#C9A227" transform="rotate(15 45 48)"/>
-       <ellipse cx="45" cy="28" rx="3" ry="8" fill="#C9A227" transform="rotate(10 45 28)"/>
-      </svg>
+    <!-- Как работает предзаказ -->
+    <div style="margin:0 12px 12px;background:rgba(255,255,255,0.6);border-radius:18px;padding:9px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(45,21,5,0.05);">
+     <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;padding-right:8px;border-right:1px solid rgba(45,21,5,0.10);">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.01"/></svg>
+      <span style="font-family:'Playfair Display',serif;font-size:13.5px;font-weight:700;color:#2d1505;line-height:1.2;">Как работает<br>предзаказ</span>
      </div>
+     <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 8h5M8 12h3"/><circle cx="17" cy="17" r="4" fill="#FBF3E8"/><path d="M17 15.5V17l1 1"/></svg><span style="font-family:'Montserrat',sans-serif;font-size:10.5px;color:#6b5641;line-height:1.25;">Приём заказов<br><b style="font-family:'Playfair Display',serif;font-size:12.5px;color:#2d1505;font-variant-numeric:lining-nums;">до 22:00</b></span></div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a8060" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18M5 17a7 7 0 0114 0M12 10V9M9 5c0-1 1-1 1-2M12 5c0-1 1-1 1-2M15 5c0-1 1-1 1-2"/></svg><span style="font-family:'Montserrat',sans-serif;font-size:10.5px;color:#6b5641;line-height:1.25;">Готовим<br><b style="font-family:'Playfair Display',serif;font-size:12.5px;color:#2d1505;font-variant-numeric:lining-nums;">к 07:00</b></span></div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a8060" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span style="font-family:'Montserrat',sans-serif;font-size:10.5px;color:#6b5641;line-height:1.25;">Заберите<br><b style="font-family:'Playfair Display',serif;font-size:12.5px;color:#2d1505;font-variant-numeric:lining-nums;">07:00–11:00</b></span></div>
+    </div>
     </div>
 
    </div>
@@ -1192,7 +1191,7 @@
       <div style="font-size:11px;color:#aaa;margin-top:1px;">Итого</div>
      </div>
      <div style="flex:1;display:flex;min-width:0;">
-      <button id="preorder-bar-btn" data-action="openPreorderForm" style="width:100%;background:linear-gradient(90deg,#C9A227,#E8B430);border-radius:50px;padding:14px 12px;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-size:15px;font-weight:700;color:#fff;letter-spacing:0.01em;box-shadow:0 3px 12px rgba(201,162,39,0.38);white-space:nowrap;text-align:center;">Оформить →</button>
+      <button id="preorder-bar-btn" data-action="startCheckout" style="width:100%;background:linear-gradient(90deg,#C9A227,#E8B430);border-radius:50px;padding:14px 12px;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-size:15px;font-weight:700;color:#fff;letter-spacing:0.01em;box-shadow:0 3px 12px rgba(201,162,39,0.38);white-space:nowrap;text-align:center;">Оформить →</button>
      </div>
     </div>
     <div id="preorder-cart-badge" style="display:none;"></div>
@@ -1201,48 +1200,6 @@
    </div>
 
    <!-- Окно оформления предзаказа: выезжает снизу (тот же стиль, что и в корзине) -->
-   <div id="preorder-form-overlay" class="co-sheet" aria-hidden="true">
-    <div class="co-dim" data-action="closePreorderForm"></div>
-    <form id="preorder-form" class="co-panel" novalidate role="dialog" aria-modal="true" aria-label="Оформление предзаказа">
-     <div class="co-grab"></div>
-     <div class="co-head">
-      <h3>Предзаказ</h3>
-      <button type="button" class="co-x" data-action="closePreorderForm" aria-label="Закрыть">
-       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="pointer-events:none;"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-     </div>
-     <div class="co-body">
-      <div class="co-seg" style="grid-template-columns:1fr;"><button type="button" class="on" tabindex="-1" style="cursor:default;">Самовывоз утром · 07:00–11:00</button></div>
-
-      <!-- Получатель -->
-      <div class="co-two">
-       <label><span class="co-lbl">Имя</span><input id="preorder-name" class="co-in" type="text" autocomplete="given-name" maxlength="100" placeholder="Как к вам обращаться" required></label>
-       <label><span class="co-lbl">Телефон</span><input id="preorder-phone" class="co-in mc-num" type="tel" inputmode="tel" autocomplete="tel" maxlength="19" placeholder="+375 (__) …" required></label>
-      </div>
-      <div id="po-tg-phone" style="display:none;justify-content:flex-end;margin-top:8px;"><button type="button" class="co-lnk" data-action="coShareTgPhone" data-arg="preorder-phone">Взять номер из Telegram</button></div>
-
-      <!-- Где и когда -->
-      <div class="mc-row" style="margin-top:22px;">
-       <div class="mc-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.6 6.5-11.5a6.5 6.5 0 10-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg></div>
-       <div style="flex:1;min-width:0;"><span class="mc-a">ул. Ленина, 74</span><span class="mc-b">Витебск · оплата в пекарне</span></div>
-       <button type="button" class="co-lnk" data-action="openReceiptRoute">Маршрут ↗</button>
-      </div>
-      <div class="co-two">
-       <label class="co-pick"><span class="co-lbl">Дата</span><span class="co-in mc-num"><span id="preorder-date-display" style="color:#CDBFAE;">Выберите</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7d6a57" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><input type="date" id="preorder-date" required></label>
-       <label class="co-pick"><span class="co-lbl">Время · 07:00–11:00</span><span class="co-in mc-num"><span id="preorder-time-display" style="color:#CDBFAE;">Выберите</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7d6a57" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><input type="time" id="preorder-time" min="07:00" max="11:00" required></label>
-      </div>
-
-      <!-- Комментарий -->
-      <label><span class="co-lbl">Комментарий · необязательно</span><textarea id="preorder-note" class="co-in" rows="1" maxlength="500" placeholder="Например: нарезать хлеб"></textarea></label>
-      <div id="preorder-form-items" style="display:none;"></div>
-     </div>
-     <div class="co-foot">
-      <button type="button" id="submit-preorder-btn" class="co-btn" data-action="submitPreorder"></button>
-      <div class="co-agree">Нажимая, вы соглашаетесь с условиями заказа</div>
-      <span style="display:none;"><span id="preorder-form-count"></span><span id="preorder-form-count-word"></span><span id="preorder-footer-count"></span><span id="preorder-footer-count-text"></span></span>
-     </div>
-    </form>
-   </div>
    </div>
   </div>
 
@@ -1591,8 +1548,27 @@
     ];
     let coffeeBalance = 0;
     let referrals = [];
-    let preorderCart = [];
-    let preorderTime = null;
+    // Предзаказ «к утру» оформляется из общей корзины; к утру готовим только эти категории
+    var MORNING_CATS = ['pastries', 'pizza', 'bread', 'pies', 'buns'];
+    // Режим корзины задаёт место, откуда добавили товар: меню → заказ «сейчас», экран предзаказа → «к утру»
+    var cartMode = 'now';
+    function _cartQtyOf(pid) { return cartMode !== 'morning' ? 0 : cart.reduce(function (s, i) { return s + (i.product_id === pid ? i.quantity : 0); }, 0); }
+    // true — можно добавлять сразу; иначе спрашиваем, очистить ли корзину другого режима, и повторяем retry
+    function _modeOk(mode, retry) {
+      if (!cart.length) { cartMode = mode; return true; }
+      if (cartMode === mode) return true;
+      var q = mode === 'morning' ? 'В корзине обычный заказ. Очистить корзину и начать предзаказ к утру?' : 'В корзине предзаказ к утру. Очистить корзину и начать обычный заказ?';
+      var go = function (ok) {
+        if (!ok) return;
+        cart = []; cartMode = mode;
+        updateCartUI(); updateFloatingCart(); renderProducts(); renderBestsellers();
+        updatePreorderBottomBar(); updatePreorderCartUI();
+        retry();
+      };
+      try { if (Telegram.WebApp.showConfirm && Telegram.WebApp.isVersionAtLeast('6.2')) { Telegram.WebApp.showConfirm(q, go); return false; } } catch (e) {}
+      go(window.confirm(q));
+      return false;
+    }
     // Остатки товаров со склада: { [product_id]: quantity }
     let stockData = {};
     // Флаги из Склада: id товаров, явно отмеченных как «Новинка» / «Хит продаж»
@@ -1968,7 +1944,7 @@
         var _bk    = document.getElementById('product-detail-backdrop');
         if (_sheet) { _sheet.style.display = 'none'; _sheet.style.transform = ''; _sheet.style.transition = ''; }
         if (_bk)    { _bk.style.display = 'none'; _bk.style.opacity = ''; _bk.style.transition = ''; }
-        _sheetClose('co-sheet', true); _sheetClose('preorder-form-overlay', true);
+        _sheetClose('co-sheet', true);
         var allScreens = document.querySelectorAll('[id^="screen-"]:not(#screen-product)');
         for (var _i = 0; _i < allScreens.length; _i++) {
           allScreens[_i].style.display = 'none';
@@ -2017,7 +1993,9 @@
               var now = new Date();
               var localDate = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
               dateInput.min = localDate;
-              dateInput.value = '';
+              var heroDate = document.getElementById('po-hero-date');
+              if (heroDate) heroDate.min = localDate;
+              syncPreorderDate(_poTomorrow());
             }
             if (timeInput) timeInput.value = '';
           }
@@ -2539,6 +2517,7 @@
     // ── Cart ───────────────────────────────────────────────────────────────────
     const _cartLock = new Set();
     function addToCart(productId) {
+      if (!_modeOk('now', function () { addToCart(productId); })) return;
       if (_cartLock.has(productId)) return;
       _cartLock.add(productId);
       setTimeout(() => _cartLock.delete(productId), 400);
@@ -2560,6 +2539,7 @@
     function addProductFromDetail() {
       const btn = document.getElementById('detail-add-btn');
       if (!btn) return;
+      if (!_modeOk('now', addProductFromDetail)) return;
       const productId = btn.dataset.productId;
       const product = productsById.get(productId);
       if (!product) return;
@@ -2683,7 +2663,9 @@
         return;
       }
       emptyState.style.display = 'none';
-      if (orderLabel) orderLabel.style.display = 'block';
+      if (orderLabel) { orderLabel.style.display = 'block'; orderLabel.textContent = cartMode === 'morning' ? 'Предзаказ к утру' : 'Мой заказ'; }
+      var coLbl = document.getElementById('cart-checkout-label');
+      if (coLbl) coLbl.textContent = cartMode === 'morning' ? 'Оформить предзаказ' : 'Оформить заказ';
       if (infoBlock) infoBlock.style.display = 'flex';
       const delivTgl = document.getElementById('cart-delivery-toggle');
       const pickupInfo = document.getElementById('cart-pickup-info');
@@ -3121,7 +3103,7 @@
 
     function updateCheckoutTotal() {
       const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
-      const isDel = deliveryMethod === 'delivery';
+      const isDel = cartMode === 'now' && deliveryMethod === 'delivery';
       const total = subtotal + (isDel ? DELIVERY_COST : 0);
       document.getElementById('checkout-total').textContent = total.toFixed(2);
       var sum = document.getElementById('co-btn-sum'); if (sum) sum.textContent = total.toFixed(2);
@@ -3143,6 +3125,14 @@
       var name = (document.getElementById('checkout-name').value || '').trim();
       if (!name) return 'Укажите имя';
       if (!validatePhone(phone)) return 'Укажите телефон';
+      if (cartMode === 'morning') {
+        if (_notForMorning().length) return 'Есть товары не к утру';
+        if (!document.getElementById('preorder-date').value) return 'Выберите дату';
+        var tv = document.getElementById('preorder-time').value;
+        if (!tv) return 'Выберите время';
+        if (tv < '07:00' || tv > '11:00') return 'Время 07:00–11:00';
+        return '';
+      }
       if (deliveryMethod === 'delivery') {
         if (!(document.getElementById('checkout-address').value || '').trim()) return 'Укажите адрес';
         if (!document.getElementById('checkout-payment').value) return 'Выберите оплату';
@@ -3412,6 +3402,34 @@
       _syncCheckoutBtn();
     }
 
+    // Товары корзины, которые к утру не готовим (торты, десерты и т.п.)
+    function _notForMorning() {
+      return cart.filter(function (i) { var p = productsById.get(i.product_id); return !p || MORNING_CATS.indexOf(p.category) === -1; });
+    }
+    function _renderMorningWarn() {
+      var bad = _notForMorning(), box = document.getElementById('co-morning-warn');
+      if (!box) return;
+      box.style.display = bad.length ? 'flex' : 'none';
+      if (bad.length) document.getElementById('co-morning-warn-text').textContent =
+        'К утру не готовим: ' + bad.map(function (i) { return i.product_name; }).join(', ') + '. Уберите из корзины.';
+    }
+    // Окно оформления под режим корзины: предзаказ — самовывоз 07:00–11:00 и оплата в пекарне
+    function _applyCheckoutMode() {
+      var m = cartMode === 'morning';
+      document.getElementById('co-mode').style.display = m ? 'none' : '';
+      document.getElementById('co-morning-section').style.display = m ? 'block' : 'none';
+      document.querySelector('#co-sheet .co-head h3').textContent = m ? 'Предзаказ' : 'Оформление';
+      if (m) {
+        ['pickup-time-section', 'address-section', 'payment-section'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
+        var dv = document.getElementById('preorder-date');
+        if (dv && !dv.value) syncPreorderDate(_poTomorrow());
+        _renderMorningWarn();
+        updateCheckoutTotal();
+      } else {
+        coSetMode(deliveryMethod, true);
+      }
+    }
+
     function startCheckout() {
       ['checkout-name','checkout-phone','checkout-address','checkout-building','checkout-entrance','checkout-floor','checkout-apartment','checkout-intercom','checkout-note','checkout-pickup-time'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
       // Постоянный клиент: имя и телефон из прошлого заказа (хранятся только на этом устройстве)
@@ -3436,6 +3454,7 @@
       var lastMode = '';
       try { lastMode = localStorage.getItem('mh_mode') || ''; } catch (e) {}
       coSetMode(lastMode === 'delivery' ? 'delivery' : 'pickup', true);
+      _applyCheckoutMode();
       _sheetOpen('co-sheet');
     }
 
@@ -3468,6 +3487,7 @@
       _checkoutLock = true;
       const btn = document.getElementById('submit-checkout-btn');
       const resetBtn = () => { btn.disabled = false; _checkoutLock = false; _syncCheckoutBtn(); };
+      if (cartMode === 'morning') return _submitMorning(btn, resetBtn);
       try {
         const name = document.getElementById('checkout-name').value.trim();
         const phone = document.getElementById('checkout-phone').value.trim();
@@ -3532,6 +3552,54 @@
         showReceipt(typeof ok === 'string' ? ok : orderId, name, phone, cartSnapshot, total, deliveryMethod, address, pickupTime, paymentMethod);
       } catch(e) {
         console.error('submitCheckout error:', e);
+        showToast('Произошла ошибка. Попробуйте ещё раз.', '⚠️');
+        resetBtn();
+      }
+    }
+
+    // Предзаказ к утру из общей корзины: тот же запрос, что раньше слал отдельный предзаказ
+    async function _submitMorning(btn, resetBtn) {
+      try {
+        const name = document.getElementById('checkout-name').value.trim();
+        const phone = document.getElementById('checkout-phone').value.trim();
+        const note = document.getElementById('checkout-note').value.trim();
+        const dateVal = document.getElementById('preorder-date').value;
+        const timeVal = document.getElementById('preorder-time').value;
+        if (cart.length === 0) { resetBtn(); showToast('Корзина пуста', '⚠️'); return; }
+        if (_notForMorning().length) { resetBtn(); _renderMorningWarn(); showToast('В корзине есть товары, которые не готовим к утру', '⚠️'); return; }
+        if (!dateVal || !timeVal) { resetBtn(); showToast('Пожалуйста выберите дату и время', '⚠️'); return; }
+        if (timeVal < '07:00' || timeVal > '11:00') { resetBtn(); showToast('Время получения: 07:00–11:00', '⚠️'); return; }
+        if (!name || !phone) { resetBtn(); showToast('Пожалуйста, укажите имя и телефон', '⚠️'); return; }
+        if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', '⚠️'); return; }
+        btn.disabled = true; document.getElementById('co-btn-text').textContent = 'Отправляем…';
+        const when = dateVal + ' в ' + timeVal;
+        let cartSnapshot;
+        try { cartSnapshot = JSON.parse(JSON.stringify(cart)); } catch(e) { cartSnapshot = cart.slice(); }
+        const total = cartSnapshot.reduce((s, i) => s + i.price * i.quantity, 0);
+        const orderId = 'PRE' + Date.now();
+        const ok = await sendOrderToServer({
+            orderNumber: orderId,
+            type: "Предзаказ",
+            time: when,
+            name, phone, telegramId,
+            items: JSON.stringify(cartSnapshot),
+            total,
+            note: note || "",
+        });
+        if (!ok) { resetBtn(); return; }
+        saveOrderToHistory(cartSnapshot, total, name, phone, 'preorder');
+        cart = [];
+        updateCartUI(); updateFloatingCart(); renderProducts(); renderBestsellers();
+        updatePreorderBottomBar(); updatePreorderCartUI();
+        document.getElementById('checkout-note').value = '';
+        syncPreorderDate(_poTomorrow());
+        document.getElementById('preorder-time').value = '';
+        var td = document.getElementById('preorder-time-display'); if (td) { td.textContent = 'Выберите'; td.style.color = '#CDBFAE'; }
+        resetBtn();
+        closeCheckout(true);
+        showPreorderReceipt(typeof ok === 'string' ? ok : orderId, name, phone, cartSnapshot, total, when);
+      } catch(e) {
+        console.error('_submitMorning error:', e);
         showToast('Произошла ошибка. Попробуйте ещё раз.', '⚠️');
         resetBtn();
       }
@@ -3724,6 +3792,29 @@
       var ready = function () { el.classList.add('rc-ready'); el.removeEventListener('pointerdown', skip); };
       if (reduce || !sheet) ready();
       else sheet.addEventListener('animationend', function (e) { if (e.target === sheet) ready(); });
+    }
+
+    // Дата предзаказа: чип в шапке и поле в окне оформления показывают одно значение
+    function _poTomorrow() {
+      var d = new Date(); d.setDate(d.getDate() + 1);
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+    function _poDateLabel(v) {
+      if (!v) return 'Выберите дату';
+      var p = v.split('-'), d = new Date(+p[0], +p[1]-1, +p[2]);
+      var t = new Date(); t.setHours(0,0,0,0);
+      var diff = Math.round((d - t) / 86400000);
+      var mon = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][d.getMonth()];
+      var day = diff === 0 ? 'Сегодня' : diff === 1 ? 'Завтра' : ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()];
+      return day + ', ' + d.getDate() + ' ' + mon;
+    }
+    function syncPreorderDate(v) {
+      var f = document.getElementById('preorder-date');
+      var h = document.getElementById('po-hero-date');
+      var t = document.getElementById('po-hero-date-text');
+      if (f) { f.value = v; updatePreorderDateDisplay(f); }
+      if (h) h.value = v;
+      if (t) t.textContent = _poDateLabel(v);
     }
 
     function updatePreorderDateDisplay(input) {
@@ -4102,9 +4193,8 @@
       var freshBadge = (isBakery && h >= 7 && h < 11) ? '<div style="position:absolute;top:9px;right:9px;background:#fff;color:#C0360A;font-size:9px;font-weight:800;padding:3px 8px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.02em;box-shadow:0 1px 6px rgba(0,0,0,0.12);z-index:4;">Из печи 🔥</div>' : '';
       var badge = p.bestseller ? '<div style="position:absolute;top:9px;left:9px;background:linear-gradient(135deg,#C9A227,#E8B430);color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.02em;box-shadow:0 2px 6px rgba(201,162,39,0.40);z-index:4;">Хит</div>' : '';
       var weightInfo = (p.sizes && p.sizes.length > 0) ? p.sizes[0].size : (p.weight || '');
-      var cartItem = preorderCart.find(function(i) { return i.product_id === p.id; });
-      var qty = cartItem ? cartItem.quantity : 0;
-      return '<div style="flex-shrink:0;width:180px;height:248px;position:relative;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.10);">'
+      var qty = _cartQtyOf(p.id);
+      return '<div style="flex-shrink:0;width:300px;height:196px;position:relative;border-radius:24px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.10);">'
         + '<div style="position:absolute;inset:0;">' + imgHTML + '</div>'
         + badge + freshBadge
         + '<div style="position:absolute;bottom:0;left:0;right:0;height:110px;background:linear-gradient(to top,rgba(255,248,240,0.58) 0%,rgba(255,248,240,0.28) 55%,transparent 100%);pointer-events:none;"></div>'
@@ -4243,8 +4333,7 @@
     }
 
     function coffeeCardHTML(p) {
-      var cartItem = preorderCart.find(function(i) { return i.product_id === p.id; });
-      var qty = cartItem ? cartItem.quantity : 0;
+      var qty = _cartQtyOf(p.id);
       var weightInfo = (p.sizes && p.sizes.length > 0) ? p.sizes[0].size : (p.weight || '');
       var coffeeImg = coffeePreorderImages[p.id] || productImages[p.id];
       var imgHTML = coffeeImg
@@ -4281,20 +4370,25 @@
         var pid = zone.dataset.pid;
         var price = parseFloat(zone.dataset.price);
         var isCoffee = zone.dataset.coffee === '1';
-        var cartItem = preorderCart.find(function(i) { return i.product_id === pid; });
-        var qty = cartItem ? cartItem.quantity : 0;
+        var qty = _cartQtyOf(pid);
         zone.innerHTML = preorderBtnZoneHTML(pid, price, qty, isCoffee);
       });
     }
 
+    // «+» на экране предзаказа кладёт в общую корзину (без лимита остатков: печём к утру)
     function addPreorderItem(productId, price) {
       var product = productsById.get(productId);
       if (!product) return;
-      var existing = preorderCart.find(function(i) { return i.product_id === productId; });
+      if (!_modeOk('morning', function () { addPreorderItem(productId, price); })) return;
+      var existing = cart.find(function(i) { return i.product_id === productId && !i.selected_size && !i.addons; });
       if (existing) { existing.quantity++; } else {
-        preorderCart.push({ product_id: productId, product_name: product.name, price: price, quantity: 1 });
+        cart.push({ product_id: productId, product_name: product.name, price: price, quantity: 1 });
       }
-      updatePreorderTotal(); updatePreorderCartUI();
+      _afterPreorderCartChange(productId);
+    }
+    function _afterPreorderCartChange(productId) {
+      updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId);
+      updatePreorderBottomBar(); updatePreorderCartUI();
     }
 
     var _coffeeAddonProductId = null, _coffeeAddonPrice = 0;
@@ -4401,15 +4495,16 @@
       var addons = parts.join(', ');
       var product = productsById.get(_coffeeAddonProductId);
       if (!product) { closeCoffeeAddons(); return; }
+      if (!_modeOk(_coffeeModalMode === 'preorder' ? 'morning' : 'now', confirmCoffeeAddon)) return;
       if (_coffeeModalMode === 'preorder') {
-        var existing = preorderCart.find(function(i) { return i.product_id === _coffeeAddonProductId && (i.addons || '') === addons; });
+        var existing = cart.find(function(i) { return i.product_id === _coffeeAddonProductId && (i.addons || '') === addons && !i.selected_size; });
         if (existing) { existing.quantity += _coffeeAddonQty; }
         else {
           var item = { product_id: _coffeeAddonProductId, product_name: product.name, price: finalPrice, quantity: _coffeeAddonQty };
           if (addons) item.addons = addons;
-          preorderCart.push(item);
+          cart.push(item);
         }
-        updatePreorderTotal(); updatePreorderCartUI();
+        _afterPreorderCartChange(_coffeeAddonProductId);
       } else {
         var existing = cart.find(function(i) { return i.product_id === _coffeeAddonProductId && (i.addons || '') === addons && !i.selected_size; });
         if (existing) { existing.quantity += _coffeeAddonQty; }
@@ -4423,27 +4518,22 @@
       closeCoffeeAddons();
     }
 
+    // −/+ на экране предзаказа: меняем последнюю строку корзины с этим товаром
     function updatePreorderQuantity(productId, delta) {
-      var item = preorderCart.find(function(i) { return i.product_id === productId; });
-      if (!item) return;
-      item.quantity += delta;
-      if (item.quantity <= 0) preorderCart = preorderCart.filter(function(i) { return i !== item; });
-      updatePreorderTotal(); updatePreorderCartUI();
-    }
-
-    function updatePreorderTotal() {
-      var total = preorderCart.reduce(function(s, i) { return s + i.price * i.quantity; }, 0);
-      var totalEl = document.getElementById('preorder-total');
-      if (totalEl) totalEl.textContent = total.toFixed(2);
-      updatePreorderBottomBar();
+      var idx = -1;
+      for (var k = cart.length - 1; k >= 0; k--) if (cart[k].product_id === productId) { idx = k; break; }
+      if (idx === -1) return;
+      cart[idx].quantity += delta;
+      if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+      _afterPreorderCartChange(productId);
     }
 
     function updatePreorderBottomBar() {
-      var total = preorderCart.reduce(function(s, i) { return s + i.price * i.quantity; }, 0);
-      var totalQty = preorderCart.reduce(function(s, i) { return s + i.quantity; }, 0);
+      var total = cart.reduce(function(s, i) { return s + i.price * i.quantity; }, 0);
+      var totalQty = cart.reduce(function(s, i) { return s + i.quantity; }, 0);
       var bar = document.getElementById('preorder-bottom-bar');
       if (!bar) return;
-      bar.style.display = preorderCart.length > 0 ? 'block' : 'none';
+      bar.style.display = (cartMode === 'morning' && cart.length > 0) ? 'block' : 'none';
       var countEl = document.getElementById('preorder-bar-count');
       if (countEl) countEl.textContent = totalQty;
       var wordEl = document.getElementById('preorder-bar-item-word');
@@ -4453,181 +4543,6 @@
       }
       var amtEl = document.getElementById('preorder-bar-amount');
       if (amtEl) amtEl.textContent = total.toFixed(2);
-    }
-
-    function buildPreorderFormItemsHTML() {
-      var trashSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9a8060" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>';
-      return preorderCart.map(function(item, idx) {
-        var product = productsById.get(item.product_id);
-        var pid = item.product_id;
-        var imgSrc = productImages[pid] || coffeePreorderImages[pid] || '';
-        var weightInfo = product ? ((product.sizes && product.sizes.length > 0) ? product.sizes[0].size : (product.weight || '')) : '';
-        var subText = item.addons || weightInfo;
-        var imgHTML = imgSrc
-          ? '<img src="' + escHtml(imgSrc) + '" style="width:100%;height:100%;object-fit:cover;" alt="">'
-          : '<span style="font-size:2.2rem;">' + escHtml(product ? product.image : '🍞') + '</span>';
-        var isNew = product && product.isNew;
-        var cat = product ? (product.category || '') : '';
-        var tagText = '', tagStyle = '';
-        if (isNew) { tagText = 'НОВИНКА'; tagStyle = 'background:#E53935;color:#fff;'; }
-        else if (cat === 'Напитки') { tagText = 'НАТУРАЛЬНЫЙ'; tagStyle = 'background:#E8F5E9;color:#2E7D32;'; }
-        else if (cat === 'Хлеб') { tagText = 'С ХРУСТЯЩЕЙ КОРОЧКОЙ'; tagStyle = 'background:#EDE7F6;color:#512DA8;'; }
-        else if (cat === 'Торты' || cat === 'Пироги') { tagText = 'АВТОРСКИЙ'; tagStyle = 'background:#FFF3E0;color:#E65100;'; }
-        else if (cat === 'Снеки' || cat === 'Выпечка') { tagText = 'ИЗ ПЕЧИ'; tagStyle = 'background:#FFF3E0;color:#BF360C;'; }
-        var tagHtml = tagText ? '<span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.03em;white-space:nowrap;' + tagStyle + '">' + tagText + '</span>' : '';
-        var dot = '<span style="font-size:10px;color:#C8A87A;line-height:1;margin:0 1px;">•</span>';
-        var ratingVal = product ? (4.5 + ((pid.split('').reduce(function(h,c){return (h*31+c.charCodeAt(0))&0xFFFF;},0) % 6) * 0.1)).toFixed(1) : '';
-        var secondaryParts = [];
-        if (subText) secondaryParts.push('<span style="font-size:11px;color:#a07b50;">' + escHtml(subText) + '</span>');
-        if (tagHtml) secondaryParts.push(tagHtml);
-        if (ratingVal) secondaryParts.push('<span style="font-size:11px;font-weight:600;color:#8b6040;">★ ' + ratingVal + '</span>');
-        var secondaryRow = secondaryParts.join(dot);
-        var isLast = idx === preorderCart.length - 1;
-        return '<div style="display:flex;gap:12px;padding:14px 16px;' + (isLast ? '' : 'border-bottom:1px solid #F5EDE5;') + '">'
-          + '<div style="width:90px;height:90px;flex-shrink:0;border-radius:14px;background:#F5E6D3;overflow:hidden;display:flex;align-items:center;justify-content:center;">' + imgHTML + '</div>'
-          + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;">'
-          + '<div style="font-family:\'Montserrat\',sans-serif;font-weight:700;color:#2d1505;font-size:14px;line-height:1.25;margin-bottom:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">' + escHtml(item.product_name) + '</div>'
-          + '<div style="display:flex;align-items:center;gap:3px;margin-bottom:10px;flex-wrap:wrap;">' + secondaryRow + '</div>'
-          + '<div style="display:flex;align-items:center;justify-content:space-between;">'
-          + '<div style="display:flex;align-items:center;gap:6px;">'
-          + '<button type="button" onclick="updatePreorderQuantityFromForm(' + escHtml(JSON.stringify(pid)) + ',-1)" style="width:28px;height:28px;border-radius:50%;background:none;border:1.5px solid rgba(0,0,0,0.14);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#2d1505;font-size:16px;line-height:1;font-weight:400;">−</button>'
-          + '<span style="font-weight:700;font-size:14px;color:#2d1505;min-width:16px;text-align:center;">' + item.quantity + '</span>'
-          + '<button type="button" onclick="updatePreorderQuantityFromForm(' + escHtml(JSON.stringify(pid)) + ',1)" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#C9A227,#E8B430);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;line-height:1;font-weight:600;">+</button>'
-          + '</div>'
-          + '<div style="display:flex;align-items:center;gap:7px;">'
-          + '<span style="font-size:14px;font-weight:800;color:#2d1505;">' + (item.price * item.quantity).toFixed(2) + BYN + '</span>'
-          + '<button type="button" onclick="removePreorderFormItem(' + escHtml(JSON.stringify(pid)) + ')" style="width:28px;height:28px;border:none;background:#F5EDE3;border-radius:8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;padding:0;">' + trashSvg + '</button>'
-          + '</div></div>'
-          + '</div></div>';
-      }).join('');
-    }
-
-    function buildPreorderFormTotalHTML() {
-      var total = preorderCart.reduce(function(s, i) { return s + i.price * i.quantity; }, 0);
-      var count = preorderCart.reduce(function(s, i) { return s + i.quantity; }, 0);
-      var word = count === 1 ? 'товар' : count >= 2 && count <= 4 ? 'товара' : 'товаров';
-      return '<div style="flex:1;">'
-        + '<div style="font-family:\'Montserrat\',sans-serif;font-weight:700;font-size:14px;color:#2d1505;">Итого</div>'
-        + '<div style="font-size:11px;color:#9a8060;margin-top:2px;">' + count + ' ' + word + '</div>'
-        + '</div>'
-        + '<div style="font-family:\'Montserrat\',sans-serif;font-weight:800;font-size:22px;color:#C9A227;">' + total.toFixed(2) + BYN + '</div>';
-    }
-
-    function refreshPreorderFormItems() {
-      var itemsEl = document.getElementById('preorder-form-items');
-      if (itemsEl) itemsEl.innerHTML = buildPreorderFormItemsHTML();
-      var total = preorderCart.reduce(function(s, i) { return s + i.price * i.quantity; }, 0);
-      var count = preorderCart.reduce(function(s, i) { return s + i.quantity; }, 0);
-      var word = count === 1 ? 'товар' : (count >= 2 && count <= 4 ? 'товара' : 'товаров');
-      var ct = document.getElementById('preorder-confirm-total');
-      if (ct) ct.textContent = total.toFixed(2);
-      var fc = document.getElementById('preorder-form-count');
-      if (fc) fc.textContent = count;
-      var fcw = document.getElementById('preorder-form-count-word');
-      if (fcw) fcw.textContent = count + ' ' + word;
-      var fbc = document.getElementById('preorder-footer-count');
-      if (fbc) fbc.textContent = count;
-      var fbct = document.getElementById('preorder-footer-count-text');
-      if (fbct) fbct.textContent = count + ' ' + word;
-    }
-
-    function removePreorderFormItem(productId) {
-      preorderCart = preorderCart.filter(function(i) { return i.product_id !== productId; });
-      if (preorderCart.length === 0) { closePreorderForm(); return; }
-      updatePreorderTotal();
-      updatePreorderCartUI();
-      refreshPreorderFormItems();
-    }
-
-    function updatePreorderQuantityFromForm(productId, delta) {
-      var item = preorderCart.find(function(i) { return i.product_id === productId; });
-      if (!item) return;
-      item.quantity += delta;
-      if (item.quantity <= 0) {
-        preorderCart = preorderCart.filter(function(i) { return i !== item; });
-        if (preorderCart.length === 0) { closePreorderForm(); return; }
-      }
-      updatePreorderTotal();
-      updatePreorderCartUI();
-      refreshPreorderFormItems();
-    }
-
-    function _preorderBtnHTML() {
-      var total = preorderCart.reduce(function(s, i) { return s + i.price * i.quantity; }, 0);
-      return '<span>Заказать</span><span class="mc-num">· <span id="preorder-confirm-total">' + total.toFixed(2) + '</span>' + BYN + '</span>';
-    }
-    function openPreorderForm() {
-      var btn = document.getElementById('submit-preorder-btn');
-      if (btn) { btn.disabled = false; btn.innerHTML = _preorderBtnHTML(); _preorderLock = false; }
-      // Имя и телефон: из прошлого заказа на этом устройстве или имя из Telegram
-      var c = {};
-      try { c = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e) {}
-      var nm = document.getElementById('preorder-name'), ph = document.getElementById('preorder-phone');
-      if (nm && !nm.value) { var tgName = ''; try { tgName = (Telegram.WebApp.initDataUnsafe.user || {}).first_name || ''; } catch (e) {} nm.value = c.name || tgName || ''; }
-      if (ph && !ph.value && c.phone) ph.value = c.phone;
-      var canTg = false;
-      try { canTg = !!(Telegram.WebApp.requestContact && Telegram.WebApp.isVersionAtLeast && Telegram.WebApp.isVersionAtLeast('6.9')); } catch (e) {}
-      var tgb = document.getElementById('po-tg-phone'); if (tgb) tgb.style.display = canTg ? 'flex' : 'none';
-      refreshPreorderFormItems();
-      _sheetOpen('preorder-form-overlay');
-    }
-
-    function closePreorderForm() { _sheetClose('preorder-form-overlay'); }
-
-    let _preorderLock = false;
-    async function submitPreorder(event) {
-      if (event && event.preventDefault) event.preventDefault();
-      if (_preorderLock) return;
-      _preorderLock = true;
-      const btn = document.getElementById('submit-preorder-btn');
-      const resetBtn = () => { btn.disabled = false; btn.innerHTML = _preorderBtnHTML(); _preorderLock = false; refreshPreorderFormItems(); };
-      const dateVal=document.getElementById('preorder-date')?.value;
-      const timeVal=document.getElementById('preorder-time')?.value;
-      if(!dateVal || !timeVal) { resetBtn(); showToast('Пожалуйста выберите дату и время', '⚠️'); return; }
-      if (timeVal < '07:00' || timeVal > '11:00') { resetBtn(); showToast('Время получения: 07:00–11:00', '⚠️'); return; }
-      preorderTime = `${dateVal} в ${timeVal}`;
-      if (preorderCart.length === 0) { resetBtn(); showToast('Пожалуйста, выберите хотя бы один товар', '⚠️'); return; }
-      const name = document.getElementById('preorder-name').value.trim();
-      const phone = document.getElementById('preorder-phone').value.trim();
-      const note = document.getElementById('preorder-note').value.trim();
-      if (!name || !phone) { resetBtn(); showToast('Пожалуйста, укажите имя и телефон', '⚠️'); return; }
-      if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', '⚠️'); return; }
-      btn.disabled = true; btn.textContent = 'Обработка...';
-      try {
-        let cartSnapshot;
-        try { cartSnapshot = JSON.parse(JSON.stringify(preorderCart)); } catch(e) { cartSnapshot = preorderCart.slice(); }
-        const total = cartSnapshot.reduce((s, i) => s + i.price * i.quantity, 0);
-        const orderId = 'PRE' + Date.now();
-        const ok = await sendOrderToServer({
-            orderNumber: orderId,
-            type:"Предзаказ",
-            time: preorderTime,
-            name:name,
-            phone:phone,
-            telegramId:telegramId,
-            items: JSON.stringify(cartSnapshot),
-            total:total,
-            note: note || "",
-         });
-        if (!ok) { resetBtn(); return; }
-        saveOrderToHistory(cartSnapshot, total, name, phone, 'preorder');
-        const savedPreorderTime = preorderTime;
-        preorderCart = []; preorderTime = null;
-        document.getElementById('preorder-name').value = '';
-        document.getElementById('preorder-phone').value = '';
-        document.getElementById('preorder-note').value = '';
-        document.getElementById('preorder-date').value = '';
-        document.getElementById('preorder-time').value = '';
-        var dd = document.getElementById('preorder-date-display'); if (dd) { dd.textContent = 'Выберите'; dd.style.color = '#CDBFAE'; }
-        var td = document.getElementById('preorder-time-display'); if (td) { td.textContent = 'Выберите'; td.style.color = '#CDBFAE'; }
-        btn.disabled = true; btn.textContent = '✓ Предзаказ оформлен';
-        closePreorderForm(); updatePreorderBottomBar(); renderPreorderProducts();
-        showPreorderReceipt(typeof ok === 'string' ? ok : orderId, name, phone, cartSnapshot, total, savedPreorderTime);
-      } catch(e) {
-        console.error('submitPreorder error:', e);
-        showToast('Произошла ошибка. Попробуйте ещё раз.', '⚠️');
-        resetBtn();
-      }
     }
 
     function showPreorderReceipt(orderId, customerName, customerPhone, cartSnapshot, total, time) {
@@ -4874,6 +4789,7 @@
       try { history = JSON.parse(localStorage.getItem('mh_order_history') || '[]'); } catch(e) {}
       var order = history.find(function(o) { return o.id == historyId; });
       if (!order || !order.items) return;
+      if (!_modeOk(order.type === 'preorder' ? 'morning' : 'now', function () { repeatOrder(historyId); })) return;
       order.items.forEach(function(item) {
         var product = productsById.get(item.product_id);
         if (!product) return;
@@ -5066,9 +4982,6 @@
         closeReceipt:           function ()      { closeReceipt(); },
         toggleReceiptItems:     function ()      { toggleReceiptItems(); },
         openReceiptRoute:       function ()      { openReceiptRoute(); },
-        openPreorderForm:       function ()      { openPreorderForm(); },
-        closePreorderForm:      function ()      { closePreorderForm(); },
-        submitPreorder:         function ()      { submitPreorder(null); },
         closeCoffeeAddons:      function ()      { closeCoffeeAddons(); },
         stopPropagation:        function (el, e) { e.stopPropagation(); },
         selectCoffeeAddon:      function (el)    { selectCoffeeAddon(el.dataset.arg1, el.dataset.arg2, +(el.dataset.arg3 || 0)); },
@@ -5095,7 +5008,6 @@
       });
       var _f;
       _f = document.getElementById('checkout-form'); if (_f) _f.addEventListener('submit', submitCheckout);
-      _f = document.getElementById('preorder-form'); if (_f) _f.addEventListener('submit', submitPreorder);
       _f = document.getElementById('review-form');   if (_f) _f.addEventListener('submit', submitReview);
       var _i;
       _i = document.getElementById('search-input');     if (_i) _i.addEventListener('input', function () { searchProducts(); });
@@ -5105,9 +5017,9 @@
         _i.addEventListener('input', function () { filterAddressSuggestions(this.value); });
         _i.addEventListener('focus', function () { filterAddressSuggestions(this.value); });
       }
-      _i = document.getElementById('preorder-date');  if (_i) _i.addEventListener('input', function () { updatePreorderDateDisplay(this); });
-      _i = document.getElementById('preorder-time');  if (_i) _i.addEventListener('input', function () { updatePreorderTimeDisplay(this); });
-      _i = document.getElementById('preorder-phone'); if (_i) _i.addEventListener('input', function () { formatPhone(this); });
+      _i = document.getElementById('preorder-date');  if (_i) _i.addEventListener('input', function () { syncPreorderDate(this.value); _syncCheckoutBtn(); });
+      _i = document.getElementById('po-hero-date');   if (_i) _i.addEventListener('input', function () { syncPreorderDate(this.value); });
+      _i = document.getElementById('preorder-time');  if (_i) _i.addEventListener('input', function () { updatePreorderTimeDisplay(this); _syncCheckoutBtn(); });
     }());
 
   </script>
