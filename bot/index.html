@@ -482,10 +482,12 @@
     .mc-btn,.co-btn{width:100%;height:66px;border:none;border-radius:999px;background:linear-gradient(90deg,#C9A227,#E3B23C);color:#fff;font:600 17px 'Montserrat',sans-serif;box-shadow:0 12px 24px rgba(201,162,39,.28);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
     .mc-btn:active,.co-btn:active{transform:scale(.98)}
     .mc-btn{margin-top:18px}
-    .mc-btn.mc-btn-sm{height:56px;margin-top:14px;font-size:16px}
-    .mc-btn.mc-btn-2{margin-top:10px;background:#FFF8E4;color:#9A7A16;box-shadow:inset 0 0 0 1.5px #D9B23A}
-    .mc-h2-m{margin-top:28px}
-    .mc-h2 small{display:block;margin-top:4px;font-size:13px;font-weight:500;letter-spacing:0;color:var(--mc-mut)}
+    .ct-seg{display:flex;gap:4px;padding:4px;margin:20px 0 6px;border-radius:999px;background:#F3EDE5}
+    .ct-seg button{flex:1;height:46px;border:none;border-radius:999px;background:none;color:var(--mc-sub);font:600 15px 'Montserrat',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+    .ct-seg button.on{background:#fff;color:var(--mc-ink);box-shadow:0 2px 8px rgba(45,21,5,.08)}
+    .ct-seg i{font-style:normal;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:rgba(201,162,39,.16);color:#9A7A16;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+    .ct-seg button.on i{background:#C9A227;color:#fff}
+    .ct-cap{display:flex;align-items:center;gap:6px;margin:10px 0 4px;font-size:13px;font-weight:500;color:var(--mc-mut)}
     .co-btn.co-off{background:#E9E1D6;box-shadow:none}
     /* окно оформления */
     .co-sheet{position:fixed;inset:0;z-index:60;display:none}
@@ -541,6 +543,7 @@
     </div>
 
     <div class="mc-scroll">
+     <div id="cart-tabs" class="ct-seg" role="tablist" aria-label="Раздел корзины" style="display:none;"></div>
      <h2 id="cart-order-label" class="mc-h2" style="display:none;">Мой заказ</h2>
      <div id="cart-items-full"></div>
      <div id="cart-empty-full" style="display:none;flex-direction:column;align-items:center;text-align:center;padding:0 0 8px;">
@@ -568,9 +571,6 @@
      <span style="display:none;"><span id="cart-items-count2">0</span><span id="cart-footer-item-word"></span><span id="cart-footer-delivery-type"></span></span>
      <button id="cart-checkout-btn" type="button" class="mc-btn" ontouchend="event.preventDefault();startCheckout(this.dataset.arg);" data-action="startCheckout" data-arg="now">
       <span id="cart-checkout-label">Оформить заказ</span><span id="cart-total-full" style="display:none;">0.00</span><span id="cart-checkout-btn-sub" style="display:none;"></span>
-     </button>
-     <button id="cart-checkout-btn2" type="button" class="mc-btn mc-btn-sm mc-btn-2" ontouchend="event.preventDefault();startCheckout(this.dataset.arg);" data-action="startCheckout" data-arg="morning" style="display:none;">
-      <span id="cart-checkout-label2">Оформить предзаказ</span>
      </button>
      <span id="cart-footer-badge" style="display:none;"></span>
      <span id="cart-subtotal-display" style="display:none;"></span>
@@ -1121,8 +1121,8 @@
    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-x:clip;">
    <div style="min-height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 130px);box-sizing:border-box;">
     <!-- Hero Header: тёплый фон + фото круассана с кофе справа -->
-    <div style="position:relative;flex-shrink:0;height:calc(max(var(--safe-top,16px),16px) + 370px);overflow:hidden;background:radial-gradient(120% 90% at 78% 40%,#7a4a26 0%,#4a2a14 55%,#2e1a0c 100%);">
-     <img src="/images/mpriorder.png" alt="" style="position:absolute;right:-96px;top:calc(max(var(--safe-top,16px),16px) + 14px);width:390px;height:auto;pointer-events:none;" data-fb="hide">
+    <div style="position:relative;flex-shrink:0;height:calc(max(var(--safe-top,16px),16px) + 330px);overflow:hidden;background:radial-gradient(120% 90% at 78% 40%,#7a4a26 0%,#4a2a14 55%,#2e1a0c 100%);">
+     <img src="/images/mpriorder.png" alt="" style="position:absolute;right:-86px;top:calc(max(var(--safe-top,16px),16px) + 10px);width:350px;height:auto;pointer-events:none;" data-fb="hide">
      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(46,26,12,0.55) 0%,rgba(46,26,12,0.15) 55%,rgba(46,26,12,0) 100%);pointer-events:none;"></div>
      <button data-action="showScreen" data-arg="main" aria-label="В меню" style="position:absolute;left:16px;top:max(var(--safe-top,16px),16px);z-index:2;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:7px 14px 7px 10px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
       <svg width="13" height="13" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><path d="M15 19l-7-7 7-7"/></svg>
@@ -2547,6 +2547,7 @@
         cart.push({ product_id: productId, product_name: product.name, price: happyPrice(product), quantity: 1 });
       }
       if (stockKey in stockData) stockData[stockKey] = Math.max(0, stockData[stockKey] - 1);
+      cartView = 'now';
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId);
     }
 
@@ -2569,6 +2570,7 @@
         cart.push(item);
       }
       if (stockKey in stockData) stockData[stockKey] = Math.max(0, stockData[stockKey] - 1);
+      cartView = 'now';
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId); updateDetailQtyControls();
     }
 
@@ -2700,9 +2702,13 @@
       var _scr1 = document.getElementById('screen-cart'); if (_scr1) _scr1.style.background = '#FCFAF7';
       var nowItems = _ofMode('now'), mItems = _ofMode('morning');
       var both = nowItems.length > 0 && mItems.length > 0;
-      var onlyMode = mItems.length && !nowItems.length ? 'morning' : 'now';
-      if (orderLabel) { orderLabel.style.display = both ? 'none' : 'block'; orderLabel.textContent = onlyMode === 'morning' ? 'Предзаказ к утру' : 'Мой заказ'; }
-      _renderCartButtons(both, onlyMode, nowItems, mItems);
+      if (!both) cartView = mItems.length ? 'morning' : 'now';
+      var view = cartView, vItems = view === 'morning' ? mItems : nowItems;
+      count = 0; subtotal = 0;
+      vItems.forEach(function (i) { count += i.quantity; subtotal += i.price * i.quantity; });
+      if (orderLabel) { orderLabel.style.display = both ? 'none' : 'block'; orderLabel.textContent = view === 'morning' ? 'Предзаказ к утру' : 'Мой заказ'; }
+      _renderCartTabs(both, view, nowItems, mItems);
+      _renderCartButtons(view);
       if (infoBlock) infoBlock.style.display = 'flex';
       const delivTgl = document.getElementById('cart-delivery-toggle');
       const pickupInfo = document.getElementById('cart-pickup-info');
@@ -2725,7 +2731,7 @@
       // Карусель «Добавьте к заказу» убрана из корзины: мешала оформлению и портила вид
       var _sugg = document.getElementById('cart-suggestions-section');
       if (_sugg) _sugg.style.display = 'none';
-      _renderCartSummary(count, subtotal, both ? [nowItems, mItems] : null);
+      _renderCartSummary(count, subtotal, vItems);
       var _clr = document.getElementById('cart-clear-btn'); if (_clr) _clr.style.visibility = count ? 'visible' : 'hidden';
       // Строка корзины: фото, название, вес, сумма, −/+; свайп влево — удалить
       var rowHTML = function(item, idx) {
@@ -2754,49 +2760,49 @@
           + '</div>';
       };
       var block = function (m) { var h = ''; cart.forEach(function (it, idx) { if ((m === 'morning') === _isM(it)) h += rowHTML(it, idx); }); return h; };
-      itemsContainer.innerHTML = both
-        ? '<h2 class="mc-h2">Заказ сейчас</h2>' + block('now')
-          + '<h2 class="mc-h2 mc-h2-m">Предзаказ к утру<small>Самовывоз 07:00–11:00 · ул. Ленина, 74</small></h2>' + block('morning')
-        : block(onlyMode);
+      itemsContainer.innerHTML = (view === 'morning'
+        ? '<div class="ct-cap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Самовывоз 07:00–11:00 · ул. Ленина, 74</div>'
+        : '') + block(view);
     }
 
 
-    // Кнопки подвала корзины: одна для одного блока, две — когда в корзине и заказ, и предзаказ
-    function _renderCartButtons(both, onlyMode, nowItems, mItems) {
-      var b1 = document.getElementById('cart-checkout-btn'), b2 = document.getElementById('cart-checkout-btn2');
-      var l1 = document.getElementById('cart-checkout-label');
+    // Переключатель «Заказ / Предзаказ» — только когда в корзине есть и то, и другое
+    var cartView = 'now';
+    function setCartView(m) {
+      if (m !== 'now' && m !== 'morning' || m === cartView) return;
+      cartView = m;
+      _hideUndo();
+      updateCartUI();
+      try { Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {}
+    }
+    function _renderCartTabs(both, view, nowItems, mItems) {
+      var box = document.getElementById('cart-tabs');
+      if (!box) return;
+      box.style.display = both ? 'flex' : 'none';
+      if (!both) { box.innerHTML = ''; return; }
+      var q = function (items) { return items.reduce(function (s, i) { return s + i.quantity; }, 0); };
+      var tab = function (m, t, n) {
+        return '<button type="button" role="tab" aria-selected="' + (view === m) + '" class="' + (view === m ? 'on' : '') + '" onclick="setCartView(\'' + m + '\')">' + t + '<i>' + n + '</i></button>';
+      };
+      box.innerHTML = tab('now', 'Заказ', q(nowItems)) + tab('morning', 'Предзаказ', q(mItems));
+    }
+    // Кнопка подвала оформляет открытый раздел корзины
+    function _renderCartButtons(view) {
+      var b1 = document.getElementById('cart-checkout-btn'), l1 = document.getElementById('cart-checkout-label');
       if (!b1 || !l1) return;
-      var sum = function (items) { return items.reduce(function (s, i) { return s + i.price * i.quantity; }, 0).toFixed(2) + BYN; };
-      b1.classList.toggle('mc-btn-sm', both);
-      if (both) {
-        b1.dataset.arg = 'now'; l1.innerHTML = 'Оформить заказ · ' + sum(nowItems);
-        if (b2) { b2.style.display = 'flex'; b2.dataset.arg = 'morning'; document.getElementById('cart-checkout-label2').innerHTML = 'Оформить предзаказ · ' + sum(mItems); }
-      } else {
-        b1.dataset.arg = onlyMode; l1.textContent = onlyMode === 'morning' ? 'Оформить предзаказ' : 'Оформить заказ';
-        if (b2) b2.style.display = 'none';
-      }
+      b1.dataset.arg = view;
+      l1.textContent = view === 'morning' ? 'Оформить предзаказ' : 'Оформить заказ';
     }
 
     // Сводка корзины + живая подпись (счастливый час / к какому времени соберём)
-    function _renderCartSummary(count, subtotal, blocks) {
+    function _renderCartSummary(count, subtotal, items) {
       var box = document.getElementById('cart-summary');
       if (!box) return;
       box.style.display = count ? 'block' : 'none';
       if (!count) return;
-      var bonusRow = document.getElementById('cs-bonus'), totRow = box.querySelector('.mc-tot');
-      if (bonusRow) bonusRow.style.display = blocks ? 'none' : '';
-      if (totRow) totRow.style.display = blocks ? 'none' : '';
-      if (blocks) {
-        var line = function (t, items) {
-          var q = items.reduce(function (s, i) { return s + i.quantity; }, 0), sum = items.reduce(function (s, i) { return s + i.price * i.quantity; }, 0);
-          return '<div class="cs-row"><span>' + t + ' · ' + q + ' ' + pluralItems(q) + '</span><b>' + sum.toFixed(2) + BYN + '</b></div>';
-        };
-        document.getElementById('cs-rows').innerHTML = line('Заказ сейчас', blocks[0]) + line('Предзаказ к утру', blocks[1]);
-        return;
-      }
       // экономия в счастливый час: разница каталожной цены и цены в корзине
       var saved = 0;
-      cart.forEach(function (i) {
+      (items || cart).forEach(function (i) {
         var p = productsById.get(i.product_id);
         if (p && !i.selected_size && p.price > i.price) saved += (p.price - i.price) * i.quantity;
       });
@@ -4492,6 +4498,7 @@
       if (existing) { existing.quantity++; } else {
         cart.push({ product_id: productId, product_name: product.name, price: price, quantity: 1, mode: 'morning' });
       }
+      cartView = 'morning';
       _afterPreorderCartChange(productId);
     }
     function _afterPreorderCartChange(productId) {
@@ -4611,6 +4618,7 @@
           if (addons) item.addons = addons;
           cart.push(item);
         }
+        cartView = 'morning';
         _afterPreorderCartChange(_coffeeAddonProductId);
       } else {
         var existing = cart.find(function(i) { return !_isM(i) && i.product_id === _coffeeAddonProductId && (i.addons || '') === addons && !i.selected_size; });
@@ -4620,6 +4628,7 @@
           if (addons) cartItem.addons = addons;
           cart.push(cartItem);
         }
+        cartView = 'now';
         updateCartUI(); updateFloatingCart(); updateProductCardButtons(_coffeeAddonProductId);
       }
       closeCoffeeAddons();
@@ -4906,6 +4915,7 @@
       var order = history.find(function(o) { return o.id == historyId; });
       if (!order || !order.items) return;
       var morning = order.type === 'preorder';
+      cartView = morning ? 'morning' : 'now';
       order.items.forEach(function(item) {
         var product = productsById.get(item.product_id);
         if (!product) return;
