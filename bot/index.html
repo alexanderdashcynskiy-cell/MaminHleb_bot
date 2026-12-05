@@ -3916,7 +3916,7 @@
     function _qrTimeLine(o) {
       if (o.whenLabel === 'Привезём') return { a: 'Привезём', b: o.when || '30–40 мин' };
       if (o.preorder) return { a: 'Заберите', b: o.when || 'утром' };
-      if (o.when) return { a: 'Заберите к', b: o.when };
+      if (o.when) return { a: 'Заберите до', b: o.when };
       return { a: 'Самовывоз', b: 'по готовности' };
     }
     function openQrSheet() {
