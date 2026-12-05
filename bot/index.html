@@ -859,10 +859,27 @@
    .tabbar-qr:active span{transform:scale(.9)}
    .tabbar-qr .qr-dot{position:absolute;top:6px;right:9px;width:10px;height:10px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 2px rgba(250,248,245,.95);display:none}
    /* Шторка с кодом */
-   .qr-sheet-bg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .25s}
+   .qr-sheet-bg{position:fixed;inset:0;z-index:70;background:rgba(24,14,6,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
    .qr-sheet-bg.on{opacity:1;pointer-events:auto}
-   .qr-sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:#fff;border-radius:14px 14px 0 0;padding:8px 24px calc(max(env(safe-area-inset-bottom,0px),12px) + 18px);transform:translateY(105%);transition:transform .42s cubic-bezier(.32,.72,0,1);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',sans-serif;text-align:center}
-   .qr-sheet.on{transform:none}
+   .qr-sheet{position:fixed;left:50%;top:50%;z-index:71;width:min(380px,calc(100vw - 40px));transform:translate(-50%,-46%) scale(.94);opacity:0;pointer-events:none;transition:transform .38s cubic-bezier(.32,.72,0,1),opacity .25s;text-align:center;color:#22150b;font-family:'Montserrat',sans-serif}
+   .qr-sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+   .qr-tag{position:relative;aspect-ratio:818/1189;background:url(/images/qr-tag.webp) center/100% 100% no-repeat;filter:drop-shadow(0 18px 30px rgba(0,0,0,.4)) drop-shadow(0 2px 4px rgba(0,0,0,.2))}
+   .qr-code{position:absolute;left:24.82%;top:31.71%;width:50.12%;aspect-ratio:1}
+   .qr-code svg{display:block;width:100%;height:100%}
+   .qr-panel{position:absolute;left:6.72%;top:70.82%;width:86.43%;height:16.91%;box-sizing:border-box;padding:0 4.5%;border-radius:12px;background:#FBE6CE;box-shadow:inset 0 0 0 1px rgba(122,82,40,.16);display:flex;flex-direction:column;justify-content:center;text-align:left}
+   .qr-row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+   .qr-num{font:700 21px/1.1 'Playfair Display',serif;color:#22150b;font-variant-numeric:lining-nums;white-space:nowrap}
+   .qr-pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:15px;font:700 12px/1 'Montserrat',sans-serif;white-space:nowrap;background:#F0E0C2;color:#5a3a18;box-shadow:inset 0 0 0 1px rgba(122,82,40,.2)}
+   .qr-pill.ready{background:#E3B23C;color:#22150b;box-shadow:none}
+   .qr-dash{height:0;border-top:1.5px dashed rgba(122,82,40,.35);margin:7px 0}
+   .qr-row2{display:grid;grid-template-columns:1fr 1px 1fr;gap:12px;align-items:center}
+   .qr-row2 .sep{width:1px;height:32px;background:rgba(122,82,40,.25)}
+   .qr-info{display:flex;align-items:center;gap:8px;min-width:0}
+   .qr-info svg{flex:none;color:#9b7a24}
+   .qr-info b{display:block;font:700 13px/1.2 'Montserrat',sans-serif;color:#22150b;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+   .qr-info span{display:block;font:600 11px/1.2 'Montserrat',sans-serif;color:#7a5228}
+   .qr-empty{position:absolute;left:24.82%;top:31.71%;width:50.12%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6%;box-sizing:border-box;text-align:center}
+   .qr-close{display:block;margin:18px auto 0;width:48px;height:48px;border:none;border-radius:50%;background:rgba(255,248,236,.16);color:#FBF1E4;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,248,236,.28)}
    @media (prefers-reduced-motion:reduce){.qr-sheet,.qr-sheet-bg{transition:none}}
    .tabbar-item.active{color:#A9811A}
    .tabbar-item .ic-fill{display:none}.tabbar-item.active .ic-fill{display:block}.tabbar-item.active .ic-line{display:none}
@@ -984,11 +1001,9 @@
    </div>
   </nav>
   <div class="qr-sheet-bg" id="qr-sheet-bg" data-action="closeQrSheet"></div>
-  <div class="qr-sheet" id="qr-sheet" role="dialog" aria-modal="true" aria-labelledby="qr-sheet-title">
-   <div style="width:36px;height:5px;border-radius:3px;background:rgba(60,60,67,.3);margin:0 auto 18px;"></div>
-   <div id="qr-sheet-title" style="font-size:20px;font-weight:700;color:#1c1c1e;">Мой код</div>
-   <div id="qr-sheet-body"></div>
-   <button type="button" data-action="closeQrSheet" style="margin-top:20px;width:100%;padding:15px;border:none;border-radius:14px;background:rgba(118,118,128,.12);color:#1c1c1e;font:600 16px -apple-system,BlinkMacSystemFont,'Montserrat',sans-serif;cursor:pointer;">Закрыть</button>
+  <div class="qr-sheet" id="qr-sheet" role="dialog" aria-modal="true" aria-label="Код заказа">
+   <div class="qr-tag"><div id="qr-sheet-body"></div></div>
+   <button type="button" class="qr-close" data-action="closeQrSheet" aria-label="Закрыть"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 
   <!-- Receipt: модальное окно «Заказ принят» — «посылка из пекарни» -->
@@ -1120,7 +1135,7 @@
     </div>
 
     <!-- Блок выбора: выпечка + кофе + «как работает», скруглённые края, наезжает на фото -->
-    <div style="position:relative;z-index:2;flex-shrink:0;margin:-30px 4px 0;background:#FBF3E8;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(60,40,20,0.10);border:1px solid rgba(255,255,255,0.7);">
+    <div style="position:relative;z-index:2;flex-shrink:0;margin:-30px 0 0;background:#FBF3E8;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(60,40,20,0.10);border:1px solid rgba(255,255,255,0.7);">
     <!-- Section 1: Bakery -->
     <div style="padding-top:16px;flex-shrink:0;">
      <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:0 16px;margin-bottom:10px;">
@@ -1136,7 +1151,7 @@
        <svg width="10" height="10" fill="none" stroke="#C9A227" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
       </button>
      </div>
-     <div id="preorder-bakery-carousel" class="hide-scrollbar" style="overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 16px;" onscroll="onPreorderBakeryScroll(this)">
+     <div id="preorder-bakery-carousel" class="hide-scrollbar" style="overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 26px;" onscroll="onPreorderBakeryScroll(this)">
       <div id="preorder-bakery" class="flex" style="gap:12px;"></div>
      </div>
     </div>
@@ -1159,7 +1174,7 @@
       <p style="font-family:'Montserrat',sans-serif;font-size:12px;color:#9a8060;margin:4px 0 0 34px;">Идеальное дополнение к выпечке</p>
       </div>
      </div>
-     <div id="preorder-coffee" class="hide-scrollbar" style="overflow-x:auto;margin:-46px -16px 0;padding:104px 16px 14px;display:flex;gap:16px;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding:0 16px;"></div>
+     <div id="preorder-coffee" class="hide-scrollbar" style="overflow-x:auto;margin:-56px -16px 0;padding:104px 16px 14px;display:flex;gap:16px;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding:0 16px;"></div>
     </div>
 
     <!-- Как работает предзаказ -->
@@ -3885,17 +3900,45 @@
       var o = _getActiveOrder();
       if (d) d.style.display = (o && !_isCancelled(o)) ? 'block' : 'none';
     }
+    var QR_IC = {
+      box: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>',
+      clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+      pin: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
+    };
+    function _qrPill(o) {
+      var st = String(o.status || '').toLowerCase();
+      var delivery = o.whenLabel === 'Привезём';
+      if (st === 'готов') return { t: delivery ? 'Собран' : 'Готов к выдаче', ready: true };
+      if (st === 'в доставке') return { t: 'В пути', ready: true };
+      if (st === 'принят') return { t: 'Готовится', ready: false };
+      return { t: o.preorder ? 'Предзаказ принят' : 'Оформлен', ready: false };
+    }
+    function _qrTimeLine(o) {
+      if (o.whenLabel === 'Привезём') return { a: 'Привезём', b: o.when || '30–40 мин' };
+      if (o.preorder) return { a: 'Заберите', b: o.when || 'утром' };
+      if (o.when) return { a: 'Заберите к', b: o.when };
+      return { a: 'Самовывоз', b: 'по готовности' };
+    }
     function openQrSheet() {
       var o = _getActiveOrder();
       if (o && _isCancelled(o)) o = null;
       var body = document.getElementById('qr-sheet-body');
       if (!body) return;
       if (o) {
-        body.innerHTML =
-          '<div style="font-size:15px;color:rgba(60,60,67,.6);margin-top:4px;">Покажите код при получении</div>'
-          + '<div id="qr-sheet-code" style="width:210px;height:210px;margin:20px auto 16px;padding:12px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(60,60,67,.12);box-sizing:content-box;"></div>'
-          + '<div style="font-size:28px;font-weight:700;color:#1c1c1e;font-variant-numeric:tabular-nums;">№' + escHtml(o.num) + '</div>'
-          + '<div style="font-size:15px;color:rgba(60,60,67,.6);margin-top:4px;">' + escHtml(o.whenLabel || '') + ' ' + escHtml(o.when || '') + ' · ' + escHtml(o.place || '') + '</div>';
+        var pill = _qrPill(o), tl = _qrTimeLine(o);
+        var place = o.place || BAKERY_STREET;
+        var city = (o.whenLabel === 'Привезём' || /витебск/i.test(place)) ? '' : 'Витебск';
+        body.innerHTML = '<div class="qr-code" id="qr-sheet-code"></div>'
+          + '<div class="qr-panel">'
+          +   '<div class="qr-row1"><span class="qr-num">Заказ №' + escHtml(o.num) + '</span>'
+          +     '<span class="qr-pill' + (pill.ready ? ' ready' : '') + '">' + QR_IC.box + escHtml(pill.t) + '</span></div>'
+          +   '<div class="qr-dash"></div>'
+          +   '<div class="qr-row2">'
+          +     '<div class="qr-info">' + QR_IC.clock + '<div style="min-width:0"><span>' + escHtml(tl.a) + '</span><b>' + escHtml(tl.b) + '</b></div></div>'
+          +     '<div class="sep"></div>'
+          +     '<div class="qr-info">' + QR_IC.pin + '<div style="min-width:0"><b>' + escHtml(place) + '</b>' + (city ? '<span>' + city + '</span>' : '') + '</div></div>'
+          +   '</div>'
+          + '</div>';
         var box = document.getElementById('qr-sheet-code');
         if (typeof qrcode === 'function') {
           try {
@@ -3905,15 +3948,16 @@
             qr.make();
             var n = qr.getModuleCount(), path = '';
             for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) path += 'M' + c + ' ' + r + 'h1v1h-1z';
-            box.innerHTML = '<svg viewBox="-1 -1 ' + (n + 2) + ' ' + (n + 2) + '" width="210" height="210" shape-rendering="crispEdges" role="img" aria-label="QR-код заказа"><path fill="#1c1c1e" d="' + path + '"/></svg>';
+            box.innerHTML = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR-код заказа"><path fill="#22150b" d="' + path + '"/></svg>';
           } catch (e) {}
         }
       } else {
-        body.innerHTML =
-          '<div style="width:72px;height:72px;margin:22px auto 14px;border-radius:20px;background:rgba(201,162,39,.12);display:flex;align-items:center;justify-content:center;color:#B8901F;">'
-          + '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.2"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M18 18h2.5v2.5"/></svg></div>'
-          + '<div style="font-size:17px;font-weight:600;color:#1c1c1e;">Активных заказов нет</div>'
-          + '<div style="font-size:15px;color:rgba(60,60,67,.6);margin-top:6px;line-height:1.4;">После оформления здесь появится код<br>для получения заказа</div>';
+        body.innerHTML = '<div class="qr-empty">'
+          + '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B8901F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.2"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M18 18h2.5v2.5"/></svg>'
+          + '<div style="font:700 17px/1.2 \'Playfair Display\',serif;color:#22150b;margin-top:12px;">Активных заказов нет</div>'
+          + '<div style="font:500 12.5px/1.4 \'Montserrat\',sans-serif;color:#7a5228;margin-top:6px;">После оформления здесь появится код для получения</div>'
+          + '</div>'
+          + '<div class="qr-panel" style="align-items:center;text-align:center;font:600 13px/1.35 \'Montserrat\',sans-serif;color:#7a5228;">ул. Ленина, 74 · Витебск<br>Ждём вас в пекарне</div>';
       }
       document.getElementById('qr-sheet-bg').classList.add('on');
       document.getElementById('qr-sheet').classList.add('on');
