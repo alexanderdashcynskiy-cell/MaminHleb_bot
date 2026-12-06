@@ -397,8 +397,9 @@ function safeEquals(a, b) {
 // BOT-M5: проверяем auth_date — initData не старше 1 часа.
 // Без этого перехваченный или утёкший initData остаётся валидным бесконечно.
 const INIT_DATA_MAX_AGE_SEC = 3600;
+const ORDER_STATUS_INIT_DATA_MAX_AGE_SEC = 24 * 3600;
 
-function verifyTgInitData(initData, botToken) {
+function verifyTgInitData(initData, botToken, maxAgeSec = INIT_DATA_MAX_AGE_SEC) {
   if (!initData || !botToken) return null;
   try {
     const params = new URLSearchParams(initData);
@@ -415,7 +416,7 @@ function verifyTgInitData(initData, botToken) {
     if (hashBuf.length !== expected.length || !crypto.timingSafeEqual(hashBuf, expected)) return null;
     // Проверка свежести: auth_date обязан присутствовать и быть не старее MAX_AGE.
     const authDate = parseInt(params.get('auth_date') || '0', 10);
-    if (!authDate || Math.floor(Date.now() / 1000) - authDate > INIT_DATA_MAX_AGE_SEC) return null;
+    if (!authDate || Math.floor(Date.now() / 1000) - authDate > maxAgeSec) return null;
     const userStr = params.get('user');
     return userStr ? JSON.parse(userStr) : {};
   } catch(e) { return null; }
@@ -502,8 +503,15 @@ function priceItem(name, basePrice, category, item) {
   return { price: Math.round(price * 100) / 100, notes };
 }
 
+// Доставка: та же цена, что DELIVERY_COST в Mini App; скидка счастливого часа на неё не действует.
+const DELIVERY_COST = 3.50;
+function isDeliveryOrder(body, isPreorder) {
+  const addr = String(body.address || '').trim();
+  return !isPreorder && addr !== '' && addr !== 'Самовывоз';
+}
+
 // P0 #5: серверные цены из CATALOG; P3 #14: скидка happy hour на стороне сервера.
-// Возвращает { itemsText, total, totalStr, hhActive } без побочных эффектов.
+// Возвращает { itemsText, total, totalStr, hhActive } без побочных эффектов; total включает доставку.
 function priceOrder(body, isPreorder) {
   const catalogPriceMap = {}, catalogCatMap = {};
   CATALOG.forEach(p => { catalogPriceMap[p.name.toLowerCase()] = p.price; catalogCatMap[p.name.toLowerCase()] = p.category; });
@@ -543,6 +551,10 @@ function priceOrder(body, isPreorder) {
     itemsText = String(body.items || '');
   }
 
+  if (isDeliveryOrder(body, isPreorder)) {
+    fullTotal += DELIVERY_COST;
+    total += DELIVERY_COST;
+  }
   total = Math.round(total * 100) / 100;
   fullTotal = Math.round(fullTotal * 100) / 100;
   const hhPct = Math.round(HAPPY_HOUR.discount * 100);
@@ -602,7 +614,7 @@ async function decrementStock(body) {
 function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
   const n = escHtml(String(orderNum));
   const addr = String(body.address || 'Самовывоз');
-  const isDelivery = !isPreorder && addr !== 'Самовывоз';
+  const isDelivery = isDeliveryOrder(body, isPreorder);
   const kind = isPreorder ? 'предзаказ' : (isDelivery ? 'доставка' : 'самовывоз');
   const steps = isDelivery ? ['Оформлен', 'Готовится', 'Готов', 'В пути'] : ['Оформлен', 'Готовится', 'Готов'];
   const prog = steps.map((t, i) => i === 0 ? `<b>● ${t}</b>` : `○ ${t}`).join(isDelivery ? ' ─ ' : ' ── ');
@@ -984,7 +996,9 @@ app.post('/api/orders/history', stockLimiter, async (req, res) => {
   const rawInitData = req.body?.tgInitData || '';
   if (!rawInitData) return res.json({ ok: true, orders: [] });
 
-  const tgUser = verifyTgInitData(rawInitData, BOT_TOKEN);
+  // Статус своих заказов: Telegram не обновляет initData, пока Mini App открыт в фоне,
+  // поэтому здесь принимаем initData до 24 ч — столько плашка заказа живёт в приложении.
+  const tgUser = verifyTgInitData(rawInitData, BOT_TOKEN, ORDER_STATUS_INIT_DATA_MAX_AGE_SEC);
   if (!tgUser || !tgUser.id) {
     return res.status(401).json({ ok: false, error: 'initData verification failed' });
   }
