@@ -1834,6 +1834,11 @@
       const tg = Telegram.WebApp;
       tg.ready();
       tg.expand();
+      // Полный экран (Bot API 8.0+) — только на телефонах: на компьютере он раскрыл бы окно на весь монитор.
+      // Отступы под чёлку и кнопки Telegram берёт _applySafeTop() по событиям safeArea/fullscreenChanged.
+      try {
+        if (/^(ios|android)$/.test(tg.platform) && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && !tg.isFullscreen) tg.requestFullscreen();
+      } catch (e) {}
       _tgInitData = tg.initData || "";
       const user = tg.initDataUnsafe?.user;
       telegramId = user?.id || null;
