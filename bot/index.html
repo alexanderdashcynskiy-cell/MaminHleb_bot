@@ -2980,7 +2980,7 @@
     }
     function _pdCf0() { return { volume: '200 мл', sugar: '', syrup: '', cinnamon: '', ex: { volume: 0, sugar: 0, syrup: 0, cinnamon: 0 } }; }
     function _pdPrice(p, s) {
-      if (s.size) { var o = p.sizes.find(function (x) { return x.size === s.size; }); return o ? o.price : p.price; }
+      if (s.size) { var o = p.sizes.find(function (x) { return x.size === s.size; }); return happyPrice(p, o ? o.price : p.price); }
       if (s.cf) return happyPrice(p) + s.cf.ex.volume + s.cf.ex.sugar + s.cf.ex.syrup + s.cf.ex.cinnamon;
       return happyPrice(p);
     }
@@ -3803,7 +3803,10 @@
       weekday: { start: 19, end: 20 }, // Пн–Пт
       weekend: { start: 17, end: 18 }, // Сб–Вс
     };
-    const BAKERY_CATEGORIES = ['bread','pies','pastries','pizza','cakes','desserts','all'];
+    // Скидка счастливого часа: хлеб, пироги, пирожки, пицца и пончик; торты, остальные десерты и кофе — без скидки.
+    // Должно совпадать с hhEligible() в bot/index.js
+    const HH_CATEGORIES = ['bread','pies','pastries','pizza'];
+    const HH_EXTRA_IDS = ['new-donut'];
 
     async function fetchConfig() {
       try {
@@ -3841,12 +3844,14 @@
       return { active, minLeft };
     }
 
-    function happyPrice(product) {
+    // base — цена выбранного размера (если не задана, обычная цена товара)
+    function happyPrice(product, base) {
+      const price = base != null ? base : product.price;
       const hh = getHappyHour();
-      if (hh.active && BAKERY_CATEGORIES.includes(product.category) && product.category !== 'buns') {
-        return +(product.price * (1 - _hhDiscount)).toFixed(2);
+      if (hh.active && (HH_CATEGORIES.includes(product.category) || HH_EXTRA_IDS.includes(product.id))) {
+        return Math.round(price * (1 - _hhDiscount) * 100) / 100;
       }
-      return product.price;
+      return price;
     }
 
     // Баннер happy hour (показывается / скрывается автоматически)
@@ -4826,8 +4831,6 @@
         s = _orderStatusState(order);
       } else if (mins >= hhStart && mins < hhEnd) {
         s = { icon: 'clock', title: 'Счастливый час · −' + pct + '%', sub: 'На выпечку до ' + end + ' · осталось ' + _fmtLeft(hhEnd - mins), act: 'hh' };
-      } else if (mins >= hhStart - 180 && mins < hhStart) {
-        s = { icon: 'clock', title: 'Счастливый час через ' + _fmtLeft(hhStart - mins), sub: '−' + pct + '% на выпечку с ' + String(win.start).padStart(2, '0') + ':00', act: 'hh' };
       } else if (mins >= hhEnd) {
         s = { icon: 'sun', title: 'Завтрак к утру?', sub: 'Оформите предзаказ на завтра', act: 'preorder' };
       } else {
