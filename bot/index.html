@@ -21,6 +21,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/images/icons/apple-touch-icon.png">
   <link rel="manifest" href="/images/icons/manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="Мамин хлеб">
+  <!-- Ярлык на главном экране (Safari): своё окно без адресной строки, контент под часами -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="/styles.css" integrity="sha256-Q29Uz3EMpqZWap5IAUbr0b6dOZWI+BZH8jj7NZaMcm0=" crossorigin="anonymous">
   <link rel="stylesheet" href="/fonts/fonts.css">
@@ -92,7 +96,7 @@
       body { background: #D8CFC6 !important; display: flex; justify-content: center; }
       #app { max-width: 480px; width: 100%; margin: 0 auto; position: relative; overflow: hidden; }
       #screen-cart, #screen-checkout, #screen-preorder, #screen-product,
-      #screen-bestsellers, #screen-referral, #screen-locations,
+      #screen-bestsellers, #screen-referral,
       #order-history-overlay, #coffee-addons-overlay,
       #floating-cart-overlay {
         max-width: 480px !important;
@@ -187,6 +191,13 @@
       mix-blend-mode: soft-light;
       opacity: 0.12;
     }
+    /* Ярлык с главного экрана: часы iPhone белые поверх приложения (black-translucent).
+       Лёгкое затемнение сверху, чтобы их было видно и на светлых экранах (корзина, профиль). */
+    @media (display-mode: standalone) {
+      body::before{content:'';position:fixed;top:0;left:0;right:0;z-index:2147483000;pointer-events:none;
+        height:calc(var(--pwa-sat, env(safe-area-inset-top, 0px)) + 14px);
+        background:linear-gradient(180deg,rgba(34,21,11,.55) 0%,rgba(34,21,11,.38) 60%,rgba(34,21,11,0) 100%)}
+    }
   </style>
   <style>body { box-sizing: border-box; }</style>
  <style>
@@ -242,7 +253,7 @@
      </div>
 
      <!-- Center: Location pill -->
-     <button data-action="showScreen" data-arg="locations" style="display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:none;border-radius:18px;padding:11px 18px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex-shrink:0;box-shadow:0 2px 10px rgba(45,21,5,0.09);">
+     <button data-action="locMenu" style="display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:none;border-radius:18px;padding:11px 18px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex-shrink:0;box-shadow:0 2px 10px rgba(45,21,5,0.09);">
       <div style="display:flex;align-items:center;gap:6px;">
        <svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B5A2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;pointer-events:none;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#8B5A2B" stroke="none"/></svg>
        <span style="font-size:15px;font-weight:800;color:#2d1505;line-height:1;">Витебск</span>
@@ -296,10 +307,24 @@
       <div class="mh-hi"><span id="hero-hello">Доброе утро</span><b id="user-greeting-name"></b></div>
       <div class="mh-acts">
        <button type="button" class="mh-glass mh-srch" onclick="toggleHeroSearch()" aria-label="Поиск"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
-       <button type="button" class="mh-glass mh-loc" data-action="showScreen" data-arg="locations">
+       <button type="button" class="mh-glass mh-loc" id="mh-loc-btn" data-action="locMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="mh-loc-menu">
         <span class="mh-loc-c"><svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>Витебск<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
         <span class="mh-loc-a">ул. Ленина 74</span>
        </button>
+       <!-- Выбор точки — выпадающее меню, как в iOS -->
+       <div class="mh-menu" id="mh-loc-menu" role="menu" aria-label="Точки самовывоза">
+        <span class="mh-menu-h">Точки самовывоза</span>
+        <button type="button" class="mh-menu-i on" role="menuitemradio" aria-checked="true" data-action="locMenu">
+         <svg class="mh-menu-ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+         <span class="mh-menu-t"><b>ул. Ленина, 74</b><small>Витебск · сегодня до 20:00</small></span>
+        </button>
+        <i class="mh-menu-sep"></i>
+        <button type="button" class="mh-menu-i" role="menuitem" data-action="locRoute">
+         <span class="mh-menu-ck"></span>
+         <span class="mh-menu-t"><b>Маршрут</b></span>
+         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+        </button>
+       </div>
       </div>
      </div>
      <div class="mh-logo">
@@ -575,8 +600,8 @@
     .co-sub{margin:6px 0 0;font:italic 400 15px/1.3 'Playfair Display',serif;color:#5e4d3d}
     .co-x{width:46px;height:46px;background:#F3E8DC;color:#22150b;margin-top:2px}
     .co-x svg{width:20px;height:20px}
-    .co-seg{background:#F3E8DC;padding:0;gap:0;margin-top:22px}
-    .co-seg button{display:flex;align-items:center;justify-content:center;gap:10px;padding:0;height:54px;font-size:16px;color:#3d2a1a}
+    .co-seg{background:#FFFBF6;padding:5px;gap:0;margin-top:22px;box-shadow:0 8px 22px rgba(61,31,10,.10),0 1px 3px rgba(61,31,10,.06);outline:1px solid rgba(61,31,10,.05)}
+    .co-seg button{display:flex;align-items:center;justify-content:center;gap:10px;padding:0;height:50px;font-size:16px;color:#3d2a1a}
     .co-seg button.on{background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;box-shadow:0 6px 16px rgba(236,159,26,.3)}
     .co-seg small{font-size:15px;color:#B8862B;white-space:nowrap}
     .co-seg button.on small{color:#fff}
@@ -850,18 +875,6 @@
     </div>
    </div>
 
-   <!-- Locations Screen -->
-   <div id="screen-locations" style="display:none;overflow-y:auto;background:#FFFEFC;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;">
-    <header class="bg-warmWhite px-4 py-4 sticky top-0 z-10 shadow-sm flex items-center gap-3">
-     <button data-action="showScreen" data-arg="main" class="w-11 h-11 bg-beige rounded-xl flex items-center justify-center"><svg class="w-6 h-6 text-coffee" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg></button>
-     <h2 class="text-xl font-bold text-coffee">Выбрать локацию</h2>
-    </header>
-    <div class="px-4 py-6 pb-24">
-     <p class="text-sm text-caramel mb-4">Точка самовывоза:</p>
-     <div class="space-y-3"><button class="w-full bg-white border-2 border-caramel rounded-2xl px-4 py-4 text-left font-semibold text-coffee hover:bg-caramel/10 transition-colors">📍 г.Витебск, ул. Ленина 74</button></div>
-    </div>
-   </div>
-
    <!-- Product Detail Backdrop -->
    <div id="product-detail-backdrop" data-action="goBackFromDetail" ontouchend="event.preventDefault();goBackFromDetail();" style="display:none;position:fixed;inset:0;background:rgba(20,8,0,0.52);z-index:55;opacity:0;transition:opacity 0.32s ease;-webkit-tap-highlight-color:transparent;"></div>
 
@@ -1086,9 +1099,13 @@
   <style>
    /* ── Нижняя панель в стиле Apple: стеклянная капсула, только transform/opacity ── */
    .tabbar{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 4px);z-index:55;transform:translateX(-50%);display:none;
-     padding:5px;border-radius:999px;background:rgba(250,248,245,.72);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
-     box-shadow:0 0 0 .5px rgba(0,0,0,.08),inset 0 0 0 .5px rgba(255,255,255,.75),0 10px 30px rgba(45,21,5,.14),0 1px 3px rgba(45,21,5,.06);
+     padding:5px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.44),rgba(255,251,246,.3));-webkit-backdrop-filter:blur(7px) saturate(1.6) brightness(1.05);backdrop-filter:blur(7px) saturate(1.6) brightness(1.05);
+     box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 14px rgba(255,255,255,.35),0 0 0 .5px rgba(61,31,10,.10),0 12px 32px rgba(45,21,5,.16),0 2px 6px rgba(45,21,5,.07);
      font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',system-ui,sans-serif}
+   /* «жидкое стекло»: световой кант по краю — ярче сверху-слева и снизу-справа */
+   .tabbar::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:3;
+     background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.15) 32%,rgba(255,255,255,0) 50%,rgba(255,255,255,.2) 70%,rgba(255,255,255,.85));
+     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
    .tabbar.on{display:block}
    .tabbar{zoom:1.0625}
    /* крупнее, где хватает ширины; --tbx — на сколько выросла высота, на это сдвигаем то, что стоит над баром */
@@ -1097,10 +1114,10 @@
    @media (min-width:470px){.tabbar{zoom:1.08}:root{--tbx:1px}}
    @media (min-width:520px){.tabbar{zoom:1.12}:root{--tbx:4px}}
    .tabbar-row{position:relative;display:grid;grid-template-columns:78px 78px 68px 78px 78px}
-   .tabbar-pill{position:absolute;top:0;left:0;width:78px;height:58px;border-radius:999px;background:rgba(201,162,39,.16);transition:transform .38s cubic-bezier(.34,1.35,.64,1);will-change:transform}
+   .tabbar-pill{position:absolute;top:0;left:0;width:78px;height:58px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(245,224,180,.38));box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(201,162,39,.18),inset 0 0 0 .5px rgba(255,255,255,.8),0 2px 8px rgba(45,21,5,.08);will-change:transform,opacity}
    .tabbar-item{position:relative;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;color:rgba(60,60,67,.6);
      font-size:11px;font-weight:600;letter-spacing:.01em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .2s,transform .15s}
-   .tabbar-item:active{transform:scale(.92)}
+   .tabbar-row{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
    .tabbar-item svg{width:26px;height:26px}
    .tabbar-qr{display:flex;align-items:center;justify-content:center;border:none;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    .tabbar-qr span{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#F5B83A,#E0920F);box-shadow:0 6px 14px rgba(224,146,15,.38),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;transition:transform .15s}
@@ -1130,6 +1147,18 @@
    .qr-close{display:block;margin:18px auto 0;width:48px;height:48px;border:none;border-radius:50%;background:rgba(255,248,236,.16);color:#FBF1E4;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,248,236,.28)}
    @media (prefers-reduced-motion:reduce){.qr-sheet,.qr-sheet-bg{transition:none}}
    .tabbar-item.active{color:#A9811A}
+   /* «Жидкая линза» (по мотивам liquid-glass, MIT): при касании подложка вкладки раздувается в стеклянную линзу
+      больше бара, её можно вести пальцем; внутри — увеличенная на 4% копия иконок в янтарном цвете */
+   .tabbar-lens{position:absolute;top:-12px;left:-12px;width:102px;height:82px;z-index:2;border-radius:999px;pointer-events:none;opacity:0;overflow:hidden;will-change:transform,opacity;
+     background:rgba(255,252,247,.86);-webkit-backdrop-filter:blur(3px) saturate(1.6);backdrop-filter:blur(3px) saturate(1.6);box-shadow:0 10px 26px rgba(45,21,5,.18),0 0 0 .5px rgba(61,31,10,.1)}
+   .tabbar[data-lifted] .tabbar-lens{z-index:4}
+   .tabbar-lens-in{position:absolute;top:0;left:0;height:58px;display:grid;grid-template-columns:78px 78px 68px 78px 78px;transform-origin:0 0;will-change:transform}
+   .tabbar-lens-in .tabbar-item{color:#A9811A}
+   .tabbar[data-lifted] .tabbar-row>.tabbar-item.active{color:rgba(60,60,67,.6)}
+   .tabbar[data-lifted] .tabbar-row>.tabbar-item.active .ic-fill{display:none}.tabbar[data-lifted] .tabbar-row>.tabbar-item.active .ic-line{display:block}
+   .tabbar-lens::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+     background:radial-gradient(90% 60% at 50% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),radial-gradient(70% 50% at 50% 110%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%);
+     box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.95),inset 0 0 10px rgba(255,255,255,.6),inset 0 -3px 8px rgba(201,162,39,.18)}
    .tabbar-item .ic-fill{display:none}.tabbar-item.active .ic-fill{display:block}.tabbar-item.active .ic-line{display:none}
    .tabbar-badge{position:absolute;top:3px;left:calc(50% + 3px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#FF3B30;color:#fff;font-size:11px;font-weight:600;display:none;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
    /* ── Главная: шапка с фото и плашка-бирка ── */
@@ -1145,6 +1174,38 @@
    .mh-loc{border-radius:20px;padding:8px 16px;display:flex;flex-direction:column;align-items:flex-start}
    .mh-loc-c{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;line-height:1.1}
    .mh-loc-a{font-size:12px;font-weight:500;color:rgba(255,255,255,.85);margin-top:3px;white-space:nowrap}
+   .mh-acts{position:relative}
+   /* ── Анимации: перетекающая подложка переключателя и «счётчик» цифр ── */
+   .co-seg{position:relative;isolation:isolate}
+   .co-seg>button{position:relative;z-index:1}
+   .co-seg.sg-on>button.on{background:none!important;box-shadow:none!important}
+   .sg-pill{position:absolute;top:5px;bottom:5px;left:0;width:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;
+     background:linear-gradient(135deg,#F5B83A,#EC9F1A);box-shadow:0 6px 16px rgba(236,159,26,.3)}
+   .co-seg>button{transition:color .25s ease .05s}
+   .rn-d{display:inline-block;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:top;margin:-.1em 0}
+   .rn-s{display:flex;flex-direction:column}
+   .rn-s>i{font-style:normal;display:block;height:1.2em}
+   .mh-loc[aria-expanded="true"]{background:rgba(255,255,255,.26)}
+   /* Меню точек — «жидкое стекло» Apple (iOS 26+): прозрачнее, сильнее размытие, светлая кромка,
+      крупные скругления; вырастает из плашки с лёгкой пружиной */
+   .mh-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:270px;padding:7px;box-sizing:border-box;border-radius:28px;
+     background:linear-gradient(160deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 45%,rgba(40,22,8,.18) 100%),rgba(38,22,9,.34);
+     -webkit-backdrop-filter:blur(26px) saturate(190%) brightness(1.05);backdrop-filter:blur(26px) saturate(190%) brightness(1.05);
+     box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 .8px rgba(255,255,255,.26),inset 0 -10px 22px rgba(255,255,255,.05),0 22px 48px rgba(18,9,2,.38);
+     color:#fff;font-family:'Montserrat',sans-serif;
+     opacity:0;transform:scale(.35);transform-origin:calc(100% - 40px) -20px;pointer-events:none;visibility:hidden;
+     transition:opacity .16s ease,transform .22s cubic-bezier(.4,0,.6,1),visibility 0s linear .22s}
+   .mh-menu.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .2s ease,transform .42s cubic-bezier(.2,1.3,.35,1),visibility 0s}
+   .mh-menu-h{display:block;padding:9px 14px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+   .mh-menu-i{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;border-radius:21px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+   .mh-menu-i.on{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .8px rgba(255,255,255,.12)}
+   .mh-menu-i:active{background:rgba(255,255,255,.2)}
+   .mh-menu-ck{width:16px;flex-shrink:0;color:#F5B83A}
+   .mh-menu-t{flex:1;min-width:0;display:flex;flex-direction:column}
+   .mh-menu-t b{font-size:15px;font-weight:700;line-height:1.2}
+   .mh-menu-t small{font-size:12px;font-weight:500;color:rgba(255,255,255,.72);margin-top:3px}
+   .mh-menu-sep{display:block;height:1px;margin:5px 14px;background:rgba(255,255,255,.14)}
+   @media (prefers-reduced-motion:reduce){.mh-menu,.mh-menu.on{transition:none}}
    .mh-logo{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:0}
    .mh-kicker{font-size:14px;font-weight:500;letter-spacing:.5em;margin:6px 0 0 .5em;color:rgba(255,255,255,.95)}
    .mh-name{font-family:'Playfair Display',serif;font-weight:700;font-size:50px;line-height:1.05;margin:2px 0 0;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.35)}
@@ -1270,7 +1331,6 @@
    body.tabbar-on #cart-undo{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 98px + var(--tbx))!important}
    body.tabbar-on #cart-footer{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 64px + var(--tbx))!important;padding-bottom:12px!important}
    #floating-cart-btn,#floating-cart,#floating-cart-overlay{display:none!important}
-   @media (prefers-reduced-motion:reduce){.tabbar-pill{transition:none}}
   </style>
   <!-- ЛК: профиль, заказы, бонусы, приглашение, пекарня, предложение -->
   <style>
@@ -1374,7 +1434,7 @@
   <!-- Нижняя панель -->
   <nav id="tabbar" class="tabbar" aria-label="Разделы">
    <div class="tabbar-row">
-    <span class="tabbar-pill" id="tabbar-pill" aria-hidden="true"></span>
+    <span class="tabbar-pill" id="tabbar-pill" aria-hidden="true"></span><span class="tabbar-lens" id="tabbar-lens" aria-hidden="true"></span>
     <button type="button" class="tabbar-item active" data-tab="main" aria-label="Главная"><svg class="ic-line" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.2 12 3.5l8.5 6.7V19.5a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></svg><svg class="ic-fill" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 3.03a1 1 0 0 0-1.2 0L3.1 9.6a1.5 1.5 0 0 0-.6 1.2v8.7c0 .83.67 1.5 1.5 1.5h5v-6.5h6V21h5c.83 0 1.5-.67 1.5-1.5v-8.7a1.5 1.5 0 0 0-.6-1.2z"/></svg><span>Главная</span></button>
     <button type="button" class="tabbar-item" data-tab="preorder" aria-label="Предзаказ"><svg class="ic-line" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a7 7 0 0 1 14 0"/><path d="M3 21h18M12 4v3M4.9 9.9l2.1 2.1M19.1 9.9 17 12"/></svg><svg class="ic-fill" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 18.5a7.8 7.8 0 0 1 15.6 0z"/><path d="M3 21h18M12 4v3M4.9 9.9l2.1 2.1M19.1 9.9 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Предзаказ</span></button>
     <button type="button" class="tabbar-qr" data-action="openQrSheet" aria-label="Мой код" style="position:relative;"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.2"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M18 18h2.5v2.5"/></svg></span><i class="qr-dot" id="tabbar-qr-dot"></i></button>
@@ -1954,6 +2014,73 @@
 
     // ── State ──────────────────────────────────────────────────────────────────
     const BYN = '<span class="icon icon-rub"></span>';
+
+    // ── «Счётчик» цифр: изменившиеся цифры прокручиваются вверх/вниз с размытием ──
+    var _rnReduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function rollNum(el, text, from) {
+      if (!el) return;
+      text = String(text);
+      var old = from != null ? String(from) : el.dataset.rv;
+      el.dataset.rv = text;
+      if (old == null || old === text || _rnReduce || !el.isConnected) { el.textContent = text; return; }
+      var up = parseFloat(text) >= parseFloat(old);
+      var n = text.length, o = old.length, html = '', k = 0;
+      for (var i = 0; i < n; i++) {
+        var c = text[i], oc = old[o - n + i];               // выравнивание по правому краю
+        if (/\d/.test(c) && oc !== c) {
+          var a = oc && /\d/.test(oc) ? oc : '';
+          html += '<span class="rn-d"><span class="rn-s" data-k="' + (k++) + '">' + (up ? '<i>' + a + '</i><i>' + c + '</i>' : '<i>' + c + '</i><i>' + a + '</i>') + '</span></span>';
+        } else html += escHtml(c);
+      }
+      el.innerHTML = html;
+      var cols = el.querySelectorAll('.rn-s'), left = cols.length;
+      cols.forEach(function (col, j) {
+        var from = up ? '0' : '-50%', to = up ? '-50%' : '0';
+        var an = col.animate([
+          { transform: 'translateY(' + from + ')', filter: 'blur(0)' },
+          { filter: 'blur(2.5px)', offset: .45 },
+          { transform: 'translateY(' + to + ')', filter: 'blur(0)' }
+        ], { duration: 520, delay: (cols.length - 1 - j) * 45, easing: 'cubic-bezier(.3,1.3,.45,1)', fill: 'both' });
+        an.onfinish = function () { if (--left === 0 && el.dataset.rv === text) el.textContent = text; };
+      });
+    }
+    // число + значок валюты: держим стабильный <span> под число, чтобы было что прокручивать
+    function rollMoney(box, value) {
+      if (!box) return;
+      var sp = box.querySelector(':scope > .rn');
+      if (!sp) { box.innerHTML = '<span class="rn"></span>' + BYN; sp = box.firstChild; }
+      rollNum(sp, value.toFixed(2));
+    }
+
+    // ── Переключатель-капсула: подложка перетекает к выбранной кнопке, растягиваясь по пути ──
+    function _segMove(seg, animate) {
+      var pill = seg.querySelector(':scope > .sg-pill'), on = seg.querySelector(':scope > button.on');
+      if (!pill) return;
+      if (!on || !seg.offsetWidth) { pill.style.opacity = '0'; pill._x = null; return; }
+      var x = on.offsetLeft, w = on.offsetWidth, px = pill._x, pw = pill._w;
+      pill.style.opacity = '1'; pill.style.left = '0';
+      pill.style.transform = 'translateX(' + x + 'px)'; pill.style.width = w + 'px';
+      if (animate && px != null && px !== x && !_rnReduce) {
+        var l = Math.min(x, px), r = Math.max(x + w, px + pw);
+        pill.animate([
+          { transform: 'translateX(' + px + 'px)', width: pw + 'px' },
+          { transform: 'translateX(' + l + 'px)', width: (r - l) + 'px', offset: .42 },
+          { transform: 'translateX(' + x + 'px)', width: w + 'px' }
+        ], { duration: 460, easing: 'cubic-bezier(.3,1.25,.4,1)' });
+      }
+      pill._x = x; pill._w = w;
+    }
+    function _segInit() {
+      document.querySelectorAll('.co-seg').forEach(function (seg) {
+        if (seg.querySelector(':scope > .sg-pill')) return;
+        var pill = document.createElement('i'); pill.className = 'sg-pill'; pill.setAttribute('aria-hidden', 'true');
+        seg.insertBefore(pill, seg.firstChild);
+        seg.classList.add('sg-on');
+        new MutationObserver(function () { _segMove(seg, true); }).observe(seg, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        if (window.ResizeObserver) new ResizeObserver(function () { _segMove(seg, false); }).observe(seg);
+        _segMove(seg, false);
+      });
+    }
     // Экранирование HTML для пользовательских строк (имена товаров из корзины, адреса, и т.п.)
     function escHtml(s) {
       if (s == null) return '';
@@ -2350,7 +2477,7 @@
     // ── Переходы между экранами: разделы таббара — мягкое появление;
     // вложенные страницы как в iOS: вглубь — новый выезжает справа,
     // назад — текущий уезжает вправо и открывает предыдущий
-    var SCREEN_RANK = { main: 0, preorder: 1, cart: 2, profile: 3, bestsellers: 4, locations: 4, referral: 4 };
+    var SCREEN_RANK = { main: 0, preorder: 1, cart: 2, profile: 3, bestsellers: 4, referral: 4 };
     var _slideDone = null;
     function _slideScreens(prev, prevDisp, next) {
       if (!prev || !next || prev === next || !next.animate) return;
@@ -3074,8 +3201,10 @@
       var card = document.querySelector('#pd-track .pd-card[data-id="' + CSS.escape(id) + '"]');
       var p = productsById.get(id); if (!card || !p) return;
       var s = _pdSt(id), price = _pdPrice(p, s);
-      card.querySelector('[data-pd-price]').innerHTML = price.toFixed(2) + BYN;
+      rollMoney(card.querySelector('[data-pd-price]'), price);
       var foot = card.querySelector('[data-pd-foot]');
+      var oq = foot.querySelector('.pd-step span'), os = foot.querySelector('.pd-add .rn');
+      var oldQ = oq ? oq.textContent : null, oldS = os ? os.dataset.rv : null;
       if (_pd.src === 'preorder') { foot.innerHTML = ''; return; }
       if (!inStock(p.name)) { foot.innerHTML = '<div class="pd-oos">Нет в наличии</div>'; return; }
       var left = _pdLeft(p), it = s.cf ? _pdItem(id, null, _pdAddons(s)) : _pdItem(id, s.size);
@@ -3084,8 +3213,11 @@
       foot.innerHTML = (s.cf ? (cups.length ? '<p class="pd-in">В корзине: ' + cups.map(function (i) { return escHtml(i.addons || '200 мл') + (i.quantity > 1 ? ' × ' + i.quantity : ''); }).join(' · ') + '</p>' : '')
           : (it ? '<p class="pd-in">Уже в корзине: ' + it.quantity + ' шт.</p>' : ''))
         + '<div class="pd-row"><div class="pd-step"><button type="button" data-action="pdQty" data-arg="-1" aria-label="Меньше"' + (s.qty <= 1 ? ' disabled' : '') + '>−</button><span>' + s.qty + '</span><button type="button" data-action="pdQty" data-arg="1" aria-label="Больше"' + (s.qty >= left ? ' disabled' : '') + '>+</button></div>'
-        + (left > 0 ? '<button type="button" class="pd-add" data-action="pdAdd">В корзину · ' + (price * s.qty).toFixed(2) + BYN + '</button>' : '<div class="pd-oos" style="flex:1">Больше нет в наличии</div>')
+        + (left > 0 ? '<button type="button" class="pd-add" data-action="pdAdd"><span>В корзину · <span class="rn">' + (price * s.qty).toFixed(2) + '</span></span>' + BYN + '</button>' : '<div class="pd-oos" style="flex:1">Больше нет в наличии</div>')
         + '</div>';
+      var nq = foot.querySelector('.pd-step span'), ns = foot.querySelector('.pd-add .rn');
+      if (nq) rollNum(nq, s.qty, oldQ);
+      if (ns) rollNum(ns, (price * s.qty).toFixed(2), oldS);
     }
     function _pdId(el) { var c = el && el.closest('.pd-card'); return c ? c.dataset.id : null; }
     function pdSize(el) {
@@ -3487,7 +3619,7 @@
         + (saved >= 0.01 ? row('Счастливый час', '−' + saved.toFixed(2) + BYN, 'cs-save') : '');
       var bonusOff = _renderBonusPick(subtotal);
       if (bonusOff > 0) document.getElementById('cs-rows').innerHTML += row('Бонусы', '−' + bonusOff.toFixed(2) + BYN, 'cs-save');
-      document.getElementById('cs-total').innerHTML = Math.max(0, subtotal - bonusOff).toFixed(2) + BYN;
+      rollMoney(document.getElementById('cs-total'), Math.max(0, subtotal - bonusOff));
     }
 
     // ── Корзина: удаление с «Вернуть», свайп, очистка, шторка ──
@@ -3917,7 +4049,7 @@
       const isDel = cartMode === 'now' && deliveryMethod === 'delivery';
       const total = subtotal + (isDel ? DELIVERY_COST : 0);
       document.getElementById('checkout-total').textContent = total.toFixed(2);
-      var sum = document.getElementById('co-btn-sum'); if (sum) sum.textContent = total.toFixed(2);
+      rollNum(document.getElementById('co-btn-sum'), total.toFixed(2));
       var lines = document.getElementById('co-lines');
       if (lines) {
         var rows = isDel
@@ -4546,6 +4678,24 @@
       _setReceiptItemsOpen(!(btn && btn.getAttribute('aria-expanded') === 'true'));
     }
 
+    // ── Меню точек самовывоза у плашки «Витебск» ─────────────────────────
+    function locMenu(open) {
+      var m = document.getElementById('mh-loc-menu'), b = document.getElementById('mh-loc-btn');
+      if (!m) return;
+      var on = open === undefined ? !m.classList.contains('on') : !!open;
+      m.classList.toggle('on', on);
+      if (b) b.setAttribute('aria-expanded', String(on));
+      if (on) { try { Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {} }
+    }
+    // Нажатие мимо открытого меню только закрывает его (как в iOS) — товар под пальцем не открывается
+    document.addEventListener('click', function (e) {
+      var m = document.getElementById('mh-loc-menu');
+      if (!m || !m.classList.contains('on') || e.target.closest('#mh-loc-menu, #mh-loc-btn')) return;
+      e.preventDefault(); e.stopPropagation();
+      locMenu(false);
+    }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') locMenu(false); });
+    document.addEventListener('scroll', function () { locMenu(false); }, true);
     function openReceiptRoute() {
       var url = 'https://yandex.by/maps/?text=' + encodeURIComponent(BAKERY_ADDRESS);
       if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openLink) Telegram.WebApp.openLink(url);
@@ -4706,16 +4856,188 @@
       bar.classList.toggle('on', idx !== -1);
       if (screenName === 'main') _renderSmartBar();
       document.body.classList.toggle('tabbar-on', idx !== -1);
-      if (idx === -1) return;
-      var items = bar.querySelectorAll('.tabbar-item');
+      if (idx === -1) { _tb.hide(); return; }
+      var items = bar.querySelectorAll('.tabbar-row > .tabbar-item');
       for (var i = 0; i < items.length; i++) {
         items[i].classList.toggle('active', i === idx);
         if (i === idx) items[i].setAttribute('aria-current', 'page'); else items[i].removeAttribute('aria-current');
       }
-      var pill = document.getElementById('tabbar-pill');
-      if (pill) pill.style.transform = 'translateX(' + [0, 78, 224, 302][idx] + 'px)';
+      _tb.go(idx);
       if (screenName === 'profile') _renderProfile();
     }
+    // ── Пружины: точное решение затухающего осциллятора (порт из liquid-glass, MIT © 2026 Zaki Sheriff) ──
+    function _sprCfg(response, damping) { var w = 2 * Math.PI / response; return { k: w * w, c: 2 * damping * w }; }
+    // настройки «на глаз» по записям экрана iOS 26 (из той же библиотеки)
+    var SPR = { press: _sprCfg(.22, .86), release: _sprCfg(.42, .5), drag: _sprCfg(.12, .92), snap: _sprCfg(.36, .72),
+      lift: _sprCfg(.26, .78), settle: _sprCfg(.45, .46), jelly: _sprCfg(.3, .3), wobble: _sprCfg(.3, .24) };
+    function _spr(v, cfg) { return { v: v, t: v, vel: 0, k: cfg.k, c: cfg.c }; }
+    function _sprTune(s, cfg) { s.k = cfg.k; s.c = cfg.c; }
+    function _sprStep(s, dt) {
+      var x = s.v - s.t, v = s.vel, h = s.c / 2, disc = h * h - s.k;
+      if (Math.abs(disc) < 1e-6) { var d = Math.exp(-h * dt), b = v + h * x; s.v = s.t + d * (x + b * dt); s.vel = d * (v - h * b * dt); }
+      else if (disc > 0) { var r = Math.sqrt(disc), r1 = -h + r, r2 = -h - r, a = (v - r2 * x) / (r1 - r2), bb = x - a, e1 = Math.exp(r1 * dt), e2 = Math.exp(r2 * dt); s.v = s.t + a * e1 + bb * e2; s.vel = a * r1 * e1 + bb * r2 * e2; }
+      else { var w = Math.sqrt(-disc), dd = Math.exp(-h * dt), co = Math.cos(w * dt), si = Math.sin(w * dt); s.v = s.t + dd * (x * co + ((v + h * x) / w) * si); s.vel = dd * (v * co - ((h * v + s.k * x) / w) * si); }
+      if (Math.abs(s.v - s.t) < 1e-4 && Math.abs(s.vel) < 1e-3) { s.v = s.t; s.vel = 0; }
+    }
+    function _rubber(off, dim, c) { var sg = off < 0 ? -1 : 1, x = Math.abs(off); return sg * (1 - 1 / ((x * c) / dim + 1)) * dim; }
+
+    // ── Нижний бар: линза. Пока палец на баре — живые пружины; после отпускания движение
+    // заранее просчитывается и отдаётся браузеру целиком, чтобы смена экрана его не тормозила ──
+    var _tb = (function () {
+      var TBX = [0, 78, 224, 302], SLOT = 78, HT = 58, W = 102, H = 82, ROWW = 380, Z = 1.04;
+      var S = { x: _spr(0, SPR.snap), lift: _spr(0, SPR.lift), sq: _spr(0, SPR.jelly), sw: _spr(0, SPR.press) };
+      var cur = null, g = null, raf = 0, last = 0, reach = .13, inner = null, anims = [], baked = null, liftT = 0, suppress = false;
+      var bar, row, lens, pill;
+      function els() { bar = document.getElementById('tabbar'); row = bar && bar.querySelector('.tabbar-row'); lens = document.getElementById('tabbar-lens'); pill = document.getElementById('tabbar-pill'); return !!(row && lens && pill); }
+      function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+      function nearest(x) { var b = 0; for (var i = 1; i < TBX.length; i++) if (Math.abs(TBX[i] - x) < Math.abs(TBX[b] - x)) b = i; return b; }
+      function haptic() { try { Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {} }
+      function look(x, lift, sq, sw) {
+        lift = cl(lift, 0, 1.08);
+        var kx = (SLOT + (W - SLOT) * lift) / W * (1 + sq), ky = (HT + (H - HT) * lift) / H * (1 - sq * .6), cx = x + SLOT / 2;
+        return {
+          lens: 'translateX(' + x.toFixed(2) + 'px) scale(' + kx.toFixed(4) + ',' + ky.toFixed(4) + ')', lo: +cl(lift * 4, 0, 1).toFixed(3),
+          inner: 'translate(' + (W / 2 - Z / kx * cx).toFixed(2) + 'px,' + (H / 2 - Z / ky * HT / 2).toFixed(2) + 'px) scale(' + (Z / kx).toFixed(4) + ',' + (Z / ky).toFixed(4) + ')',
+          pill: 'translateX(' + x.toFixed(2) + 'px)', po: +cl(1 - lift * 2.2, 0, 1).toFixed(3),
+          bar: (1 + .02 * sw).toFixed(4) + ' 1'
+        };
+      }
+      function paint(f) {
+        lens.style.transform = f.lens; lens.style.opacity = f.lo; pill.style.transform = f.pill; pill.style.opacity = f.po;
+        bar.style.scale = f.bar; if (inner) inner.style.transform = f.inner;
+      }
+      function now() { return look(S.x.v, S.lift.v, S.sq.v, S.sw.v); }
+      function copy() {
+        if (inner) return;
+        inner = document.createElement('div'); inner.className = 'tabbar-lens-in'; inner.setAttribute('aria-hidden', 'true');
+        Array.prototype.forEach.call(row.children, function (c) {
+          if (c === lens || c === pill) return;
+          var k = c.cloneNode(true); ['id', 'data-action', 'data-tab', 'aria-current', 'aria-label'].forEach(function (a) { k.removeAttribute(a); }); k.tabIndex = -1;
+          k.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+          inner.appendChild(k);
+        });
+        lens.textContent = ''; lens.appendChild(inner);
+      }
+      function rest() {
+        clearTimeout(liftT); bar.removeAttribute('data-lifted'); bar.style.scale = '';
+        if (inner) { inner.remove(); inner = null; }
+      }
+      function stopBake() {
+        if (!baked) return;
+        // продолжаем с того места и с той скоростью, где была линза
+        var k = Math.min(baked.st.length - 1, Math.max(0, Math.round((anims[0].currentTime || 0) / baked.step)));
+        var st = baked.st[k]; ['x', 'lift', 'sq', 'sw'].forEach(function (n) { S[n].v = st[n][0]; S[n].vel = st[n][1]; });
+        anims.forEach(function (a) { a.cancel(); }); anims = []; baked = null; clearTimeout(liftT);
+        paint(now());
+      }
+      function loop(t) {
+        raf = 0; var dt = Math.min(.064, Math.max(0, (t - last) / 1000)); last = t;
+        _sprStep(S.x, dt); S.sq.t = reach * Math.tanh(Math.abs(S.x.vel) / 1600); _sprStep(S.sq, dt); _sprStep(S.lift, dt); _sprStep(S.sw, dt);
+        paint(now());
+        if (g) raf = requestAnimationFrame(loop);
+      }
+      // просчёт движения после отпускания: hold — сколько мс линза ещё держится раздутой
+      function bake(hold) {
+        var dt = 1 / 120, t = 0, L = [], I = [], P = [], B = [], st = [], off = -1;
+        var T = {}; ['x', 'lift', 'sq', 'sw'].forEach(function (n) { T[n] = { v: S[n].v, t: S[n].t, vel: S[n].vel, k: S[n].k, c: S[n].c }; });
+        T.sw.t = 0; _sprTune(T.sw, SPR.release);
+        var gone = false;   // линза растворилась — при «покачивании» оседания она не вспыхивает снова
+        var push = function () {
+          var f = look(T.x.v, T.lift.v, T.sq.v, T.sw.v);
+          if (gone) { f.lo = 0; f.po = 1; }
+          L.push({ transform: f.lens, opacity: f.lo }); I.push({ transform: f.inner }); P.push({ transform: f.pill, opacity: f.po }); B.push({ scale: f.bar });
+          st.push({ x: [T.x.v, T.x.vel], lift: [T.lift.v, T.lift.vel], sq: [T.sq.v, T.sq.vel], sw: [T.sw.v, T.sw.vel] });
+        };
+        push();
+        for (var i = 1; i <= 360; i++) {
+          if (t * 1000 >= hold && T.lift.t !== 0) { T.lift.t = 0; _sprTune(T.lift, SPR.settle); }
+          _sprStep(T.x, dt); T.sq.t = reach * Math.tanh(Math.abs(T.x.vel) / 1600); _sprStep(T.sq, dt); _sprStep(T.lift, dt); _sprStep(T.sw, dt);
+          t += dt;
+          if (off < 0 && T.lift.t === 0 && T.lift.v < .04) off = t;
+          if (T.lift.t === 0 && T.lift.v < .02) gone = true;
+          if (i % 2 === 0) push();
+          // конец, когда движение уже не видно глазу (доли пикселя)
+          if (gone && Math.abs(T.x.v - T.x.t) < .05 && Math.abs(T.x.vel) < 2 && Math.abs(T.sq.v) < .002 && Math.abs(T.sw.v) < .01) { if (i % 2) push(); break; }
+        }
+        var D = (L.length - 1) * 2 * dt * 1000;
+        ['x', 'lift', 'sq', 'sw'].forEach(function (n) { S[n].v = T[n].t; S[n].t = T[n].t; S[n].vel = 0; });
+        paint(now());
+        if (D <= 0) { rest(); return; }
+        anims = [lens.animate(L, { duration: D }), pill.animate(P, { duration: D }), bar.animate(B, { duration: D })];
+        if (inner) anims.push(inner.animate(I, { duration: D }));
+        baked = { st: st, step: 2 * dt * 1000 };
+        var mine = anims[0];
+        mine.onfinish = function () { if (anims[0] !== mine) return; anims = []; baked = null; rest(); };
+        liftT = setTimeout(function () { bar.removeAttribute('data-lifted'); }, Math.max(0, off) * 1000);
+      }
+      // перейти на вкладку idx (нажатие, клавиатура или смена экрана из кода)
+      function go(idx) {
+        if (!els()) return;
+        if (cur === null || _rnReduce || !lens.animate) {
+          stopBake(); cur = idx; S.x.v = S.x.t = TBX[idx]; S.x.vel = 0; S.lift.v = S.lift.t = 0; paint(now()); rest(); return;
+        }
+        if (idx === cur && !g) return;
+        cur = idx; if (g) return;
+        stopBake(); copy(); bar.setAttribute('data-lifted', '');
+        S.x.t = TBX[idx]; _sprTune(S.x, SPR.snap); S.lift.t = 1; _sprTune(S.lift, SPR.lift); reach = .13; _sprTune(S.sq, SPR.jelly);
+        bake(200);
+      }
+      function down(e) {
+        if (!e.isPrimary || e.button !== 0 || g || _rnReduce || !lens.animate) return;
+        var it = e.target.closest && e.target.closest('.tabbar-row > .tabbar-item'); if (!it) return;
+        var idx = TAB_ORDER.indexOf(it.getAttribute('data-tab')); if (idx < 0 || cur === null) return;
+        stopBake(); copy(); bar.setAttribute('data-lifted', '');
+        g = { id: e.pointerId, sx: e.clientX, anchor: TBX[idx], moved: false, f: row.getBoundingClientRect().width / ROWW || 1, hov: idx, idx: idx, t0: performance.now(), top: row.getBoundingClientRect().top, bot: row.getBoundingClientRect().bottom };
+        S.lift.t = 1; _sprTune(S.lift, SPR.lift); S.sw.t = 1; _sprTune(S.sw, SPR.press); S.x.t = TBX[idx]; _sprTune(S.x, SPR.snap); reach = .13; _sprTune(S.sq, SPR.jelly);
+        haptic(); suppress = false;
+        if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+      }
+      function pos(clientX) {
+        var raw = g.anchor + (clientX - g.sx) / g.f, max = TBX[TBX.length - 1];
+        if (raw < 0) return _rubber(raw, 9, .55);
+        if (raw > max) return max + _rubber(raw - max, 9, .55);
+        return raw;
+      }
+      function move(e) {
+        if (!g || e.pointerId !== g.id) return;
+        if (!g.moved && Math.abs(e.clientX - g.sx) > 5) {
+          g.moved = true; reach = .17; _sprTune(S.sq, SPR.wobble);
+          try { row.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        if (!g.moved) return;
+        var at = pos(e.clientX); S.x.t = at; _sprTune(S.x, SPR.drag);
+        var h = nearest(at); if (h !== g.hov) { g.hov = h; haptic(); }
+      }
+      function finish(e, commit) {
+        if (!g || e.pointerId !== g.id) return;
+        var moved = g.moved, idx = moved ? nearest(pos(e.clientX)) : g.idx;
+        var inside = e.clientY >= g.top - 30 && e.clientY <= g.bot + 30;
+        var hold = commit && !moved ? Math.max(0, 200 - (performance.now() - g.t0)) : 0;
+        try { if (row.hasPointerCapture && row.hasPointerCapture(e.pointerId)) row.releasePointerCapture(e.pointerId); } catch (err) {}
+        g = null; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        if (!(commit && (moved || inside))) idx = cur;
+        var change = idx !== cur;
+        suppress = commit && (moved || change);
+        S.x.t = TBX[idx]; _sprTune(S.x, SPR.snap); reach = .13;
+        bake(hold);
+        if (change) {
+          cur = idx; var tab = TAB_ORDER[idx];
+          // кадр линзе, потом тяжёлая смена экрана
+          requestAnimationFrame(function () { setTimeout(function () { showScreen(tab); }, 0); });
+        }
+      }
+      function hide() { if (!els()) return; if (g) { g = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } } stopBake(); cur = null; S.lift.v = S.lift.t = 0; S.sw.v = S.sw.t = 0; paint(now()); rest(); }
+      function init() {
+        if (!els()) return;
+        row.addEventListener('pointerdown', down);
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', function (e) { finish(e, true); });
+        window.addEventListener('pointercancel', function (e) { finish(e, false); });
+        // клик после жеста уже обработан — не даём ему сработать второй раз
+        bar.addEventListener('click', function (e) { if (suppress && e.detail !== 0) { suppress = false; e.preventDefault(); e.stopPropagation(); } }, true);
+      }
+      return { go: go, hide: hide, init: init };
+    })();
     // ── QR в панели: код активного заказа (позже — карта лояльности) ──────
     var ACTIVE_ORDER_KEY = 'mh_active_order';
     function _saveActiveOrder(o) {
@@ -5040,7 +5362,10 @@
         return;
       }
       try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (err) {}
-      showScreen(tab);
+      // сначала запускаем линзу и даём ей кадр, потом тяжёлая смена экрана — так анимация не дёргается на старте
+      var to = TAB_ORDER.indexOf(tab);
+      if (to !== -1) _tb.go(to);
+      requestAnimationFrame(function () { setTimeout(function () { showScreen(tab); }, 0); });
     });
 
     function updateFloatingCart() {
@@ -5913,6 +6238,8 @@
     }
     // ── Start ──────────────────────────────────────────────────────────────────
     initApp();
+    _segInit();
+    _tb.init();
     _syncTabbar('main');
     _syncQrDot();
     _renderSmartBar();
@@ -5935,6 +6262,8 @@
     (function () {
       var _act = {
         showScreen:             function (el)    { showScreen(el.dataset.arg); },
+        locMenu:                function ()      { locMenu(); },
+        locRoute:               function ()      { locMenu(false); openReceiptRoute(); },
         goToSlide:              function (el)    { goToSlide(+el.dataset.arg); },
         selectCategory:         function (el)    { selectCategory(el.dataset.arg); },
         scrollBestsellersLeft:  function ()      { scrollBestsellersLeft(); },
