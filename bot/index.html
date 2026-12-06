@@ -21,6 +21,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/images/icons/apple-touch-icon.png">
   <link rel="manifest" href="/images/icons/manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="Мамин хлеб">
+  <!-- Ярлык на главном экране (Safari): своё окно без адресной строки, контент под часами -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="/styles.css" integrity="sha256-Q29Uz3EMpqZWap5IAUbr0b6dOZWI+BZH8jj7NZaMcm0=" crossorigin="anonymous">
   <link rel="stylesheet" href="/fonts/fonts.css">
@@ -92,7 +96,7 @@
       body { background: #D8CFC6 !important; display: flex; justify-content: center; }
       #app { max-width: 480px; width: 100%; margin: 0 auto; position: relative; overflow: hidden; }
       #screen-cart, #screen-checkout, #screen-preorder, #screen-product,
-      #screen-bestsellers, #screen-referral, #screen-locations,
+      #screen-bestsellers, #screen-referral,
       #order-history-overlay, #coffee-addons-overlay,
       #floating-cart-overlay {
         max-width: 480px !important;
@@ -187,6 +191,13 @@
       mix-blend-mode: soft-light;
       opacity: 0.12;
     }
+    /* Ярлык с главного экрана: часы iPhone белые поверх приложения (black-translucent).
+       Лёгкое затемнение сверху, чтобы их было видно и на светлых экранах (корзина, профиль). */
+    @media (display-mode: standalone) {
+      body::before{content:'';position:fixed;top:0;left:0;right:0;z-index:2147483000;pointer-events:none;
+        height:calc(var(--pwa-sat, env(safe-area-inset-top, 0px)) + 14px);
+        background:linear-gradient(180deg,rgba(34,21,11,.55) 0%,rgba(34,21,11,.38) 60%,rgba(34,21,11,0) 100%)}
+    }
   </style>
   <style>body { box-sizing: border-box; }</style>
  <style>
@@ -242,7 +253,7 @@
      </div>
 
      <!-- Center: Location pill -->
-     <button data-action="showScreen" data-arg="locations" style="display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:none;border-radius:18px;padding:11px 18px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex-shrink:0;box-shadow:0 2px 10px rgba(45,21,5,0.09);">
+     <button data-action="locMenu" style="display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:none;border-radius:18px;padding:11px 18px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex-shrink:0;box-shadow:0 2px 10px rgba(45,21,5,0.09);">
       <div style="display:flex;align-items:center;gap:6px;">
        <svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B5A2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;pointer-events:none;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#8B5A2B" stroke="none"/></svg>
        <span style="font-size:15px;font-weight:800;color:#2d1505;line-height:1;">Витебск</span>
@@ -296,10 +307,24 @@
       <div class="mh-hi"><span id="hero-hello">Доброе утро</span><b id="user-greeting-name"></b></div>
       <div class="mh-acts">
        <button type="button" class="mh-glass mh-srch" onclick="toggleHeroSearch()" aria-label="Поиск"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
-       <button type="button" class="mh-glass mh-loc" data-action="showScreen" data-arg="locations">
+       <button type="button" class="mh-glass mh-loc" id="mh-loc-btn" data-action="locMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="mh-loc-menu">
         <span class="mh-loc-c"><svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>Витебск<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
         <span class="mh-loc-a">ул. Ленина 74</span>
        </button>
+       <!-- Выбор точки — выпадающее меню, как в iOS -->
+       <div class="mh-menu" id="mh-loc-menu" role="menu" aria-label="Точки самовывоза">
+        <span class="mh-menu-h">Точки самовывоза</span>
+        <button type="button" class="mh-menu-i on" role="menuitemradio" aria-checked="true" data-action="locMenu">
+         <svg class="mh-menu-ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+         <span class="mh-menu-t"><b>ул. Ленина, 74</b><small>Витебск · сегодня до 20:00</small></span>
+        </button>
+        <i class="mh-menu-sep"></i>
+        <button type="button" class="mh-menu-i" role="menuitem" data-action="locRoute">
+         <span class="mh-menu-ck"></span>
+         <span class="mh-menu-t"><b>Маршрут</b></span>
+         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+        </button>
+       </div>
       </div>
      </div>
      <div class="mh-logo">
@@ -575,8 +600,8 @@
     .co-sub{margin:6px 0 0;font:italic 400 15px/1.3 'Playfair Display',serif;color:#5e4d3d}
     .co-x{width:46px;height:46px;background:#F3E8DC;color:#22150b;margin-top:2px}
     .co-x svg{width:20px;height:20px}
-    .co-seg{background:#F3E8DC;padding:0;gap:0;margin-top:22px}
-    .co-seg button{display:flex;align-items:center;justify-content:center;gap:10px;padding:0;height:54px;font-size:16px;color:#3d2a1a}
+    .co-seg{background:#FFFBF6;padding:5px;gap:0;margin-top:22px;box-shadow:0 8px 22px rgba(61,31,10,.10),0 1px 3px rgba(61,31,10,.06);outline:1px solid rgba(61,31,10,.05)}
+    .co-seg button{display:flex;align-items:center;justify-content:center;gap:10px;padding:0;height:50px;font-size:16px;color:#3d2a1a}
     .co-seg button.on{background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;box-shadow:0 6px 16px rgba(236,159,26,.3)}
     .co-seg small{font-size:15px;color:#B8862B;white-space:nowrap}
     .co-seg button.on small{color:#fff}
@@ -847,18 +872,6 @@
      <div id="referrals-list" class="space-y-3">
       <div class="text-center py-8 text-caramel/60"><p class="text-lg mb-2">😊</p><p class="text-sm">Ещё нет приглашённых друзей</p><p class="text-xs mt-1">Начните делиться кодом!</p></div>
      </div>
-    </div>
-   </div>
-
-   <!-- Locations Screen -->
-   <div id="screen-locations" style="display:none;overflow-y:auto;background:#FFFEFC;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;">
-    <header class="bg-warmWhite px-4 py-4 sticky top-0 z-10 shadow-sm flex items-center gap-3">
-     <button data-action="showScreen" data-arg="main" class="w-11 h-11 bg-beige rounded-xl flex items-center justify-center"><svg class="w-6 h-6 text-coffee" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg></button>
-     <h2 class="text-xl font-bold text-coffee">Выбрать локацию</h2>
-    </header>
-    <div class="px-4 py-6 pb-24">
-     <p class="text-sm text-caramel mb-4">Точка самовывоза:</p>
-     <div class="space-y-3"><button class="w-full bg-white border-2 border-caramel rounded-2xl px-4 py-4 text-left font-semibold text-coffee hover:bg-caramel/10 transition-colors">📍 г.Витебск, ул. Ленина 74</button></div>
     </div>
    </div>
 
@@ -1145,6 +1158,38 @@
    .mh-loc{border-radius:20px;padding:8px 16px;display:flex;flex-direction:column;align-items:flex-start}
    .mh-loc-c{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;line-height:1.1}
    .mh-loc-a{font-size:12px;font-weight:500;color:rgba(255,255,255,.85);margin-top:3px;white-space:nowrap}
+   .mh-acts{position:relative}
+   /* ── Анимации: перетекающая подложка переключателя и «счётчик» цифр ── */
+   .co-seg{position:relative;isolation:isolate}
+   .co-seg>button{position:relative;z-index:1}
+   .co-seg.sg-on>button.on{background:none!important;box-shadow:none!important}
+   .sg-pill{position:absolute;top:5px;bottom:5px;left:0;width:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;
+     background:linear-gradient(135deg,#F5B83A,#EC9F1A);box-shadow:0 6px 16px rgba(236,159,26,.3)}
+   .co-seg>button{transition:color .25s ease .05s}
+   .rn-d{display:inline-block;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:top;margin:-.1em 0}
+   .rn-s{display:flex;flex-direction:column}
+   .rn-s>i{font-style:normal;display:block;height:1.2em}
+   .mh-loc[aria-expanded="true"]{background:rgba(255,255,255,.26)}
+   /* Меню точек — «жидкое стекло» Apple (iOS 26+): прозрачнее, сильнее размытие, светлая кромка,
+      крупные скругления; вырастает из плашки с лёгкой пружиной */
+   .mh-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:270px;padding:7px;box-sizing:border-box;border-radius:28px;
+     background:linear-gradient(160deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 45%,rgba(40,22,8,.18) 100%),rgba(38,22,9,.34);
+     -webkit-backdrop-filter:blur(26px) saturate(190%) brightness(1.05);backdrop-filter:blur(26px) saturate(190%) brightness(1.05);
+     box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 .8px rgba(255,255,255,.26),inset 0 -10px 22px rgba(255,255,255,.05),0 22px 48px rgba(18,9,2,.38);
+     color:#fff;font-family:'Montserrat',sans-serif;
+     opacity:0;transform:scale(.35);transform-origin:calc(100% - 40px) -20px;pointer-events:none;visibility:hidden;
+     transition:opacity .16s ease,transform .22s cubic-bezier(.4,0,.6,1),visibility 0s linear .22s}
+   .mh-menu.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .2s ease,transform .42s cubic-bezier(.2,1.3,.35,1),visibility 0s}
+   .mh-menu-h{display:block;padding:9px 14px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+   .mh-menu-i{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;border-radius:21px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+   .mh-menu-i.on{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .8px rgba(255,255,255,.12)}
+   .mh-menu-i:active{background:rgba(255,255,255,.2)}
+   .mh-menu-ck{width:16px;flex-shrink:0;color:#F5B83A}
+   .mh-menu-t{flex:1;min-width:0;display:flex;flex-direction:column}
+   .mh-menu-t b{font-size:15px;font-weight:700;line-height:1.2}
+   .mh-menu-t small{font-size:12px;font-weight:500;color:rgba(255,255,255,.72);margin-top:3px}
+   .mh-menu-sep{display:block;height:1px;margin:5px 14px;background:rgba(255,255,255,.14)}
+   @media (prefers-reduced-motion:reduce){.mh-menu,.mh-menu.on{transition:none}}
    .mh-logo{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:0}
    .mh-kicker{font-size:14px;font-weight:500;letter-spacing:.5em;margin:6px 0 0 .5em;color:rgba(255,255,255,.95)}
    .mh-name{font-family:'Playfair Display',serif;font-weight:700;font-size:50px;line-height:1.05;margin:2px 0 0;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.35)}
@@ -1954,6 +1999,73 @@
 
     // ── State ──────────────────────────────────────────────────────────────────
     const BYN = '<span class="icon icon-rub"></span>';
+
+    // ── «Счётчик» цифр: изменившиеся цифры прокручиваются вверх/вниз с размытием ──
+    var _rnReduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function rollNum(el, text, from) {
+      if (!el) return;
+      text = String(text);
+      var old = from != null ? String(from) : el.dataset.rv;
+      el.dataset.rv = text;
+      if (old == null || old === text || _rnReduce || !el.isConnected) { el.textContent = text; return; }
+      var up = parseFloat(text) >= parseFloat(old);
+      var n = text.length, o = old.length, html = '', k = 0;
+      for (var i = 0; i < n; i++) {
+        var c = text[i], oc = old[o - n + i];               // выравнивание по правому краю
+        if (/\d/.test(c) && oc !== c) {
+          var a = oc && /\d/.test(oc) ? oc : '';
+          html += '<span class="rn-d"><span class="rn-s" data-k="' + (k++) + '">' + (up ? '<i>' + a + '</i><i>' + c + '</i>' : '<i>' + c + '</i><i>' + a + '</i>') + '</span></span>';
+        } else html += escHtml(c);
+      }
+      el.innerHTML = html;
+      var cols = el.querySelectorAll('.rn-s'), left = cols.length;
+      cols.forEach(function (col, j) {
+        var from = up ? '0' : '-50%', to = up ? '-50%' : '0';
+        var an = col.animate([
+          { transform: 'translateY(' + from + ')', filter: 'blur(0)' },
+          { filter: 'blur(2.5px)', offset: .45 },
+          { transform: 'translateY(' + to + ')', filter: 'blur(0)' }
+        ], { duration: 520, delay: (cols.length - 1 - j) * 45, easing: 'cubic-bezier(.3,1.3,.45,1)', fill: 'both' });
+        an.onfinish = function () { if (--left === 0 && el.dataset.rv === text) el.textContent = text; };
+      });
+    }
+    // число + значок валюты: держим стабильный <span> под число, чтобы было что прокручивать
+    function rollMoney(box, value) {
+      if (!box) return;
+      var sp = box.querySelector(':scope > .rn');
+      if (!sp) { box.innerHTML = '<span class="rn"></span>' + BYN; sp = box.firstChild; }
+      rollNum(sp, value.toFixed(2));
+    }
+
+    // ── Переключатель-капсула: подложка перетекает к выбранной кнопке, растягиваясь по пути ──
+    function _segMove(seg, animate) {
+      var pill = seg.querySelector(':scope > .sg-pill'), on = seg.querySelector(':scope > button.on');
+      if (!pill) return;
+      if (!on || !seg.offsetWidth) { pill.style.opacity = '0'; pill._x = null; return; }
+      var x = on.offsetLeft, w = on.offsetWidth, px = pill._x, pw = pill._w;
+      pill.style.opacity = '1'; pill.style.left = '0';
+      pill.style.transform = 'translateX(' + x + 'px)'; pill.style.width = w + 'px';
+      if (animate && px != null && px !== x && !_rnReduce) {
+        var l = Math.min(x, px), r = Math.max(x + w, px + pw);
+        pill.animate([
+          { transform: 'translateX(' + px + 'px)', width: pw + 'px' },
+          { transform: 'translateX(' + l + 'px)', width: (r - l) + 'px', offset: .42 },
+          { transform: 'translateX(' + x + 'px)', width: w + 'px' }
+        ], { duration: 460, easing: 'cubic-bezier(.3,1.25,.4,1)' });
+      }
+      pill._x = x; pill._w = w;
+    }
+    function _segInit() {
+      document.querySelectorAll('.co-seg').forEach(function (seg) {
+        if (seg.querySelector(':scope > .sg-pill')) return;
+        var pill = document.createElement('i'); pill.className = 'sg-pill'; pill.setAttribute('aria-hidden', 'true');
+        seg.insertBefore(pill, seg.firstChild);
+        seg.classList.add('sg-on');
+        new MutationObserver(function () { _segMove(seg, true); }).observe(seg, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        if (window.ResizeObserver) new ResizeObserver(function () { _segMove(seg, false); }).observe(seg);
+        _segMove(seg, false);
+      });
+    }
     // Экранирование HTML для пользовательских строк (имена товаров из корзины, адреса, и т.п.)
     function escHtml(s) {
       if (s == null) return '';
@@ -2350,7 +2462,7 @@
     // ── Переходы между экранами: разделы таббара — мягкое появление;
     // вложенные страницы как в iOS: вглубь — новый выезжает справа,
     // назад — текущий уезжает вправо и открывает предыдущий
-    var SCREEN_RANK = { main: 0, preorder: 1, cart: 2, profile: 3, bestsellers: 4, locations: 4, referral: 4 };
+    var SCREEN_RANK = { main: 0, preorder: 1, cart: 2, profile: 3, bestsellers: 4, referral: 4 };
     var _slideDone = null;
     function _slideScreens(prev, prevDisp, next) {
       if (!prev || !next || prev === next || !next.animate) return;
@@ -3074,8 +3186,10 @@
       var card = document.querySelector('#pd-track .pd-card[data-id="' + CSS.escape(id) + '"]');
       var p = productsById.get(id); if (!card || !p) return;
       var s = _pdSt(id), price = _pdPrice(p, s);
-      card.querySelector('[data-pd-price]').innerHTML = price.toFixed(2) + BYN;
+      rollMoney(card.querySelector('[data-pd-price]'), price);
       var foot = card.querySelector('[data-pd-foot]');
+      var oq = foot.querySelector('.pd-step span'), os = foot.querySelector('.pd-add .rn');
+      var oldQ = oq ? oq.textContent : null, oldS = os ? os.dataset.rv : null;
       if (_pd.src === 'preorder') { foot.innerHTML = ''; return; }
       if (!inStock(p.name)) { foot.innerHTML = '<div class="pd-oos">Нет в наличии</div>'; return; }
       var left = _pdLeft(p), it = s.cf ? _pdItem(id, null, _pdAddons(s)) : _pdItem(id, s.size);
@@ -3084,8 +3198,11 @@
       foot.innerHTML = (s.cf ? (cups.length ? '<p class="pd-in">В корзине: ' + cups.map(function (i) { return escHtml(i.addons || '200 мл') + (i.quantity > 1 ? ' × ' + i.quantity : ''); }).join(' · ') + '</p>' : '')
           : (it ? '<p class="pd-in">Уже в корзине: ' + it.quantity + ' шт.</p>' : ''))
         + '<div class="pd-row"><div class="pd-step"><button type="button" data-action="pdQty" data-arg="-1" aria-label="Меньше"' + (s.qty <= 1 ? ' disabled' : '') + '>−</button><span>' + s.qty + '</span><button type="button" data-action="pdQty" data-arg="1" aria-label="Больше"' + (s.qty >= left ? ' disabled' : '') + '>+</button></div>'
-        + (left > 0 ? '<button type="button" class="pd-add" data-action="pdAdd">В корзину · ' + (price * s.qty).toFixed(2) + BYN + '</button>' : '<div class="pd-oos" style="flex:1">Больше нет в наличии</div>')
+        + (left > 0 ? '<button type="button" class="pd-add" data-action="pdAdd"><span>В корзину · <span class="rn">' + (price * s.qty).toFixed(2) + '</span></span>' + BYN + '</button>' : '<div class="pd-oos" style="flex:1">Больше нет в наличии</div>')
         + '</div>';
+      var nq = foot.querySelector('.pd-step span'), ns = foot.querySelector('.pd-add .rn');
+      if (nq) rollNum(nq, s.qty, oldQ);
+      if (ns) rollNum(ns, (price * s.qty).toFixed(2), oldS);
     }
     function _pdId(el) { var c = el && el.closest('.pd-card'); return c ? c.dataset.id : null; }
     function pdSize(el) {
@@ -3487,7 +3604,7 @@
         + (saved >= 0.01 ? row('Счастливый час', '−' + saved.toFixed(2) + BYN, 'cs-save') : '');
       var bonusOff = _renderBonusPick(subtotal);
       if (bonusOff > 0) document.getElementById('cs-rows').innerHTML += row('Бонусы', '−' + bonusOff.toFixed(2) + BYN, 'cs-save');
-      document.getElementById('cs-total').innerHTML = Math.max(0, subtotal - bonusOff).toFixed(2) + BYN;
+      rollMoney(document.getElementById('cs-total'), Math.max(0, subtotal - bonusOff));
     }
 
     // ── Корзина: удаление с «Вернуть», свайп, очистка, шторка ──
@@ -3917,7 +4034,7 @@
       const isDel = cartMode === 'now' && deliveryMethod === 'delivery';
       const total = subtotal + (isDel ? DELIVERY_COST : 0);
       document.getElementById('checkout-total').textContent = total.toFixed(2);
-      var sum = document.getElementById('co-btn-sum'); if (sum) sum.textContent = total.toFixed(2);
+      rollNum(document.getElementById('co-btn-sum'), total.toFixed(2));
       var lines = document.getElementById('co-lines');
       if (lines) {
         var rows = isDel
@@ -4546,6 +4663,24 @@
       _setReceiptItemsOpen(!(btn && btn.getAttribute('aria-expanded') === 'true'));
     }
 
+    // ── Меню точек самовывоза у плашки «Витебск» ─────────────────────────
+    function locMenu(open) {
+      var m = document.getElementById('mh-loc-menu'), b = document.getElementById('mh-loc-btn');
+      if (!m) return;
+      var on = open === undefined ? !m.classList.contains('on') : !!open;
+      m.classList.toggle('on', on);
+      if (b) b.setAttribute('aria-expanded', String(on));
+      if (on) { try { Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {} }
+    }
+    // Нажатие мимо открытого меню только закрывает его (как в iOS) — товар под пальцем не открывается
+    document.addEventListener('click', function (e) {
+      var m = document.getElementById('mh-loc-menu');
+      if (!m || !m.classList.contains('on') || e.target.closest('#mh-loc-menu, #mh-loc-btn')) return;
+      e.preventDefault(); e.stopPropagation();
+      locMenu(false);
+    }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') locMenu(false); });
+    document.addEventListener('scroll', function () { locMenu(false); }, true);
     function openReceiptRoute() {
       var url = 'https://yandex.by/maps/?text=' + encodeURIComponent(BAKERY_ADDRESS);
       if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openLink) Telegram.WebApp.openLink(url);
@@ -5913,6 +6048,7 @@
     }
     // ── Start ──────────────────────────────────────────────────────────────────
     initApp();
+    _segInit();
     _syncTabbar('main');
     _syncQrDot();
     _renderSmartBar();
@@ -5935,6 +6071,8 @@
     (function () {
       var _act = {
         showScreen:             function (el)    { showScreen(el.dataset.arg); },
+        locMenu:                function ()      { locMenu(); },
+        locRoute:               function ()      { locMenu(false); openReceiptRoute(); },
         goToSlide:              function (el)    { goToSlide(+el.dataset.arg); },
         selectCategory:         function (el)    { selectCategory(el.dataset.arg); },
         scrollBestsellersLeft:  function ()      { scrollBestsellersLeft(); },
