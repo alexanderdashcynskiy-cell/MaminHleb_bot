@@ -1114,10 +1114,10 @@
    @media (min-width:470px){.tabbar{zoom:1.08}:root{--tbx:1px}}
    @media (min-width:520px){.tabbar{zoom:1.12}:root{--tbx:4px}}
    .tabbar-row{position:relative;display:grid;grid-template-columns:78px 78px 68px 78px 78px}
-   .tabbar-pill{position:absolute;top:0;left:0;width:78px;height:58px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(245,224,180,.38));box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(201,162,39,.18),inset 0 0 0 .5px rgba(255,255,255,.8),0 2px 8px rgba(45,21,5,.08);transition:transform .38s cubic-bezier(.34,1.35,.64,1);will-change:transform}
+   .tabbar-pill{position:absolute;top:0;left:0;width:78px;height:58px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(245,224,180,.38));box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(201,162,39,.18),inset 0 0 0 .5px rgba(255,255,255,.8),0 2px 8px rgba(45,21,5,.08);will-change:transform,opacity}
    .tabbar-item{position:relative;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;color:rgba(60,60,67,.6);
      font-size:11px;font-weight:600;letter-spacing:.01em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .2s,transform .15s}
-   .tabbar-item:active{transform:scale(.92)}
+   .tabbar-row{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
    .tabbar-item svg{width:26px;height:26px}
    .tabbar-qr{display:flex;align-items:center;justify-content:center;border:none;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    .tabbar-qr span{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#F5B83A,#E0920F);box-shadow:0 6px 14px rgba(224,146,15,.38),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;transition:transform .15s}
@@ -1147,11 +1147,15 @@
    .qr-close{display:block;margin:18px auto 0;width:48px;height:48px;border:none;border-radius:50%;background:rgba(255,248,236,.16);color:#FBF1E4;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,248,236,.28)}
    @media (prefers-reduced-motion:reduce){.qr-sheet,.qr-sheet-bg{transition:none}}
    .tabbar-item.active{color:#A9811A}
-   /* «Жидкая линза» при смене вкладки: стеклянный пузырь с увеличением иконок под ним вырастает, перетекает и растворяется */
-   .tabbar-lens{position:absolute;top:0;left:0;width:78px;height:58px;z-index:2;border-radius:999px;pointer-events:none;opacity:0;overflow:hidden;will-change:transform,opacity;
-     background:rgba(253,249,243,.94);box-shadow:0 10px 26px rgba(45,21,5,.2),0 0 0 .5px rgba(61,31,10,.12)}
-   .tabbar-lens-in{position:absolute;top:0;left:0;display:grid;grid-template-columns:78px 78px 68px 78px 78px;will-change:transform}
+   /* «Жидкая линза» (по мотивам liquid-glass, MIT): при касании подложка вкладки раздувается в стеклянную линзу
+      больше бара, её можно вести пальцем; внутри — увеличенная на 4% копия иконок в янтарном цвете */
+   .tabbar-lens{position:absolute;top:-12px;left:-12px;width:102px;height:82px;z-index:2;border-radius:999px;pointer-events:none;opacity:0;overflow:hidden;will-change:transform,opacity;
+     background:rgba(255,252,247,.86);-webkit-backdrop-filter:blur(3px) saturate(1.6);backdrop-filter:blur(3px) saturate(1.6);box-shadow:0 10px 26px rgba(45,21,5,.18),0 0 0 .5px rgba(61,31,10,.1)}
+   .tabbar[data-lifted] .tabbar-lens{z-index:4}
+   .tabbar-lens-in{position:absolute;top:0;left:0;height:58px;display:grid;grid-template-columns:78px 78px 68px 78px 78px;transform-origin:0 0;will-change:transform}
    .tabbar-lens-in .tabbar-item{color:#A9811A}
+   .tabbar[data-lifted] .tabbar-row>.tabbar-item.active{color:rgba(60,60,67,.6)}
+   .tabbar[data-lifted] .tabbar-row>.tabbar-item.active .ic-fill{display:none}.tabbar[data-lifted] .tabbar-row>.tabbar-item.active .ic-line{display:block}
    .tabbar-lens::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
      background:radial-gradient(90% 60% at 50% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),radial-gradient(70% 50% at 50% 110%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%);
      box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.95),inset 0 0 10px rgba(255,255,255,.6),inset 0 -3px 8px rgba(201,162,39,.18)}
@@ -1327,7 +1331,6 @@
    body.tabbar-on #cart-undo{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 98px + var(--tbx))!important}
    body.tabbar-on #cart-footer{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 64px + var(--tbx))!important;padding-bottom:12px!important}
    #floating-cart-btn,#floating-cart,#floating-cart-overlay{display:none!important}
-   @media (prefers-reduced-motion:reduce){.tabbar-pill{transition:none}}
   </style>
   <!-- ЛК: профиль, заказы, бонусы, приглашение, пекарня, предложение -->
   <style>
@@ -4853,47 +4856,188 @@
       bar.classList.toggle('on', idx !== -1);
       if (screenName === 'main') _renderSmartBar();
       document.body.classList.toggle('tabbar-on', idx !== -1);
-      if (idx === -1) { _tbPrev = null; return; }
-      var items = bar.querySelectorAll('.tabbar-item');
+      if (idx === -1) { _tb.hide(); return; }
+      var items = bar.querySelectorAll('.tabbar-row > .tabbar-item');
       for (var i = 0; i < items.length; i++) {
         items[i].classList.toggle('active', i === idx);
         if (i === idx) items[i].setAttribute('aria-current', 'page'); else items[i].removeAttribute('aria-current');
       }
-      var pill = document.getElementById('tabbar-pill'), TBX = [0, 78, 224, 302];
-      if (pill) pill.style.transform = 'translateX(' + TBX[idx] + 'px)';
-      if (_tbPrev != null && _tbPrev !== idx) _tabLens(TBX[_tbPrev], TBX[idx]);
-      _tbPrev = idx;
+      _tb.go(idx);
       if (screenName === 'profile') _renderProfile();
     }
-    var _tbPrev = null;
-    function _tabLens(a, b) {
-      var lens = document.getElementById('tabbar-lens'), pill = document.getElementById('tabbar-pill');
-      if (!lens || !lens.animate || _rnReduce) return;
-      // внутри линзы — копия иконок, сдвинутая навстречу: линза их «увеличивает», как стекло
-      var row = lens.parentNode, inner = document.createElement('div');
-      inner.className = 'tabbar-lens-in'; inner.setAttribute('aria-hidden', 'true');
-      Array.prototype.forEach.call(row.children, function (c) {
-        if (c === lens || c === pill) return;
-        var k = c.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('data-action'); k.removeAttribute('data-tab');
-        k.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
-        inner.appendChild(k);
-      });
-      lens.textContent = ''; lens.appendChild(inner);
-      var sx = 1 + Math.min(.5, Math.abs(b - a) / 420), m = (a + b) / 2, D = 640, E = 'cubic-bezier(.3,.8,.4,1)';
-      lens.animate([
-        { transform: 'translateX(' + a + 'px) scale(1)', opacity: 0 },
-        { transform: 'translateX(' + a + 'px) scale(1.16,1.26)', opacity: 1, offset: .2 },
-        { transform: 'translateX(' + m + 'px) scale(' + sx + ',1.12)', opacity: 1, offset: .55 },
-        { transform: 'translateX(' + b + 'px) scale(1.12,1.2)', opacity: 1, offset: .8 },
-        { transform: 'translateX(' + b + 'px) scale(1)', opacity: 0 }
-      ], { duration: D, easing: E });
-      inner.animate([
-        { transform: 'translateX(' + -a + 'px)' }, { transform: 'translateX(' + -a + 'px)', offset: .2 },
-        { transform: 'translateX(' + -m + 'px)', offset: .55 }, { transform: 'translateX(' + -b + 'px)', offset: .8 },
-        { transform: 'translateX(' + -b + 'px)' }
-      ], { duration: D, easing: E, fill: 'forwards' });
-      if (pill) pill.animate([{ opacity: 1 }, { opacity: 0, offset: .12 }, { opacity: 0, offset: .78 }, { opacity: 1 }], { duration: D });
+    // ── Пружины: точное решение затухающего осциллятора (порт из liquid-glass, MIT © 2026 Zaki Sheriff) ──
+    function _sprCfg(response, damping) { var w = 2 * Math.PI / response; return { k: w * w, c: 2 * damping * w }; }
+    // настройки «на глаз» по записям экрана iOS 26 (из той же библиотеки)
+    var SPR = { press: _sprCfg(.22, .86), release: _sprCfg(.42, .5), drag: _sprCfg(.12, .92), snap: _sprCfg(.36, .72),
+      lift: _sprCfg(.26, .78), settle: _sprCfg(.45, .46), jelly: _sprCfg(.3, .3), wobble: _sprCfg(.3, .24) };
+    function _spr(v, cfg) { return { v: v, t: v, vel: 0, k: cfg.k, c: cfg.c }; }
+    function _sprTune(s, cfg) { s.k = cfg.k; s.c = cfg.c; }
+    function _sprStep(s, dt) {
+      var x = s.v - s.t, v = s.vel, h = s.c / 2, disc = h * h - s.k;
+      if (Math.abs(disc) < 1e-6) { var d = Math.exp(-h * dt), b = v + h * x; s.v = s.t + d * (x + b * dt); s.vel = d * (v - h * b * dt); }
+      else if (disc > 0) { var r = Math.sqrt(disc), r1 = -h + r, r2 = -h - r, a = (v - r2 * x) / (r1 - r2), bb = x - a, e1 = Math.exp(r1 * dt), e2 = Math.exp(r2 * dt); s.v = s.t + a * e1 + bb * e2; s.vel = a * r1 * e1 + bb * r2 * e2; }
+      else { var w = Math.sqrt(-disc), dd = Math.exp(-h * dt), co = Math.cos(w * dt), si = Math.sin(w * dt); s.v = s.t + dd * (x * co + ((v + h * x) / w) * si); s.vel = dd * (v * co - ((h * v + s.k * x) / w) * si); }
+      if (Math.abs(s.v - s.t) < 1e-4 && Math.abs(s.vel) < 1e-3) { s.v = s.t; s.vel = 0; }
     }
+    function _rubber(off, dim, c) { var sg = off < 0 ? -1 : 1, x = Math.abs(off); return sg * (1 - 1 / ((x * c) / dim + 1)) * dim; }
+
+    // ── Нижний бар: линза. Пока палец на баре — живые пружины; после отпускания движение
+    // заранее просчитывается и отдаётся браузеру целиком, чтобы смена экрана его не тормозила ──
+    var _tb = (function () {
+      var TBX = [0, 78, 224, 302], SLOT = 78, HT = 58, W = 102, H = 82, ROWW = 380, Z = 1.04;
+      var S = { x: _spr(0, SPR.snap), lift: _spr(0, SPR.lift), sq: _spr(0, SPR.jelly), sw: _spr(0, SPR.press) };
+      var cur = null, g = null, raf = 0, last = 0, reach = .13, inner = null, anims = [], baked = null, liftT = 0, suppress = false;
+      var bar, row, lens, pill;
+      function els() { bar = document.getElementById('tabbar'); row = bar && bar.querySelector('.tabbar-row'); lens = document.getElementById('tabbar-lens'); pill = document.getElementById('tabbar-pill'); return !!(row && lens && pill); }
+      function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+      function nearest(x) { var b = 0; for (var i = 1; i < TBX.length; i++) if (Math.abs(TBX[i] - x) < Math.abs(TBX[b] - x)) b = i; return b; }
+      function haptic() { try { Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {} }
+      function look(x, lift, sq, sw) {
+        lift = cl(lift, 0, 1.08);
+        var kx = (SLOT + (W - SLOT) * lift) / W * (1 + sq), ky = (HT + (H - HT) * lift) / H * (1 - sq * .6), cx = x + SLOT / 2;
+        return {
+          lens: 'translateX(' + x.toFixed(2) + 'px) scale(' + kx.toFixed(4) + ',' + ky.toFixed(4) + ')', lo: +cl(lift * 4, 0, 1).toFixed(3),
+          inner: 'translate(' + (W / 2 - Z / kx * cx).toFixed(2) + 'px,' + (H / 2 - Z / ky * HT / 2).toFixed(2) + 'px) scale(' + (Z / kx).toFixed(4) + ',' + (Z / ky).toFixed(4) + ')',
+          pill: 'translateX(' + x.toFixed(2) + 'px)', po: +cl(1 - lift * 2.2, 0, 1).toFixed(3),
+          bar: (1 + .02 * sw).toFixed(4) + ' 1'
+        };
+      }
+      function paint(f) {
+        lens.style.transform = f.lens; lens.style.opacity = f.lo; pill.style.transform = f.pill; pill.style.opacity = f.po;
+        bar.style.scale = f.bar; if (inner) inner.style.transform = f.inner;
+      }
+      function now() { return look(S.x.v, S.lift.v, S.sq.v, S.sw.v); }
+      function copy() {
+        if (inner) return;
+        inner = document.createElement('div'); inner.className = 'tabbar-lens-in'; inner.setAttribute('aria-hidden', 'true');
+        Array.prototype.forEach.call(row.children, function (c) {
+          if (c === lens || c === pill) return;
+          var k = c.cloneNode(true); ['id', 'data-action', 'data-tab', 'aria-current', 'aria-label'].forEach(function (a) { k.removeAttribute(a); }); k.tabIndex = -1;
+          k.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+          inner.appendChild(k);
+        });
+        lens.textContent = ''; lens.appendChild(inner);
+      }
+      function rest() {
+        clearTimeout(liftT); bar.removeAttribute('data-lifted'); bar.style.scale = '';
+        if (inner) { inner.remove(); inner = null; }
+      }
+      function stopBake() {
+        if (!baked) return;
+        // продолжаем с того места и с той скоростью, где была линза
+        var k = Math.min(baked.st.length - 1, Math.max(0, Math.round((anims[0].currentTime || 0) / baked.step)));
+        var st = baked.st[k]; ['x', 'lift', 'sq', 'sw'].forEach(function (n) { S[n].v = st[n][0]; S[n].vel = st[n][1]; });
+        anims.forEach(function (a) { a.cancel(); }); anims = []; baked = null; clearTimeout(liftT);
+        paint(now());
+      }
+      function loop(t) {
+        raf = 0; var dt = Math.min(.064, Math.max(0, (t - last) / 1000)); last = t;
+        _sprStep(S.x, dt); S.sq.t = reach * Math.tanh(Math.abs(S.x.vel) / 1600); _sprStep(S.sq, dt); _sprStep(S.lift, dt); _sprStep(S.sw, dt);
+        paint(now());
+        if (g) raf = requestAnimationFrame(loop);
+      }
+      // просчёт движения после отпускания: hold — сколько мс линза ещё держится раздутой
+      function bake(hold) {
+        var dt = 1 / 120, t = 0, L = [], I = [], P = [], B = [], st = [], off = -1;
+        var T = {}; ['x', 'lift', 'sq', 'sw'].forEach(function (n) { T[n] = { v: S[n].v, t: S[n].t, vel: S[n].vel, k: S[n].k, c: S[n].c }; });
+        T.sw.t = 0; _sprTune(T.sw, SPR.release);
+        var gone = false;   // линза растворилась — при «покачивании» оседания она не вспыхивает снова
+        var push = function () {
+          var f = look(T.x.v, T.lift.v, T.sq.v, T.sw.v);
+          if (gone) { f.lo = 0; f.po = 1; }
+          L.push({ transform: f.lens, opacity: f.lo }); I.push({ transform: f.inner }); P.push({ transform: f.pill, opacity: f.po }); B.push({ scale: f.bar });
+          st.push({ x: [T.x.v, T.x.vel], lift: [T.lift.v, T.lift.vel], sq: [T.sq.v, T.sq.vel], sw: [T.sw.v, T.sw.vel] });
+        };
+        push();
+        for (var i = 1; i <= 360; i++) {
+          if (t * 1000 >= hold && T.lift.t !== 0) { T.lift.t = 0; _sprTune(T.lift, SPR.settle); }
+          _sprStep(T.x, dt); T.sq.t = reach * Math.tanh(Math.abs(T.x.vel) / 1600); _sprStep(T.sq, dt); _sprStep(T.lift, dt); _sprStep(T.sw, dt);
+          t += dt;
+          if (off < 0 && T.lift.t === 0 && T.lift.v < .04) off = t;
+          if (T.lift.t === 0 && T.lift.v < .02) gone = true;
+          if (i % 2 === 0) push();
+          // конец, когда движение уже не видно глазу (доли пикселя)
+          if (gone && Math.abs(T.x.v - T.x.t) < .05 && Math.abs(T.x.vel) < 2 && Math.abs(T.sq.v) < .002 && Math.abs(T.sw.v) < .01) { if (i % 2) push(); break; }
+        }
+        var D = (L.length - 1) * 2 * dt * 1000;
+        ['x', 'lift', 'sq', 'sw'].forEach(function (n) { S[n].v = T[n].t; S[n].t = T[n].t; S[n].vel = 0; });
+        paint(now());
+        if (D <= 0) { rest(); return; }
+        anims = [lens.animate(L, { duration: D }), pill.animate(P, { duration: D }), bar.animate(B, { duration: D })];
+        if (inner) anims.push(inner.animate(I, { duration: D }));
+        baked = { st: st, step: 2 * dt * 1000 };
+        var mine = anims[0];
+        mine.onfinish = function () { if (anims[0] !== mine) return; anims = []; baked = null; rest(); };
+        liftT = setTimeout(function () { bar.removeAttribute('data-lifted'); }, Math.max(0, off) * 1000);
+      }
+      // перейти на вкладку idx (нажатие, клавиатура или смена экрана из кода)
+      function go(idx) {
+        if (!els()) return;
+        if (cur === null || _rnReduce || !lens.animate) {
+          stopBake(); cur = idx; S.x.v = S.x.t = TBX[idx]; S.x.vel = 0; S.lift.v = S.lift.t = 0; paint(now()); rest(); return;
+        }
+        if (idx === cur && !g) return;
+        cur = idx; if (g) return;
+        stopBake(); copy(); bar.setAttribute('data-lifted', '');
+        S.x.t = TBX[idx]; _sprTune(S.x, SPR.snap); S.lift.t = 1; _sprTune(S.lift, SPR.lift); reach = .13; _sprTune(S.sq, SPR.jelly);
+        bake(200);
+      }
+      function down(e) {
+        if (!e.isPrimary || e.button !== 0 || g || _rnReduce || !lens.animate) return;
+        var it = e.target.closest && e.target.closest('.tabbar-row > .tabbar-item'); if (!it) return;
+        var idx = TAB_ORDER.indexOf(it.getAttribute('data-tab')); if (idx < 0 || cur === null) return;
+        stopBake(); copy(); bar.setAttribute('data-lifted', '');
+        g = { id: e.pointerId, sx: e.clientX, anchor: TBX[idx], moved: false, f: row.getBoundingClientRect().width / ROWW || 1, hov: idx, idx: idx, t0: performance.now(), top: row.getBoundingClientRect().top, bot: row.getBoundingClientRect().bottom };
+        S.lift.t = 1; _sprTune(S.lift, SPR.lift); S.sw.t = 1; _sprTune(S.sw, SPR.press); S.x.t = TBX[idx]; _sprTune(S.x, SPR.snap); reach = .13; _sprTune(S.sq, SPR.jelly);
+        haptic(); suppress = false;
+        if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+      }
+      function pos(clientX) {
+        var raw = g.anchor + (clientX - g.sx) / g.f, max = TBX[TBX.length - 1];
+        if (raw < 0) return _rubber(raw, 9, .55);
+        if (raw > max) return max + _rubber(raw - max, 9, .55);
+        return raw;
+      }
+      function move(e) {
+        if (!g || e.pointerId !== g.id) return;
+        if (!g.moved && Math.abs(e.clientX - g.sx) > 5) {
+          g.moved = true; reach = .17; _sprTune(S.sq, SPR.wobble);
+          try { row.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        if (!g.moved) return;
+        var at = pos(e.clientX); S.x.t = at; _sprTune(S.x, SPR.drag);
+        var h = nearest(at); if (h !== g.hov) { g.hov = h; haptic(); }
+      }
+      function finish(e, commit) {
+        if (!g || e.pointerId !== g.id) return;
+        var moved = g.moved, idx = moved ? nearest(pos(e.clientX)) : g.idx;
+        var inside = e.clientY >= g.top - 30 && e.clientY <= g.bot + 30;
+        var hold = commit && !moved ? Math.max(0, 200 - (performance.now() - g.t0)) : 0;
+        try { if (row.hasPointerCapture && row.hasPointerCapture(e.pointerId)) row.releasePointerCapture(e.pointerId); } catch (err) {}
+        g = null; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        if (!(commit && (moved || inside))) idx = cur;
+        var change = idx !== cur;
+        suppress = commit && (moved || change);
+        S.x.t = TBX[idx]; _sprTune(S.x, SPR.snap); reach = .13;
+        bake(hold);
+        if (change) {
+          cur = idx; var tab = TAB_ORDER[idx];
+          // кадр линзе, потом тяжёлая смена экрана
+          requestAnimationFrame(function () { setTimeout(function () { showScreen(tab); }, 0); });
+        }
+      }
+      function hide() { if (!els()) return; if (g) { g = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } } stopBake(); cur = null; S.lift.v = S.lift.t = 0; S.sw.v = S.sw.t = 0; paint(now()); rest(); }
+      function init() {
+        if (!els()) return;
+        row.addEventListener('pointerdown', down);
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', function (e) { finish(e, true); });
+        window.addEventListener('pointercancel', function (e) { finish(e, false); });
+        // клик после жеста уже обработан — не даём ему сработать второй раз
+        bar.addEventListener('click', function (e) { if (suppress && e.detail !== 0) { suppress = false; e.preventDefault(); e.stopPropagation(); } }, true);
+      }
+      return { go: go, hide: hide, init: init };
+    })();
     // ── QR в панели: код активного заказа (позже — карта лояльности) ──────
     var ACTIVE_ORDER_KEY = 'mh_active_order';
     function _saveActiveOrder(o) {
@@ -5218,7 +5362,10 @@
         return;
       }
       try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (err) {}
-      showScreen(tab);
+      // сначала запускаем линзу и даём ей кадр, потом тяжёлая смена экрана — так анимация не дёргается на старте
+      var to = TAB_ORDER.indexOf(tab);
+      if (to !== -1) _tb.go(to);
+      requestAnimationFrame(function () { setTimeout(function () { showScreen(tab); }, 0); });
     });
 
     function updateFloatingCart() {
@@ -6092,6 +6239,7 @@
     // ── Start ──────────────────────────────────────────────────────────────────
     initApp();
     _segInit();
+    _tb.init();
     _syncTabbar('main');
     _syncQrDot();
     _renderSmartBar();
