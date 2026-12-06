@@ -454,11 +454,54 @@ function resolveClientId(body) {
   return '0';
 }
 
+// Цена за выбранный размер (клиент присылает selected_size). Должно совпадать с sizes в bot/index.html.
+const SIZE_PRICES = {
+  'багет французский': { '180g': 2.95, '360g': 5.50 },
+  'пирог с курицей':   { '500g': 10.60, '1 кг': 19.20 },
+  'торт орео':         { '0,6 кг': 35.00, '1,2 кг': 73.00 },
+  'торт молочный':     { '0,6 кг': 35.00 },
+  'торт шоколадный':   { '0,8 кг': 52.00 },
+  'торт ягодный':      { '0,7 кг': 58.00 },
+};
+// Добавки к кофе: [группа, доплата]. Из каждой группы берётся одна добавка, всё остальное отбрасывается.
+// Должно совпадать с окном кофе в bot/index.html.
+const COFFEE_ADDONS = {
+  '200 мл': ['vol', 0], '300 мл': ['vol', 0.5], '400 мл': ['vol', 1],
+  '1 ч.л. сахара': ['sugar', 0], '2 ч.л. сахара': ['sugar', 0],
+  'сироп ваниль': ['syrup', 0.5], 'сироп карамель': ['syrup', 0.5], 'сироп лесной орех': ['syrup', 0.5], 'сироп кокос': ['syrup', 0.5],
+  'корица': ['cin', 0.3],
+};
+function _hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+// Цена позиции и пометки для сотрудников (размер, объём, добавки) — только из белых списков выше
+function priceItem(name, basePrice, category, item) {
+  let price = basePrice;
+  const notes = [];
+  const sizes = SIZE_PRICES[name.toLowerCase()];
+  const size = String(item.selected_size || '').trim();
+  if (sizes && size && _hasOwn(sizes, size)) {
+    price = sizes[size];
+    notes.push(size.replace(/^(\d+)g$/, '$1 г'));
+  }
+  if (category === 'Кофе' && item.addons) {
+    const used = new Set();
+    String(item.addons).slice(0, 200).split(',').forEach(t => {
+      const key = t.trim();
+      if (!_hasOwn(COFFEE_ADDONS, key)) return;
+      const [group, extra] = COFFEE_ADDONS[key];
+      if (used.has(group)) return;
+      used.add(group);
+      price += extra;
+      notes.push(key);
+    });
+  }
+  return { price: Math.round(price * 100) / 100, notes };
+}
+
 // P0 #5: серверные цены из CATALOG; P3 #14: скидка happy hour на стороне сервера.
 // Возвращает { itemsText, total, totalStr, hhActive } без побочных эффектов.
 function priceOrder(body, isPreorder) {
-  const catalogPriceMap = {};
-  CATALOG.forEach(p => { catalogPriceMap[p.name.toLowerCase()] = p.price; });
+  const catalogPriceMap = {}, catalogCatMap = {};
+  CATALOG.forEach(p => { catalogPriceMap[p.name.toLowerCase()] = p.price; catalogCatMap[p.name.toLowerCase()] = p.category; });
 
   let itemsText = '';
   let total = 0;
@@ -477,9 +520,9 @@ function priceOrder(body, isPreorder) {
           console.warn(`priceOrder: unknown product "${name.replace(/[\r\n\t]/g, ' ')}" — rejected (not in CATALOG)`);
           return [];
         }
-        const price = serverPrice;
+        const { price, notes } = priceItem(name, serverPrice, catalogCatMap[name.toLowerCase()], i);
         total += price * qty;
-        return [`◆ ${name} x${qty} — ${(price * qty).toFixed(2)} Br`];
+        return [`◆ ${name}${notes.length ? ` (${notes.join(', ')})` : ''} x${qty} — ${(price * qty).toFixed(2)} Br`];
       }).join('\n');
     } else {
       itemsText = String(body.items || '');
