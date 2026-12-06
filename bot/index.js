@@ -234,6 +234,9 @@ async function syncCatalogToWarehouse() {
     await pgPool.query(`ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS category VARCHAR(64)`);
     await pgPool.query(`ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "isNew" BOOLEAN NOT NULL DEFAULT false`);
     await pgPool.query(`ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "isBestSeller" BOOLEAN NOT NULL DEFAULT false`);
+    // Способ оплаты заказа — CRM показывает его курьеру и в «живом» сообщении.
+    try { await pgPool.query(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "paymentMethod" TEXT`); }
+    catch (e) { console.error('Order.paymentMethod column:', e.message); }
 
     // Batch: раньше здесь было 2 запроса × 41 позиция = 82 round-trip при каждом
     // холодном старте (2-5 сек блокировки readiness). Теперь 2 запроса на весь каталог.
@@ -267,8 +270,8 @@ async function saveOrderToDB(body, isPreorder, total, orderNum, clientId, itemsT
     const content = itemsText || (typeof body.items === 'string' ? body.items : JSON.stringify(body.items || []));
     console.log('saveOrderToDB → Order', { orderNum, total, isPreorder });
     await pgPool.query(
-      `INSERT INTO "Order" ("orderNumber","customerName","phone","content","amount","status","address","isPreorder","telegramId")
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      `INSERT INTO "Order" ("orderNumber","customerName","phone","content","amount","status","address","isPreorder","telegramId","paymentMethod")
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
       [
         String(orderNum),
         body.name    || 'Гость',
@@ -287,7 +290,11 @@ async function saveOrderToDB(body, isPreorder, total, orderNum, clientId, itemsT
           return addr;
         })(),
         isPreorder,
-        clientId || '0'
+        clientId || '0',
+        // Формат как в CRM: «Картой» / «Наличными» / «При получении»
+        isDeliveryOrder(body, isPreorder)
+          ? (body.payment === 'card' ? 'Картой' : body.payment === 'cash' ? 'Наличными' : 'При получении')
+          : 'При получении'
       ]
     );
     console.log('saveOrderToDB ✓ saved to Order');
@@ -624,7 +631,8 @@ function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
     const pt = /^(\d{4})-(\d{2})-(\d{2}) в (\d{1,2}:\d{2})$/.exec(String(body.time || ''));
     when = pt ? `Предзаказ на <b>${pt[3]}.${pt[2]} в ${pt[4]}</b> · ул. Ленина, 74` : 'Предзаказ · ул. Ленина, 74';
   } else if (isDelivery) {
-    when = `Доставим к <b>${hhmm(Date.now() + 45 * 60000)}</b> · ${escHtml(addr)}`;
+    // Как в чеке Mini App: «через 30–40 минут»
+    when = `Доставим к <b>${hhmm(Date.now() + 30 * 60000)}–${hhmm(Date.now() + 40 * 60000)}</b> · ${escHtml(addr)}`;
   } else {
     const mins = parseInt(body.time, 10) || 20;
     when = `Заберите к <b>${hhmm(Date.now() + mins * 60000)}</b> · ул. Ленина, 74`;
