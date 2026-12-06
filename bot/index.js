@@ -502,8 +502,15 @@ function priceItem(name, basePrice, category, item) {
   return { price: Math.round(price * 100) / 100, notes };
 }
 
+// Доставка: та же цена, что DELIVERY_COST в Mini App; скидка счастливого часа на неё не действует.
+const DELIVERY_COST = 3.50;
+function isDeliveryOrder(body, isPreorder) {
+  const addr = String(body.address || '').trim();
+  return !isPreorder && addr !== '' && addr !== 'Самовывоз';
+}
+
 // P0 #5: серверные цены из CATALOG; P3 #14: скидка happy hour на стороне сервера.
-// Возвращает { itemsText, total, totalStr, hhActive } без побочных эффектов.
+// Возвращает { itemsText, total, totalStr, hhActive } без побочных эффектов; total включает доставку.
 function priceOrder(body, isPreorder) {
   const catalogPriceMap = {}, catalogCatMap = {};
   CATALOG.forEach(p => { catalogPriceMap[p.name.toLowerCase()] = p.price; catalogCatMap[p.name.toLowerCase()] = p.category; });
@@ -543,6 +550,10 @@ function priceOrder(body, isPreorder) {
     itemsText = String(body.items || '');
   }
 
+  if (isDeliveryOrder(body, isPreorder)) {
+    fullTotal += DELIVERY_COST;
+    total += DELIVERY_COST;
+  }
   total = Math.round(total * 100) / 100;
   fullTotal = Math.round(fullTotal * 100) / 100;
   const hhPct = Math.round(HAPPY_HOUR.discount * 100);
@@ -602,7 +613,7 @@ async function decrementStock(body) {
 function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
   const n = escHtml(String(orderNum));
   const addr = String(body.address || 'Самовывоз');
-  const isDelivery = !isPreorder && addr !== 'Самовывоз';
+  const isDelivery = isDeliveryOrder(body, isPreorder);
   const kind = isPreorder ? 'предзаказ' : (isDelivery ? 'доставка' : 'самовывоз');
   const steps = isDelivery ? ['Оформлен', 'Готовится', 'Готов', 'В пути'] : ['Оформлен', 'Готовится', 'Готов'];
   const prog = steps.map((t, i) => i === 0 ? `<b>● ${t}</b>` : `○ ${t}`).join(isDelivery ? ' ─ ' : ' ── ');
