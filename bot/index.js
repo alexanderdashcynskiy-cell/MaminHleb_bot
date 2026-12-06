@@ -170,6 +170,11 @@ const HAPPY_HOUR = {
   weekend: { start: 17, end: 18 }, // Сб–Вс
   discount: 0.30,                  // 30% скидка
 };
+// На что действует скидка счастливого часа: хлеб, пироги, пирожки, пицца и пончик.
+// Торты, остальные десерты и кофе — без скидки. Должно совпадать с happyPrice() в Mini App.
+const HH_CATEGORIES = new Set(['Хлеб', 'Пироги', 'Пирожки', 'Пицца']);
+const HH_EXTRA_NAMES = new Set(['пончик глазированный']);
+function hhEligible(name, category) { return HH_CATEGORIES.has(category) || HH_EXTRA_NAMES.has(String(name).toLowerCase()); }
 
 // Bot Арх #5: shared catalog schema with frontend — server is the canonical source
 const CATALOG = [
@@ -503,8 +508,12 @@ function priceOrder(body, isPreorder) {
   const catalogPriceMap = {}, catalogCatMap = {};
   CATALOG.forEach(p => { catalogPriceMap[p.name.toLowerCase()] = p.price; catalogCatMap[p.name.toLowerCase()] = p.category; });
 
+  // Скидка счастливого часа — по hhEligible(), как happyPrice() в Mini App.
+  // Цена со скидкой округляется за штуку — так же, как в приложении.
+  const hhActive = !isPreorder && isHappyHourNow();
+  const hhFactor = 1 - HAPPY_HOUR.discount;
   let itemsText = '';
-  let total = 0;
+  let total = 0, fullTotal = 0;
   try {
     const parsed = typeof body.items === 'string' ? JSON.parse(body.items) : body.items;
     if (Array.isArray(parsed)) {
@@ -520,8 +529,11 @@ function priceOrder(body, isPreorder) {
           console.warn(`priceOrder: unknown product "${name.replace(/[\r\n\t]/g, ' ')}" — rejected (not in CATALOG)`);
           return [];
         }
-        const { price, notes } = priceItem(name, serverPrice, catalogCatMap[name.toLowerCase()], i);
-        total += price * qty;
+        const category = catalogCatMap[name.toLowerCase()];
+        const { price, notes } = priceItem(name, serverPrice, category, i);
+        const unit = (hhActive && hhEligible(name, category)) ? Math.round(price * hhFactor * 100) / 100 : price;
+        fullTotal += price * qty;
+        total += unit * qty;
         return [`◆ ${name}${notes.length ? ` (${notes.join(', ')})` : ''} x${qty} — ${(price * qty).toFixed(2)} Br`];
       }).join('\n');
     } else {
@@ -531,11 +543,11 @@ function priceOrder(body, isPreorder) {
     itemsText = String(body.items || '');
   }
 
-  const hhActive = !isPreorder && isHappyHourNow();
-  const hhFactor = 1 - HAPPY_HOUR.discount;
-  if (hhActive) total = Math.round(total * hhFactor * 100) / 100;
+  total = Math.round(total * 100) / 100;
+  fullTotal = Math.round(fullTotal * 100) / 100;
   const hhPct = Math.round(HAPPY_HOUR.discount * 100);
-  const totalStr = (hhActive ? `~~${(total / hhFactor).toFixed(2)}~~ ` : '') + total.toFixed(2) + ' Br' + (hhActive ? ` 🎉 -${hhPct}% Счастливый час` : '');
+  const hhSaved = hhActive && total < fullTotal;
+  const totalStr = (hhSaved ? `~~${fullTotal.toFixed(2)}~~ ` : '') + total.toFixed(2) + ' Br' + (hhSaved ? ` 🎉 -${hhPct}% Счастливый час` : '');
 
   return { itemsText, total, totalStr, hhActive };
 }
@@ -608,7 +620,7 @@ function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
   const pay = isDelivery
     ? (body.payment === 'card' ? 'картой курьеру' : body.payment === 'cash' ? 'наличными курьеру' : 'оплата курьеру')
     : 'оплата при получении';
-  const base = /^https:\/\//.test(config.WEBHOOK_BASE_URL) ? config.WEBHOOK_BASE_URL.replace(/\/+$/, '') : null;
+  const base = appBaseUrl();
   const row = [];
   if (base) row.push({ text: 'Открыть заказ ↗', web_app: { url: `${base}/?order=${encodeURIComponent(String(orderNum))}` } });
   row.push({ text: 'Отменить', callback_data: `cancel_${orderNum}` });
@@ -693,8 +705,21 @@ async function handleCallback(cb) {
   const parts  = cb.data.split('_');
   const action = parts[0];
 
-  if (action !== 'rate') {
+  if (action !== 'rate' && action !== 'hhoff' && action !== 'hhon') {
     await tg('answerCallbackQuery', { callback_query_id: String(cb.id), text: '', show_alert: false });
+  }
+
+  // ── Отписка / подписка на рассылку счастливого часа ───────────────────────
+  if (action === 'hhoff' || action === 'hhon') {
+    const id = String(cb.from && cb.from.id || '');
+    const set = hhOptout();
+    if (id) { if (action === 'hhoff') set.add(id); else set.delete(id); setProp('hh_optout', JSON.stringify([...set].slice(-10000))); }
+    await tg('answerCallbackQuery', {
+      callback_query_id: String(cb.id), show_alert: false,
+      text: action === 'hhoff' ? 'Готово, акции больше не пришлём. Уведомления о заказах приходят как обычно.' : 'Снова будем присылать акции'
+    });
+    if (cb.message) await tg('editMessageReplyMarkup', { chat_id: cb.message.chat.id, message_id: cb.message.message_id, reply_markup: hhKeyboard(action === 'hhon') });
+    return;
   }
 
   // ── Курьер подтверждает доставку ("✅ Доставлен" в чате доставки) ─────────
@@ -1142,26 +1167,75 @@ function mskDateKey() {
 }
 
 // ─── Happy Hour уведомления ───────────────────────────────────────────────────
+// Рассылка в начале счастливого часа: баннер, короткий текст и кнопки
+// «Открыть меню» / «Не присылать акции». Отписавшиеся — в bot_state.hh_optout.
+// Баннеры hh-weekday.jpg / hh-weekend.jpg с нарисованным временем: при смене
+// расписания HAPPY_HOUR их нужно перерисовать и поменять HH_PHOTO_VER.
+const HH_PHOTO_VER = 1;
+function appBaseUrl() {
+  return /^https:\/\//.test(config.WEBHOOK_BASE_URL) ? config.WEBHOOK_BASE_URL.replace(/\/+$/, '') : null;
+}
+function hhKeyboard(subscribed) {
+  const base = appBaseUrl(), rows = [];
+  if (base) rows.push([{ text: 'Открыть меню', web_app: { url: `${base}/` } }]);
+  rows.push([subscribed
+    ? { text: 'Не присылать акции', callback_data: 'hhoff' }
+    : { text: 'Снова присылать акции', callback_data: 'hhon' }]);
+  return { inline_keyboard: rows };
+}
+function hhOptout() {
+  try { const a = JSON.parse(getProp('hh_optout') || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); } catch(e) { return new Set(); }
+}
 async function sendHappyHourNotifications() {
   let clients = [];
   try { clients = JSON.parse(getProp('known_clients') || '[]'); } catch(e) {}
-  if (!clients.length) { console.log('happyHour: no clients'); return; }
-  console.log(`happyHour: sending to ${clients.length} clients`);
-  const text =
-    `🌆 *Добрый вечер!*\n\n` +
-    `Настало время счастливого часа — скидка *30%* на всю оставшуюся продукцию для самовывоза.\n\n` +
-    `Успейте забрать! 🥐`;
+  const optout = hhOptout();
+  const targets = clients.filter(c => !optout.has(String(c)));
+  if (!targets.length) { console.log('happyHour: no clients'); return; }
+  console.log(`happyHour: sending to ${targets.length} clients (${optout.size} unsubscribed)`);
+
+  const msk = new Date(Date.now() + 3 * 3600 * 1000);
+  const isWeekend = msk.getUTCDay() === 0 || msk.getUTCDay() === 6;
+  const win = isWeekend ? HAPPY_HOUR.weekend : HAPPY_HOUR.weekday;
+  const pct = Math.round(HAPPY_HOUR.discount * 100);
+  const caption =
+    `<b>−${pct}% на хлеб, пироги, пиццу и пончики до ${String(win.end).padStart(2, '0')}:00</b> ⏰\n\n` +
+    `Счастливый час уже начался: заходите на ул. Ленина, 74 или закажите в приложении.`;
+  const reply_markup = hhKeyboard(true);
+  // Фото: первый раз — по ссылке, дальше — по file_id из Telegram (не качает картинку заново)
+  const kind = isWeekend ? 'weekend' : 'weekday';
+  const photoKey = `hh_photo_v${HH_PHOTO_VER}_${kind}`;
+  const base = appBaseUrl();
+  let photo = getProp(photoKey) || (base ? `${base}/images/hh-${kind}.jpg` : null);
+
+  const sendOne = async (cid) => {
+    if (photo) {
+      const r = await tg('sendPhoto', { chat_id: String(cid), photo, caption, parse_mode: 'HTML', reply_markup });
+      if (r.ok) {
+        const ph = r.result && r.result.photo;
+        if (ph && ph.length && !getProp(photoKey)) { photo = ph[ph.length - 1].file_id; setProp(photoKey, photo); }
+        return r;
+      }
+      // картинка не загрузилась — шлём текстом, а не считаем получателя «мёртвым»
+      if (r.error_code === 400 && /photo|file|url|image|wrong type/i.test(r.description || '')) {
+        console.warn('happyHour: photo failed, sending text only:', r.description);
+        photo = null; setProp(photoKey, '');
+      } else return r;
+    }
+    return tg('sendMessage', { chat_id: String(cid), text: caption, parse_mode: 'HTML', reply_markup });
+  };
+
+  const deadIds = new Set(); // 403 = bot blocked, 400 = chat not found
+  const handle = (cid, r) => { if (r && !r.ok && (r.error_code === 403 || r.error_code === 400)) deadIds.add(cid); return r; };
+  // первому — отдельно: проверяем фото и получаем file_id до массовой отправки
+  handle(targets[0], await sendOne(targets[0]).catch(e => { console.error('happyHour first:', e.message); return { ok: false }; }));
+  const rest = targets.slice(1);
   const BATCH = 25;
-  const deadIds = new Set(); // 403 = bot blocked, 400 = invalid chat_id
-  for (let i = 0; i < clients.length; i += BATCH) {
-    const batch = clients.slice(i, i + BATCH);
-    const results = await Promise.all(
-      batch.map((cid, idx) =>
-        tg('sendMessage', { chat_id: String(cid), text, parse_mode: 'Markdown' })
-          .then(r => { if (!r.ok && (r.error_code === 403 || r.error_code === 400)) deadIds.add(batch[idx]); return r; })
-          .catch(e => { console.error(`happyHour ${cid}:`, e.message); return { ok: false }; })
-      )
-    );
+  for (let i = 0; i < rest.length; i += BATCH) {
+    const batch = rest.slice(i, i + BATCH);
+    const results = await Promise.all(batch.map(cid =>
+      sendOne(cid).then(r => handle(cid, r)).catch(e => { console.error(`happyHour ${cid}:`, e.message); return { ok: false }; })
+    ));
     // Flood limit Telegram: при 429 ждём retry_after, иначе бот блокируется
     // на N секунд, а мы продолжаем слать запросы впустую
     const flood = results.find(r => r && r.error_code === 429 && r.parameters && r.parameters.retry_after);
@@ -1170,7 +1244,7 @@ async function sendHappyHourNotifications() {
       console.warn(`happyHour: flood limit, waiting ${waitSec}s`);
       await new Promise(r => setTimeout(r, waitSec * 1000));
     }
-    if (i + BATCH < clients.length) await new Promise(r => setTimeout(r, 1100));
+    if (i + BATCH < rest.length) await new Promise(r => setTimeout(r, 1100));
   }
   if (deadIds.size > 0) {
     const cleaned = clients.filter(c => !deadIds.has(c));
