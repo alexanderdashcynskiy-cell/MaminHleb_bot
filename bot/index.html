@@ -965,6 +965,83 @@
 
    </div>
 
+  <!-- Карточки товаров: листаются вбок, соседние выглядывают по краям -->
+  <style>
+   #pdeck{position:fixed;inset:0;z-index:70;display:none;background:rgba(253,239,226,.28);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);font-family:'Montserrat',sans-serif;color:#22150b;overscroll-behavior:contain}
+   #pdeck.pd-on{animation:pdFade .24s ease-out both}
+   #pdeck.pd-off{animation:pdFade .2s ease-in reverse both}
+   #pdeck.pd-on .pd-stage{animation:pdRise .34s cubic-bezier(.2,.8,.2,1) both}
+   @keyframes pdFade{from{opacity:0}to{opacity:1}}
+   @keyframes pdRise{from{transform:translateY(40px) scale(.97)}to{transform:none}}
+   .pd-top{position:absolute;left:0;right:0;top:0;z-index:2;height:calc(max(var(--safe-top,16px),16px) + 54px);display:flex;align-items:flex-end;justify-content:center;padding:0 16px 8px;pointer-events:none}
+   .pd-x{position:absolute;left:16px;bottom:6px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,251,246,.85);color:#6B4423;box-shadow:0 4px 14px rgba(45,21,5,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+   .pd-cnt:empty{display:none}.pd-cnt{font-size:13px;font-weight:600;color:#6B4423;padding:6px 12px;border-radius:999px;background:rgba(255,251,246,.85);box-shadow:0 4px 14px rgba(45,21,5,.1)}
+   .pd-stage{position:absolute;left:0;right:0;top:calc(max(var(--safe-top,16px),16px) + 60px);bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 8px)}
+   .pd-track{height:100%;display:flex;align-items:center;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 8%;scroll-padding:0 8%;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+   .pd-track::-webkit-scrollbar{display:none}
+   .pd-track.pd-one{justify-content:center}
+   .pd-card{flex:0 0 84%;max-width:470px;max-height:100%;scroll-snap-align:center;scroll-snap-stop:always;background:#FDF6EC;border-radius:30px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(45,21,5,.22)}
+   .pd-sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+   .pd-sc::-webkit-scrollbar{display:none}
+   .pd-hero{position:relative;flex-shrink:0;height:clamp(290px,46vh,420px);background:#3a2415;overflow:hidden}
+   .pd-hero img{position:absolute;top:0;left:-12%;width:165%;max-width:none;height:100%;object-fit:cover;object-position:50% 22%}
+   .pd-emo{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:12%;font-size:6rem}
+   .pd-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,17,8,.8) 0%,rgba(30,17,8,.5) 40%,rgba(30,17,8,0) 66%),linear-gradient(0deg,rgba(30,17,8,.35),rgba(30,17,8,0) 40%)}
+   .pd-hx{position:absolute;z-index:1;left:22px;top:22px;bottom:44px;width:56%;display:flex;flex-direction:column;color:#fff}
+   .pd-kick{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:600;letter-spacing:.28em;color:rgba(255,255,255,.88)}
+   .pd-kick i{width:34px;height:1.5px;background:#E0A63A}
+   .pd-hx h2{font:700 34px/1.05 'Playfair Display',serif;margin:12px 0 0;color:#FFF7EC;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+   .pd-hx p{font:italic 700 15px/1.4 'Playfair Display',serif;color:rgba(255,247,236,.88);margin:12px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+   .pd-price{margin-top:auto;align-self:flex-start;background:#FFF7EC;color:#22150b;border-radius:999px;padding:8px 16px;font:700 22px/1 'Playfair Display',serif;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+   .pd-price .icon{width:.75em;height:.75em}
+   .pd-body{position:relative;margin-top:-26px;background:#FDF6EC;border-radius:28px 28px 0 0;padding:20px 18px 18px}
+   .pd-stats{display:grid;grid-template-columns:repeat(3,1fr)}
+   .pd-stats>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:0 4px}
+   .pd-stats>div+div{border-left:1px solid #EBDDC9}
+   .pd-stats svg{width:30px;height:30px;fill:none;stroke:#6B4423;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;margin-bottom:5px}
+   .pd-stats small{font-size:12px;color:#7d6a57}
+   .pd-stats b{font:700 16px/1.15 'Playfair Display',serif;color:#22150b}
+   .pd-sizes{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+   .pd-sizes button{padding:9px 16px;border-radius:999px;border:1.5px solid #E3C79E;background:transparent;color:#6B4423;font:600 14px 'Montserrat',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .pd-sizes button.on{border-color:transparent;background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff}
+   .pd-body h3{font:700 20px/1.2 'Playfair Display',serif;margin:20px 0 6px;color:#22150b}
+   .pd-desc{font-size:14px;line-height:1.55;color:#5e4d3d;margin:0}
+   .pd-acc{margin-top:16px;background:#FFFBF6;border-radius:18px;box-shadow:0 4px 14px rgba(45,21,5,.06)}
+   .pd-acc summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;font:700 16px 'Playfair Display',serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+   .pd-acc summary::-webkit-details-marker{display:none}
+   .pd-acc summary .pd-chev{margin-left:auto;transition:transform .2s}
+   .pd-acc[open] summary .pd-chev{transform:rotate(180deg)}
+   .pd-acc p{margin:0;padding:0 16px 16px 50px;font-size:13px;line-height:1.55;color:#5e4d3d}
+   .pd-acc+.pd-acc{margin-top:10px}
+   .pd-alg{padding:0 16px 16px 50px}
+   .pd-acc .pd-alg p{padding:0}
+   .pd-chips{display:flex;flex-wrap:wrap;gap:6px}
+   .pd-chips span{padding:5px 12px;border-radius:999px;background:#FBEBD3;color:#8a5a12;font-size:13px;font-weight:600}
+   .pd-acc .pd-alg .pd-alg-none{font-size:13px;color:#5e4d3d}
+   .pd-acc .pd-alg .pd-alg-note{margin-top:10px;font-size:11.5px;line-height:1.45;color:#9a8672}
+   .pd-alg-note a{color:#C98A16;font-weight:600;text-decoration:none;white-space:nowrap}
+   .pd-foot{flex-shrink:0;padding:10px 16px 16px;background:#FDF6EC;border-top:1px solid #F0E3D1}
+   .pd-foot:empty{display:none}
+   .pd-in{font-size:12px;font-weight:600;color:#8a6a45;text-align:center;margin:0 0 8px}
+   .pd-row{display:flex;align-items:center;gap:10px}
+   .pd-step{display:flex;align-items:center;gap:4px;flex-shrink:0}
+   .pd-step button{width:44px;height:44px;border-radius:50%;border:none;background:#F4E6D2;color:#6B4423;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .pd-step button:disabled{opacity:.4}
+   .pd-step span{min-width:28px;text-align:center;font:700 20px 'Playfair Display',serif}
+   .pd-add{flex:1;min-width:0;height:52px;border:none;border-radius:999px;background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff;font:700 16px 'Montserrat',sans-serif;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 10px 22px rgba(236,159,26,.3);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .pd-add:active{transform:scale(.98)}
+   .pd-add .icon{filter:brightness(0) invert(1)}
+   .pd-oos{height:52px;border-radius:999px;background:#EFE6DA;color:#9a8a78;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center}
+   @media (max-width:419px){.pd-hx h2{font-size:28px}.pd-hx{width:60%}.pd-stats b{font-size:14px}.pd-add{font-size:13.5px;padding:0 8px}.pd-card{flex-basis:88%}.pd-track{padding:0 6%;scroll-padding:0 6%}.pd-foot{padding:10px 12px 14px}.pd-step button{width:38px;height:38px;font-size:20px}.pd-step span{min-width:24px}.pd-row{gap:8px}}
+  </style>
+  <div id="pdeck" role="dialog" aria-modal="true" aria-label="Карточки товаров">
+   <div class="pd-top">
+    <button type="button" class="pd-x" data-action="pdClose" aria-label="Закрыть"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <span class="pd-cnt" id="pd-cnt"></span>
+   </div>
+   <div class="pd-stage" id="pd-stage"><div class="pd-track" id="pd-track" onscroll="_pdOnScroll()"></div></div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-28 left-4 right-4 bg-coffee text-white px-4 py-3 rounded-xl shadow-xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3" style="pointer-events:none;z-index:90;">
    <span id="toast-icon" class="text-xl">✓</span><span id="toast-text">Добавлено в корзину</span>
@@ -1005,7 +1082,7 @@
 
   <style>
    /* ── Нижняя панель в стиле Apple: стеклянная капсула, только transform/opacity ── */
-   .tabbar{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 10px);z-index:55;transform:translateX(-50%);display:none;
+   .tabbar{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 4px);z-index:55;transform:translateX(-50%);display:none;
      padding:5px;border-radius:999px;background:rgba(250,248,245,.72);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
      box-shadow:0 0 0 .5px rgba(0,0,0,.08),inset 0 0 0 .5px rgba(255,255,255,.75),0 10px 30px rgba(45,21,5,.14),0 1px 3px rgba(45,21,5,.06);
      font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',system-ui,sans-serif}
@@ -1182,11 +1259,11 @@
    .sbx.hot .sbx-ic{background:rgba(255,255,255,.22);color:#fff}
    .sbx.hot .sbx-tx b{color:#fff}
    .sbx.hot .sbx-tx small{color:rgba(255,255,255,.9)}
-   body.tabbar-on #screen-main{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 104px + var(--tbx))!important}
-   body.tabbar-on #preorder-bottom-bar{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 74px + var(--tbx))!important;padding-bottom:0!important}
-   body.tabbar-on #screen-cart .mc-scroll{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 104px + var(--tbx))}
-   body.tabbar-on #cart-undo{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 104px + var(--tbx))!important}
-   body.tabbar-on #cart-footer{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 70px + var(--tbx))!important;padding-bottom:12px!important}
+   body.tabbar-on #screen-main{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 98px + var(--tbx))!important}
+   body.tabbar-on #preorder-bottom-bar{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 68px + var(--tbx))!important;padding-bottom:0!important}
+   body.tabbar-on #screen-cart .mc-scroll{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 98px + var(--tbx))}
+   body.tabbar-on #cart-undo{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 98px + var(--tbx))!important}
+   body.tabbar-on #cart-footer{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 64px + var(--tbx))!important;padding-bottom:12px!important}
    #floating-cart-btn{display:none!important}
    @media (prefers-reduced-motion:reduce){.tabbar-pill{transition:none}}
   </style>
@@ -1543,95 +1620,121 @@
    </div>
   </div>
 
-  <!-- Coffee addons modal — global -->
-  <div id="coffee-addons-overlay" style="display:none;position:fixed;inset:0;background:rgba(45,21,5,0.55);z-index:200;align-items:flex-end;justify-content:center;padding:0 12px 28px;" data-action="closeCoffeeAddons">
-   <div style="width:100%;max-width:480px;background:#FFFEFC;border-radius:28px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -4px 40px rgba(45,21,5,0.18);" data-action="stopPropagation">
-    <!-- Drag handle -->
-    <div style="padding-top:12px;display:flex;justify-content:center;flex-shrink:0;">
-     <div style="width:42px;height:4px;background:rgba(45,21,5,0.15);border-radius:2px;"></div>
+  <!-- Окно кофе: объём, сироп, сахар, корица. Доплаты должны совпадать с COFFEE_ADDONS в bot/index.js, размеры товаров — с SIZE_PRICES -->
+  <style>
+   #coffee-addons-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;justify-content:center;background:rgba(253,239,226,.28);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}
+   .cf-sh{position:relative;width:100%;max-width:560px;max-height:94vh;display:flex;flex-direction:column;background:#FDF6EC;border-radius:30px 30px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(45,21,5,.2);font-family:'Montserrat',sans-serif;color:#22150b;animation:cfUp .36s cubic-bezier(.2,.8,.2,1) both}
+   @keyframes cfUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+   .cf-sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+   .cf-sc::-webkit-scrollbar{display:none}
+   .cf-hero{position:relative;height:clamp(220px,34vh,300px);background:#3a2415}
+   #coffee-modal-img-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5rem}
+   #coffee-modal-img-wrap img{width:100%;height:100%;object-fit:cover}
+   .cf-wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:64px;display:block}
+   .cf-x{position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,251,246,.88);color:#6B4423;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(45,21,5,.15);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .cf-body{padding:2px 20px 18px}
+   .cf-kick{font-size:11px;font-weight:600;letter-spacing:.3em;color:#7d6a57}
+   #coffee-modal-name{font:700 44px/1.05 'Playfair Display',serif;margin:6px 0 0;color:#2a180b}
+   .cf-row{display:flex;align-items:flex-start;gap:14px;margin-top:10px}
+   #coffee-modal-desc{flex:1;font-size:14px;line-height:1.5;color:#5e4d3d}
+   .cf-pr{flex-shrink:0;text-align:right}
+   .cf-pr b{display:block;font:700 30px/1 'Playfair Display',serif;color:#22150b}
+   .cf-pr b .icon{width:.7em;height:.7em}
+   #coffee-modal-vol{display:block;margin-top:6px;font-size:13px;color:#a8957f}
+   .cf-box{margin-top:16px;background:#FFFBF6;border-radius:22px;padding:14px;box-shadow:0 6px 18px rgba(45,21,5,.06)}
+   .cf-h{display:flex;align-items:center;gap:10px;font:700 18px 'Playfair Display',serif}
+   .cf-h svg{width:24px;height:24px;fill:none;stroke:#6B4423;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+   .cf-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+   .cf-seg button{min-height:52px;border:none;border-radius:999px;background:#F4EBDF;color:#3a2a1c;font:600 15px 'Montserrat',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+   .cf-seg button small{font-size:12px;font-weight:600;color:#C98A16}
+   .cf-seg button.on{background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff;box-shadow:0 6px 16px rgba(236,159,26,.28)}
+   .cf-seg button.on small{color:#fff}
+   .cf-syr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+   .cf-syr button{position:relative;border:1.5px solid transparent;border-radius:20px;background:#FFFBF6;box-shadow:0 4px 14px rgba(45,21,5,.07);padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Montserrat',sans-serif;transition:border-color .15s,background .15s}
+   .cf-syr img,.cf-syr .cf-em{width:100%;height:58px;object-fit:contain}
+   .cf-syr .cf-em{display:flex;align-items:center;justify-content:center;font-size:40px}
+   .cf-syr b{font:700 14px/1.15 'Playfair Display',serif;color:#22150b;margin-top:6px;text-align:center}
+   .cf-syr small{font-size:12px;font-weight:600;color:#C98A16;margin-top:2px}
+   .cf-syr button.on{border-color:#EC9F1A;background:#FFF4E2}
+   .cf-syr button.on::after{content:"";position:absolute;top:7px;right:7px;width:18px;height:18px;border-radius:50%;background:#EC9F1A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") 50%/12px no-repeat}
+   .cf-two{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:16px}
+   .cf-two .cf-box{margin-top:0}
+   .cf-sug{display:flex;gap:4px;margin-top:12px}
+   .cf-sug button{flex:1;height:40px;border:none;border-radius:999px;background:transparent;color:#3a2a1c;font:600 14px 'Montserrat',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+   .cf-sug button.on{background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff}
+   .cf-cin{display:flex;align-items:center;gap:10px;width:100%;height:100%;border:none;background:none;padding:0;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Montserrat',sans-serif;color:#22150b}
+   .cf-cin .cf-h{flex:1;flex-wrap:wrap;row-gap:2px}
+   .cf-cin .cf-h small{flex-basis:100%;padding-left:34px;font:600 13px 'Montserrat',sans-serif;color:#C98A16}
+   .cf-tg{flex-shrink:0;width:50px;height:30px;border-radius:999px;background:#E6D8C6;position:relative;transition:background .2s}
+   .cf-tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .2s}
+   .cf-cin.on .cf-tg{background:linear-gradient(90deg,#EC9F1A,#F5B83A)}
+   .cf-cin.on .cf-tg::after{transform:translateX(20px)}
+   .cf-foot{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:12px 16px calc(max(env(safe-area-inset-bottom,0px),10px) + 8px);background:#FDF6EC;border-top:1px solid #F0E3D1}
+   .cf-step{display:flex;align-items:center;gap:4px;flex-shrink:0}
+   .cf-step button{width:44px;height:44px;border-radius:50%;border:none;background:#F4E6D2;color:#6B4423;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   #coffee-modal-qty{min-width:28px;text-align:center;font:700 20px 'Playfair Display',serif}
+   #coffee-modal-confirm-btn{flex:1;min-width:0;height:54px;border:none;border-radius:999px;background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff;font:700 16px 'Montserrat',sans-serif;white-space:nowrap;box-shadow:0 10px 22px rgba(236,159,26,.3);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   #coffee-modal-confirm-btn:active{transform:scale(.98)}
+   @media (max-width:459px){
+    #coffee-modal-name{font-size:38px}.cf-pr b{font-size:26px}
+    .cf-two{grid-template-columns:1fr}
+    .cf-syr{grid-template-columns:repeat(2,1fr)}
+    .cf-seg button{font-size:14px}
+    .cf-step button{width:40px;height:40px}#coffee-modal-confirm-btn{font-size:14.5px}
+   }
+  </style>
+  <div id="coffee-addons-overlay" data-action="closeCoffeeAddons">
+   <div class="cf-sh" role="dialog" aria-modal="true" aria-labelledby="coffee-modal-name" data-action="stopPropagation">
+    <div class="cf-sc">
+     <div class="cf-hero">
+      <div id="coffee-modal-img-wrap"></div>
+      <svg class="cf-wave" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18C60 2 120 4 170 26s110 34 160 14 60-26 70-24V64H0z" fill="#FDF6EC"/></svg>
+      <button type="button" class="cf-x" data-action="closeCoffeeAddons" aria-label="Закрыть"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+     </div>
+     <div class="cf-body">
+      <div class="cf-kick">НАПИТОК</div>
+      <h2 id="coffee-modal-name"></h2>
+      <div class="cf-row"><p id="coffee-modal-desc"></p><div class="cf-pr"><b><span id="coffee-modal-price"></span> <span class="icon icon-rub"></span></b><span id="coffee-modal-vol"></span></div></div>
+
+      <div class="cf-box">
+       <div class="cf-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v3M12 3v3"/></svg>Объём</div>
+       <div class="cf-seg">
+        <button type="button" data-group="volume" data-value="200 мл" data-extra="0" data-action="selectCoffeeAddon" data-arg1="volume" data-arg2="200 мл" data-arg3="0">200 мл</button>
+        <button type="button" data-group="volume" data-value="300 мл" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="volume" data-arg2="300 мл" data-arg3="0.5">300 мл<small>+0.50</small></button>
+        <button type="button" data-group="volume" data-value="400 мл" data-extra="1" data-action="selectCoffeeAddon" data-arg1="volume" data-arg2="400 мл" data-arg3="1">400 мл<small>+1.00</small></button>
+       </div>
+      </div>
+
+      <div class="cf-h" style="margin-top:20px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.7l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>Сироп</div>
+      <div class="cf-syr">
+       <button type="button" data-group="syrup" data-value="сироп ваниль" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп ваниль" data-arg3="0.5"><img src="/images/syrup-vanilla.webp" alt=""><b>Ваниль</b><small>+0.50</small></button>
+       <button type="button" data-group="syrup" data-value="сироп карамель" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп карамель" data-arg3="0.5"><img src="/images/syrup-caramel.webp" alt=""><b>Карамель</b><small>+0.50</small></button>
+       <button type="button" data-group="syrup" data-value="сироп лесной орех" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп лесной орех" data-arg3="0.5"><span class="cf-em" aria-hidden="true">🌰</span><b>Лесной орех</b><small>+0.50</small></button>
+       <button type="button" data-group="syrup" data-value="сироп кокос" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп кокос" data-arg3="0.5"><img src="/images/syrup-coconut.webp" alt=""><b>Кокос</b><small>+0.50</small></button>
+      </div>
+
+      <div class="cf-two">
+       <div class="cf-box">
+        <div class="cf-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>Сахар</div>
+        <div class="cf-sug">
+         <button type="button" data-group="sugar" data-value="" data-extra="0" data-action="selectCoffeeAddon" data-arg1="sugar" data-arg2="" data-arg3="0">Без</button>
+         <button type="button" data-group="sugar" data-value="1 ч.л. сахара" data-extra="0" data-action="selectCoffeeAddon" data-arg1="sugar" data-arg2="1 ч.л. сахара" data-arg3="0">1 ч.л.</button>
+         <button type="button" data-group="sugar" data-value="2 ч.л. сахара" data-extra="0" data-action="selectCoffeeAddon" data-arg1="sugar" data-arg2="2 ч.л. сахара" data-arg3="0">2 ч.л.</button>
+        </div>
+       </div>
+       <div class="cf-box">
+        <button type="button" class="cf-cin" role="switch" aria-checked="false" data-group="cinnamon" data-value="корица" data-extra="0.3" data-action="selectCoffeeAddon" data-arg1="cinnamon" data-arg2="корица" data-arg3="0.3"><span class="cf-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20c-1.7-1.7-1.7-4.6 0-6.3L14.5 5.2c1.7-1.7 4.6-1.7 6.3 0"/><path d="M3.5 17.5c-1.2-2.6-.7-5.6 1.4-7.7L12 2.7"/><path d="M9 11l4 4"/></svg>Корица<small>+0.30</small></span><span class="cf-tg" aria-hidden="true"></span></button>
+       </div>
+      </div>
+     </div>
     </div>
-    <!-- Header -->
-    <div style="display:flex;align-items:flex-start;padding:14px 20px 12px;gap:16px;flex-shrink:0;position:relative;">
-     <button type="button" data-action="closeCoffeeAddons" style="position:absolute;top:10px;right:16px;width:36px;height:36px;border-radius:50%;background:#EDE0C4;border:none;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#6B4423;">✕</button>
-     <div id="coffee-modal-img-wrap" style="width:88px;height:88px;border-radius:16px;overflow:hidden;flex-shrink:0;background:#F2E8D8;display:flex;align-items:center;justify-content:center;font-size:2.6rem;"></div>
-     <div style="flex:1;min-width:0;padding-right:44px;">
-      <div id="coffee-modal-name" style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#2d1505;line-height:1.2;"></div>
-      <div id="coffee-modal-desc" style="font-family:'Montserrat',sans-serif;font-size:12px;color:#9a8060;margin-top:5px;line-height:1.45;"></div>
-      <div style="margin-top:9px;display:flex;align-items:baseline;gap:3px;">
-       <span id="coffee-modal-price" style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:#C9A227;"></span>
-       <span style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;color:#C9A227;">б</span>
-      </div>
+    <div class="cf-foot">
+     <div class="cf-step">
+      <button type="button" data-action="changeCoffeeModalQty" data-arg="-1" aria-label="Меньше">−</button>
+      <span id="coffee-modal-qty">1</span>
+      <button type="button" data-action="changeCoffeeModalQty" data-arg="1" aria-label="Больше">+</button>
      </div>
-    </div>
-    <!-- Scrollable groups -->
-    <div style="flex:1;overflow-y:auto;padding:0 20px 8px;">
-     <div style="height:1px;background:rgba(45,21,5,0.08);margin-bottom:16px;"></div>
-     <!-- Volume / мл -->
-     <div style="margin-bottom:18px;">
-      <div style="display:flex;align-items:center;margin-bottom:10px;">
-       <div style="width:38px;height:38px;border-radius:50%;background:#F0EAE0;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:10px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14l-1.5 17H6.5L5 3z"/><path d="M9 8h4M9 12h5M9 16h3"/></svg>
-       </div>
-       <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#2d1505;">Объём</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-       <button type="button" data-group="volume" data-value="200 мл" data-extra="0" data-action="selectCoffeeAddon" data-arg1="volume" data-arg2="200 мл" data-arg3="0" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;box-shadow:0 2px 8px rgba(236,159,26,0.40);">200 мл</button>
-       <button type="button" data-group="volume" data-value="300 мл" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="volume" data-arg2="300 мл" data-arg3="0.5" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#F0EAE0;color:#6B4423;">300 мл <span style="font-size:11px;color:#C9A227;font-weight:500;">+0.50 б</span></button>
-       <button type="button" data-group="volume" data-value="400 мл" data-extra="1" data-action="selectCoffeeAddon" data-arg1="volume" data-arg2="400 мл" data-arg3="1" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#F0EAE0;color:#6B4423;">400 мл <span style="font-size:11px;color:#C9A227;font-weight:500;">+1.00 б</span></button>
-      </div>
-     </div>
-     <!-- Sugar -->
-     <div style="margin-bottom:18px;">
-      <div style="display:flex;align-items:center;margin-bottom:10px;">
-       <div style="width:38px;height:38px;border-radius:50%;background:#F0EAE0;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:10px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="7" height="7" rx="1"/><rect x="14" y="9" width="7" height="7" rx="1"/><rect x="8.5" y="4" width="7" height="7" rx="1"/></svg>
-       </div>
-       <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#2d1505;">Сахар</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-       <button type="button" data-group="sugar" data-value="" data-extra="0" data-action="selectCoffeeAddon" data-arg1="sugar" data-arg2="" data-arg3="0" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;box-shadow:0 2px 8px rgba(236,159,26,0.40);">Без сахара <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
-       <button type="button" data-group="sugar" data-value="1 ч.л. сахара" data-extra="0" data-action="selectCoffeeAddon" data-arg1="sugar" data-arg2="1 ч.л. сахара" data-arg3="0" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#F0EAE0;color:#6B4423;">1 ч.л.</button>
-       <button type="button" data-group="sugar" data-value="2 ч.л. сахара" data-extra="0" data-action="selectCoffeeAddon" data-arg1="sugar" data-arg2="2 ч.л. сахара" data-arg3="0" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#F0EAE0;color:#6B4423;">2 ч.л.</button>
-      </div>
-     </div>
-     <!-- Syrup -->
-     <div style="margin-bottom:18px;">
-      <div style="display:flex;align-items:center;margin-bottom:10px;">
-       <div style="width:38px;height:38px;border-radius:50%;background:#F0EAE0;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:10px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
-       </div>
-       <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#2d1505;">Сироп</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-       <button type="button" data-group="syrup" data-value="" data-extra="0" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="" data-arg3="0" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;box-shadow:0 2px 8px rgba(236,159,26,0.40);">Без сиропа <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
-       <button type="button" data-group="syrup" data-value="сироп ваниль" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп ваниль" data-arg3="0.5" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#F0EAE0;color:#6B4423;">Ваниль <span style="font-size:11px;color:#C9A227;font-weight:500;">+0.50 б</span></button>
-       <button type="button" data-group="syrup" data-value="сироп карамель" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп карамель" data-arg3="0.5" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#F0EAE0;color:#6B4423;">Карамель <span style="font-size:11px;color:#C9A227;font-weight:500;">+0.50 б</span></button>
-       <button type="button" data-group="syrup" data-value="сироп лесной орех" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп лесной орех" data-arg3="0.5" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#F0EAE0;color:#6B4423;">Лесной орех <span style="font-size:11px;color:#C9A227;font-weight:500;">+0.50 б</span></button>
-       <button type="button" data-group="syrup" data-value="сироп кокос" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп кокос" data-arg3="0.5" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#F0EAE0;color:#6B4423;">Кокос <span style="font-size:11px;color:#C9A227;font-weight:500;">+0.50 б</span></button>
-      </div>
-     </div>
-     <!-- Cinnamon -->
-     <div style="margin-bottom:8px;">
-      <div style="display:flex;align-items:center;margin-bottom:10px;">
-       <div style="width:38px;height:38px;border-radius:50%;background:#F0EAE0;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:10px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="2" stroke-linecap="round"><line x1="5" y1="4" x2="17" y2="20"/><line x1="8" y1="4" x2="20" y2="20"/><line x1="4" y1="7" x2="16" y2="21"/></svg>
-       </div>
-       <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#2d1505;">Корица</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-       <button type="button" data-group="cinnamon" data-value="" data-extra="0" data-action="selectCoffeeAddon" data-arg1="cinnamon" data-arg2="" data-arg3="0" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;box-shadow:0 2px 8px rgba(236,159,26,0.40);">Без корицы <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
-       <button type="button" data-group="cinnamon" data-value="корица" data-extra="0.3" data-action="selectCoffeeAddon" data-arg1="cinnamon" data-arg2="корица" data-arg3="0.3" style="padding:9px 16px;border-radius:50px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#F0EAE0;color:#6B4423;">+Корица <span style="font-size:11px;color:#C9A227;font-weight:500;">+0.30 б</span></button>
-      </div>
-     </div>
-    </div>
-    <!-- Bottom bar -->
-    <div style="flex-shrink:0;padding:12px 20px;padding-bottom:max(env(safe-area-inset-bottom,18px),18px);display:flex;align-items:center;gap:12px;border-top:1px solid rgba(45,21,5,0.07);background:#FFFEFC;">
-     <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
-      <button type="button" data-action="changeCoffeeModalQty" data-arg="-1" style="width:40px;height:40px;border-radius:50%;background:#F0EAE0;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;color:#6B4423;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-weight:700;line-height:1;">−</button>
-      <span id="coffee-modal-qty" style="font-family:'Montserrat',sans-serif;font-size:18px;font-weight:800;color:#2d1505;min-width:22px;text-align:center;">1</span>
-      <button type="button" data-action="changeCoffeeModalQty" data-arg="1" style="width:40px;height:40px;border-radius:50%;background:#F0EAE0;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;color:#6B4423;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-weight:700;line-height:1;">+</button>
-     </div>
-     <button type="button" id="coffee-modal-confirm-btn" data-action="confirmCoffeeAddon" style="flex:1;padding:15px 16px;background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;border:none;border-radius:50px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;letter-spacing:0.01em;box-shadow:0 4px 16px rgba(236,159,26,0.42);white-space:nowrap;text-align:center;">Добавить в заказ • <span id="coffee-modal-total">0.00</span> б</button>
+     <button type="button" id="coffee-modal-confirm-btn" data-action="confirmCoffeeAddon">В корзину · <span id="coffee-modal-total">0.00</span> <span class="icon icon-rub" style="filter:brightness(0) invert(1)"></span></button>
     </div>
    </div>
   </div>
@@ -2234,7 +2337,8 @@
     // ── Screen navigation ──────────────────────────────────────────────────────
     function closeSizeSelect() { showScreen('main'); }
 
-    // ── Переходы между экранами как в iOS: вглубь — новый выезжает справа,
+    // ── Переходы между экранами: разделы таббара — мягкое появление;
+    // вложенные страницы как в iOS: вглубь — новый выезжает справа,
     // назад — текущий уезжает вправо и открывает предыдущий
     var SCREEN_RANK = { main: 0, preorder: 1, cart: 2, profile: 3, bestsellers: 4, locations: 4, referral: 4 };
     var _slideDone = null;
@@ -2243,6 +2347,13 @@
       try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
       var a = SCREEN_RANK[prev.id.slice(7)], b = SCREEN_RANK[next.id.slice(7)];
       if (a === undefined || b === undefined || a === b) return;
+      // соседние разделы таббара — мягкое появление без сдвига экранов
+      if (a < 4 && b < 4) {
+        var f = next.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        var fdone = function () { if (_slideDone !== fdone) return; _slideDone = null; f.cancel(); };
+        _slideDone = fdone; f.onfinish = fdone;
+        return;
+      }
       var fwd = b > a;
       var top = fwd ? next : prev, under = fwd ? prev : next;
       var zTop = top.style.zIndex, zUnder = under.style.zIndex;
@@ -2278,6 +2389,7 @@
         if (_sheet) { _sheet.style.display = 'none'; _sheet.style.transform = ''; _sheet.style.transition = ''; }
         if (_bk)    { _bk.style.display = 'none'; _bk.style.opacity = ''; _bk.style.transition = ''; }
         _sheetClose('co-sheet', true);
+        pdClose(true);
         var allScreens = document.querySelectorAll('[id^="screen-"]:not(#screen-product)');
         // экран, с которого уходим, — для анимации перехода
         if (_slideDone) _slideDone(); // прошлый переход ещё идёт — завершить сразу
@@ -2761,6 +2873,13 @@
 
     // ── Product detail ─────────────────────────────────────────────────────────
     function showProductDetail(productId) {
+      if (!productsById.has(productId)) return;
+      var _src = document.getElementById('screen-preorder').style.display !== 'none' ? 'preorder' : 'main';
+      var _ev = window.event, _t = _ev && _ev.target;
+      pdOpen(productId, _pdListFrom(_t, productId), _src);
+    }
+    // прежний лист товара (снизу) — больше не открывается с карточек
+    function _legacyProductSheet(productId) {
       try {
         _productDetailSource = document.getElementById('screen-preorder').style.display !== 'none' ? 'preorder' : 'main';
         const product = productsById.get(productId);
@@ -2829,6 +2948,186 @@
         showToast('Err: ' + (e.message || e).toString().substring(0, 40), '❌');
       }
     }
+
+    // ── Карточки товаров: колода, листается вбок ───────────────────────────────
+    var PD_CAT = { bread: 'Хлеб', pies: 'Пироги', cakes: 'Торты', pastries: 'Выпечка', pizza: 'Пицца', buns: 'Кофе', desserts: 'Десерты' };
+    var _pd = { ids: [], st: {}, src: 'main', idx: 0 };
+    var PD_IC = {
+      w: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8h11l2 12h-15z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
+      k: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0C7.5 9 10 8 10 5c1.2.8 1.6 2 2 3.5"/></svg>',
+      n: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>'
+    };
+    // список для листания — товары того блока, из которого открыли карточку
+    function _pdListFrom(target, id) {
+      var el = target && target.closest ? target : null;
+      while (el && el !== document.body) {
+        var found = [];
+        el.querySelectorAll('[onclick*="showProductDetail("]').forEach(function (n) {
+          var m = /showProductDetail\((["'])(.+?)\1\)/.exec(n.getAttribute('onclick') || '');
+          if (m && found.indexOf(m[2]) === -1 && productsById.has(m[2])) found.push(m[2]);
+        });
+        if (found.length > 1 && found.indexOf(id) !== -1) return found;
+        if (/^screen-/.test(el.id)) break;
+        el = el.parentElement;
+      }
+      return [id];
+    }
+    function _pdW(w) { return String(w || '').replace(/(\d)\s*g\b/i, '$1 г').replace(/(\d)\s*ml\b/i, '$1 мл'); }
+    function _pdSt(id) {
+      var p = productsById.get(id);
+      return _pd.st[id] || (_pd.st[id] = { qty: 1, size: p.sizes && p.sizes.length ? p.sizes[0].size : null });
+    }
+    function _pdPrice(p, s) {
+      if (s.size) { var o = p.sizes.find(function (x) { return x.size === s.size; }); return o ? o.price : p.price; }
+      return happyPrice(p);
+    }
+    function _pdItem(id, size) {
+      return cart.find(function (i) { return !_isM(i) && i.product_id === id && ((!size && !i.selected_size) || i.selected_size === size); });
+    }
+    function _pdLeft(p) { var k = (p.name || '').trim().toLowerCase(); return (k in stockData) ? stockData[k] : Infinity; }
+    // Аллергены: из поля allergens товара, а если его нет — по ключевым словам в составе
+    var PD_ALG = [
+      ['Глютен', /мук|пшени|ржан|овсян|ячмен|манк|тесто|печенье|бисквит|сухар/],
+      ['Молоко', /молок|сливк|сливочн|сыр|творог|сметан|кефир|йогурт|сгущ|маскарпоне|сулугуни|моцарел/],
+      ['Яйца', /яйц|яичн/],
+      ['Орехи', /орех|миндал|фундук|кешью|фисташ|пекан/],
+      ['Арахис', /арахис/],
+      ['Кунжут', /кунжут/],
+      ['Соя', /соя|соев/],
+      ['Рыба', /рыб|лосос|сёмг|семг|форел|тунец/],
+      ['Горчица', /горчиц/],
+      ['Сельдерей', /сельдер/]
+    ];
+    function _pdAllergens(p) {
+      if (Array.isArray(p.allergens)) return p.allergens;
+      var t = String(p.ingredients || '').toLowerCase().replace(/ё/g, 'е')
+        .replace(/(миндальн|кокосов|рисов|кукурузн)[а-я]*\s+мук[а-я]*/g, '$1');
+      return PD_ALG.filter(function (a) { return a[1].test(t); }).map(function (a) { return a[0]; });
+    }
+    function _pdAlgHTML(p) {
+      var al = _pdAllergens(p);
+      return '<details class="pd-acc"><summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>Аллергены<svg class="pd-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>'
+        + '<div class="pd-alg">' + (al.length ? '<div class="pd-chips">' + al.map(function (x) { return '<span>' + escHtml(x) + '</span>'; }).join('') + '</div>' : '<p class="pd-alg-none">Основных аллергенов в составе нет</p>')
+        + '<p class="pd-alg-note">Указано по основным ингредиентам. Если у вас аллергия, уточните у нас: <a href="tel:+375297222022">+375 (29) 722-20-22</a></p></div></details>';
+    }
+    function _pdSlide(p) {
+      var img = productImages[p.id], n = p.nutrition || {};
+      var tag = (p.details && p.details !== p.description) ? p.details : ((p.description || '').match(/^[^.!?]+[.!?]?/) || [''])[0];
+      var w = p.sizes && p.sizes.length ? p.sizes[0].size : p.weight;
+      var stat = function (ic, t, v) { return '<div>' + ic + '<small>' + t + '</small><b>' + escHtml(v) + '</b></div>'; };
+      var sizes = p.sizes && p.sizes.length ? '<div class="pd-sizes">' + p.sizes.map(function (o, i) {
+        return '<button type="button"' + (i ? '' : ' class="on"') + ' data-action="pdSize" data-arg="' + escHtml(o.size) + '">' + escHtml(_pdW(o.size)) + '</button>';
+      }).join('') + '</div>' : '';
+      return '<article class="pd-card" data-id="' + escHtml(p.id) + '"><div class="pd-sc">'
+        + '<div class="pd-hero">' + (img ? '<img src="' + escHtml(img) + '" alt="' + escHtml(p.name) + '" loading="lazy" decoding="async">' : '<span class="pd-emo">' + escHtml(p.image) + '</span>')
+        + '<div class="pd-hx"><div class="pd-kick">' + escHtml((PD_CAT[p.category] || '').toUpperCase()) + '<i></i></div><h2>' + escHtml(p.name) + '</h2>'
+        + (tag ? '<p>' + escHtml(tag) + '</p>' : '') + '<span class="pd-price" data-pd-price></span></div></div>'
+        + '<div class="pd-body"><div class="pd-stats">'
+        + (/^coffee-/.test(p.id) ? stat(PD_IC.w, 'Объём', '200–400 мл') : stat(PD_IC.w, p.sizes && p.sizes.length ? 'Размер' : 'Вес', w ? _pdW(w) : '—'))
+        + stat(PD_IC.k, 'Калорийность', n.calories != null ? n.calories + ' ккал' : '—')
+        + stat(PD_IC.n, 'Б · Ж · У', n.protein != null ? n.protein + ' · ' + n.fat + ' · ' + n.carbs + ' г' : '—')
+        + '</div>' + sizes
+        + '<h3>О продукте</h3><p class="pd-desc">' + escHtml(p.description || '') + '</p>'
+        + (p.ingredients ? '<details class="pd-acc"><summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>Состав<svg class="pd-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>' + escHtml(p.ingredients) + '</p></details>' : '')
+        + _pdAlgHTML(p)
+        + '</div></div><div class="pd-foot" data-pd-foot></div></article>';
+    }
+    // цена на фото и низ карточки (кол-во, «В корзину») — перерисовываем при каждом изменении
+    function _pdFoot(id) {
+      var card = document.querySelector('#pd-track .pd-card[data-id="' + CSS.escape(id) + '"]');
+      var p = productsById.get(id); if (!card || !p) return;
+      var s = _pdSt(id), price = _pdPrice(p, s);
+      card.querySelector('[data-pd-price]').innerHTML = price.toFixed(2) + BYN;
+      var foot = card.querySelector('[data-pd-foot]');
+      if (_pd.src === 'preorder') { foot.innerHTML = ''; return; }
+      if (!inStock(p.name)) { foot.innerHTML = '<div class="pd-oos">Нет в наличии</div>'; return; }
+      if (/^coffee-/.test(id)) { foot.innerHTML = '<button type="button" class="pd-add" data-action="pdCoffee">Выбрать объём и добавки</button>'; return; }
+      var left = _pdLeft(p), it = _pdItem(id, s.size);
+      if (s.qty > Math.max(1, left)) s.qty = Math.max(1, left);
+      foot.innerHTML = (it ? '<p class="pd-in">Уже в корзине: ' + it.quantity + ' шт.</p>' : '')
+        + '<div class="pd-row"><div class="pd-step"><button type="button" data-action="pdQty" data-arg="-1" aria-label="Меньше"' + (s.qty <= 1 ? ' disabled' : '') + '>−</button><span>' + s.qty + '</span><button type="button" data-action="pdQty" data-arg="1" aria-label="Больше"' + (s.qty >= left ? ' disabled' : '') + '>+</button></div>'
+        + (left > 0 ? '<button type="button" class="pd-add" data-action="pdAdd">В корзину · ' + (price * s.qty).toFixed(2) + BYN + '</button>' : '<div class="pd-oos" style="flex:1">Больше нет в наличии</div>')
+        + '</div>';
+    }
+    function _pdId(el) { var c = el && el.closest('.pd-card'); return c ? c.dataset.id : null; }
+    function pdSize(el) {
+      var id = _pdId(el); if (!id) return;
+      _pdSt(id).size = el.dataset.arg; _pdSt(id).qty = 1;
+      el.parentElement.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === el); });
+      _pdFoot(id);
+    }
+    function pdQty(el) {
+      var id = _pdId(el); if (!id) return;
+      var s = _pdSt(id), left = _pdLeft(productsById.get(id));
+      s.qty = Math.max(1, Math.min(left, s.qty + (+el.dataset.arg)));
+      _pdFoot(id);
+    }
+    function pdCoffee(el) {
+      var id = _pdId(el), p = id && productsById.get(id); if (!p) return;
+      openCoffeeModal(id, happyPrice(p), 'cart');
+    }
+    function pdAdd(el) {
+      var id = _pdId(el), p = id && productsById.get(id); if (!p) return;
+      var s = _pdSt(id), n = Math.min(s.qty, _pdLeft(p)); if (n <= 0) return;
+      var it = _pdItem(id, s.size), k = (p.name || '').trim().toLowerCase();
+      if (it) it.quantity += n;
+      else { var item = { product_id: id, product_name: p.name, price: _pdPrice(p, s), quantity: n }; if (s.size) item.selected_size = s.size; cart.push(item); }
+      if (k in stockData) stockData[k] = Math.max(0, stockData[k] - n);
+      cartView = 'now';
+      updateCartUI(); updateFloatingCart(); updateProductCardButtons(id);
+      s.qty = 1; _pdFoot(id);
+      try { Telegram.WebApp.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+      showToast('Добавлено в корзину');
+    }
+    function _pdOnScroll() {
+      var tr = document.getElementById('pd-track'), c = tr.firstElementChild; if (!c) return;
+      var i = Math.max(0, Math.min(_pd.ids.length - 1, Math.round(tr.scrollLeft / (c.offsetWidth + 10))));
+      if (i !== _pd.idx) { _pd.idx = i; _pdCount(); }
+    }
+    function _pdCount() { document.getElementById('pd-cnt').textContent = _pd.ids.length > 1 ? (_pd.idx + 1) + ' из ' + _pd.ids.length : ''; }
+    function pdOpen(id, list, src) {
+      var d = document.getElementById('pdeck'), tr = document.getElementById('pd-track');
+      _pd.ids = list; _pd.src = src; _pd.st = {}; _pd.idx = Math.max(0, list.indexOf(id));
+      tr.innerHTML = list.map(function (i) { return _pdSlide(productsById.get(i)); }).join('');
+      tr.classList.toggle('pd-one', list.length < 2);
+      list.forEach(_pdFoot);
+      d.classList.remove('pd-off'); d.style.display = 'block';
+      document.getElementById('pd-stage').style.transform = '';
+      var c = tr.children[_pd.idx];
+      tr.style.scrollSnapType = 'none';
+      tr.scrollLeft = c.offsetLeft - (tr.clientWidth - c.offsetWidth) / 2;
+      tr.style.scrollSnapType = '';
+      _pdCount();
+      d.classList.remove('pd-on'); void d.offsetWidth; d.classList.add('pd-on');
+    }
+    function pdClose(instant) {
+      var d = document.getElementById('pdeck'); if (!d || d.style.display === 'none' || !d.style.display) return;
+      var fin = function () { d.style.display = 'none'; d.classList.remove('pd-on', 'pd-off'); document.getElementById('pd-track').innerHTML = ''; };
+      if (instant === true) return fin();
+      d.classList.remove('pd-on'); d.classList.add('pd-off');
+      setTimeout(fin, 200);
+    }
+    // свайп вниз по карточке (когда она прокручена к началу) — закрыть
+    (function () {
+      var d = document.getElementById('pdeck'); if (!d) return;
+      var st = document.getElementById('pd-stage'), x0 = 0, y0 = 0, dy = 0, mode = 0, sc = null;
+      d.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dy = 0; mode = 0; sc = e.target.closest('.pd-sc'); st.style.transition = ''; }, { passive: true });
+      d.addEventListener('touchmove', function (e) {
+        var t = e.touches[0], dx = t.clientX - x0; dy = t.clientY - y0;
+        if (!mode) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          mode = (dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.2 && (!sc || sc.scrollTop <= 0)) ? 1 : 2;
+        }
+        if (mode === 1) { e.preventDefault(); st.style.transform = 'translateY(' + Math.max(0, dy) + 'px) scale(' + (1 - Math.min(dy, 400) / 4000) + ')'; }
+      }, { passive: false });
+      d.addEventListener('touchend', function () {
+        if (mode === 1) {
+          if (dy > 110) pdClose();
+          else { st.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)'; st.style.transform = ''; }
+        }
+        mode = 0;
+      });
+    })();
 
     function selectDetailSize(size, event) {
       document.querySelectorAll('.detail-size-btn').forEach(btn => {
@@ -3063,7 +3362,7 @@
       // Строка корзины: фото, название, вес, сумма, −/+; свайп влево — удалить
       var rowHTML = function(item, idx) {
         var product = productsById.get(item.product_id);
-        var weight = item.selected_size || (product && product.weight) || '';
+        var weight = item.addons || item.selected_size || (product && product.weight) || '';
         var pid = item.product_id;
         var size = item.selected_size || '';
         var imgHTML = (product && productImages[product.id])
@@ -5011,6 +5310,8 @@
     }
 
     function selectCoffeeAddon(group, value, extra) {
+      // сироп и корицу можно снять повторным нажатием
+      if ((group === 'syrup' || group === 'cinnamon') && value && _coffeeAddons[group] === value) { value = ''; extra = 0; }
       _coffeeAddons[group] = value;
       _coffeeAddonExtras[group] = extra || 0;
       document.querySelectorAll('#coffee-addons-overlay [data-group="' + group + '"]').forEach(function(btn) {
@@ -5020,16 +5321,8 @@
     }
 
     function _setAddonBtnActive(btn, active) {
-      if (active) {
-        btn.style.background = 'linear-gradient(135deg,#F5B83A,#EC9F1A)';
-        btn.style.color = '#fff';
-        btn.style.boxShadow = '0 2px 8px rgba(201,162,39,0.40)';
-        btn.style.display = 'flex';
-      } else {
-        btn.style.background = '#F0EAE0';
-        btn.style.color = '#6B4423';
-        btn.style.boxShadow = 'none';
-      }
+      btn.classList.toggle('on', active);
+      if (btn.getAttribute('role') === 'switch') btn.setAttribute('aria-checked', active ? 'true' : 'false');
     }
 
     function updateCoffeeModalTotal() {
@@ -5040,6 +5333,8 @@
       if (priceEl) priceEl.textContent = unitPrice.toFixed(2);
       var totalEl = document.getElementById('coffee-modal-total');
       if (totalEl) totalEl.textContent = total.toFixed(2);
+      var volEl = document.getElementById('coffee-modal-vol');
+      if (volEl) volEl.textContent = _coffeeAddons.volume || '';
     }
 
     function changeCoffeeModalQty(delta) {
@@ -5592,6 +5887,11 @@
         closeReceipt:           function ()      { closeReceipt(); },
         toggleReceiptItems:     function ()      { toggleReceiptItems(); },
         openReceiptRoute:       function ()      { openReceiptRoute(); },
+        pdClose:                function ()      { pdClose(); },
+        pdSize:                 function (el)    { pdSize(el); },
+        pdQty:                  function (el)    { pdQty(el); },
+        pdAdd:                  function (el)    { pdAdd(el); },
+        pdCoffee:               function (el)    { pdCoffee(el); },
         mfGo:                   function (el)    { var t = document.getElementById(el.dataset.arg); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
         closeCoffeeAddons:      function ()      { closeCoffeeAddons(); },
         stopPropagation:        function (el, e) { e.stopPropagation(); },
