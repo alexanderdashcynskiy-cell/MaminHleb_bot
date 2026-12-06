@@ -1099,9 +1099,13 @@
   <style>
    /* ── Нижняя панель в стиле Apple: стеклянная капсула, только transform/opacity ── */
    .tabbar{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 4px);z-index:55;transform:translateX(-50%);display:none;
-     padding:5px;border-radius:999px;background:rgba(250,248,245,.72);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
-     box-shadow:0 0 0 .5px rgba(0,0,0,.08),inset 0 0 0 .5px rgba(255,255,255,.75),0 10px 30px rgba(45,21,5,.14),0 1px 3px rgba(45,21,5,.06);
+     padding:5px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.44),rgba(255,251,246,.3));-webkit-backdrop-filter:blur(7px) saturate(1.6) brightness(1.05);backdrop-filter:blur(7px) saturate(1.6) brightness(1.05);
+     box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 14px rgba(255,255,255,.35),0 0 0 .5px rgba(61,31,10,.10),0 12px 32px rgba(45,21,5,.16),0 2px 6px rgba(45,21,5,.07);
      font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',system-ui,sans-serif}
+   /* «жидкое стекло»: световой кант по краю — ярче сверху-слева и снизу-справа */
+   .tabbar::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:3;
+     background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.15) 32%,rgba(255,255,255,0) 50%,rgba(255,255,255,.2) 70%,rgba(255,255,255,.85));
+     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
    .tabbar.on{display:block}
    .tabbar{zoom:1.0625}
    /* крупнее, где хватает ширины; --tbx — на сколько выросла высота, на это сдвигаем то, что стоит над баром */
@@ -1110,7 +1114,7 @@
    @media (min-width:470px){.tabbar{zoom:1.08}:root{--tbx:1px}}
    @media (min-width:520px){.tabbar{zoom:1.12}:root{--tbx:4px}}
    .tabbar-row{position:relative;display:grid;grid-template-columns:78px 78px 68px 78px 78px}
-   .tabbar-pill{position:absolute;top:0;left:0;width:78px;height:58px;border-radius:999px;background:rgba(201,162,39,.16);transition:transform .38s cubic-bezier(.34,1.35,.64,1);will-change:transform}
+   .tabbar-pill{position:absolute;top:0;left:0;width:78px;height:58px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(245,224,180,.38));box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(201,162,39,.18),inset 0 0 0 .5px rgba(255,255,255,.8),0 2px 8px rgba(45,21,5,.08);transition:transform .38s cubic-bezier(.34,1.35,.64,1);will-change:transform}
    .tabbar-item{position:relative;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;color:rgba(60,60,67,.6);
      font-size:11px;font-weight:600;letter-spacing:.01em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .2s,transform .15s}
    .tabbar-item:active{transform:scale(.92)}
@@ -1143,6 +1147,14 @@
    .qr-close{display:block;margin:18px auto 0;width:48px;height:48px;border:none;border-radius:50%;background:rgba(255,248,236,.16);color:#FBF1E4;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,248,236,.28)}
    @media (prefers-reduced-motion:reduce){.qr-sheet,.qr-sheet-bg{transition:none}}
    .tabbar-item.active{color:#A9811A}
+   /* «Жидкая линза» при смене вкладки: стеклянный пузырь с увеличением иконок под ним вырастает, перетекает и растворяется */
+   .tabbar-lens{position:absolute;top:0;left:0;width:78px;height:58px;z-index:2;border-radius:999px;pointer-events:none;opacity:0;overflow:hidden;will-change:transform,opacity;
+     background:rgba(253,249,243,.94);box-shadow:0 10px 26px rgba(45,21,5,.2),0 0 0 .5px rgba(61,31,10,.12)}
+   .tabbar-lens-in{position:absolute;top:0;left:0;display:grid;grid-template-columns:78px 78px 68px 78px 78px;will-change:transform}
+   .tabbar-lens-in .tabbar-item{color:#A9811A}
+   .tabbar-lens::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+     background:radial-gradient(90% 60% at 50% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),radial-gradient(70% 50% at 50% 110%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%);
+     box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.95),inset 0 0 10px rgba(255,255,255,.6),inset 0 -3px 8px rgba(201,162,39,.18)}
    .tabbar-item .ic-fill{display:none}.tabbar-item.active .ic-fill{display:block}.tabbar-item.active .ic-line{display:none}
    .tabbar-badge{position:absolute;top:3px;left:calc(50% + 3px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#FF3B30;color:#fff;font-size:11px;font-weight:600;display:none;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
    /* ── Главная: шапка с фото и плашка-бирка ── */
@@ -1419,7 +1431,7 @@
   <!-- Нижняя панель -->
   <nav id="tabbar" class="tabbar" aria-label="Разделы">
    <div class="tabbar-row">
-    <span class="tabbar-pill" id="tabbar-pill" aria-hidden="true"></span>
+    <span class="tabbar-pill" id="tabbar-pill" aria-hidden="true"></span><span class="tabbar-lens" id="tabbar-lens" aria-hidden="true"></span>
     <button type="button" class="tabbar-item active" data-tab="main" aria-label="Главная"><svg class="ic-line" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.2 12 3.5l8.5 6.7V19.5a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></svg><svg class="ic-fill" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 3.03a1 1 0 0 0-1.2 0L3.1 9.6a1.5 1.5 0 0 0-.6 1.2v8.7c0 .83.67 1.5 1.5 1.5h5v-6.5h6V21h5c.83 0 1.5-.67 1.5-1.5v-8.7a1.5 1.5 0 0 0-.6-1.2z"/></svg><span>Главная</span></button>
     <button type="button" class="tabbar-item" data-tab="preorder" aria-label="Предзаказ"><svg class="ic-line" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a7 7 0 0 1 14 0"/><path d="M3 21h18M12 4v3M4.9 9.9l2.1 2.1M19.1 9.9 17 12"/></svg><svg class="ic-fill" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 18.5a7.8 7.8 0 0 1 15.6 0z"/><path d="M3 21h18M12 4v3M4.9 9.9l2.1 2.1M19.1 9.9 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Предзаказ</span></button>
     <button type="button" class="tabbar-qr" data-action="openQrSheet" aria-label="Мой код" style="position:relative;"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.2"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M18 18h2.5v2.5"/></svg></span><i class="qr-dot" id="tabbar-qr-dot"></i></button>
@@ -4841,15 +4853,46 @@
       bar.classList.toggle('on', idx !== -1);
       if (screenName === 'main') _renderSmartBar();
       document.body.classList.toggle('tabbar-on', idx !== -1);
-      if (idx === -1) return;
+      if (idx === -1) { _tbPrev = null; return; }
       var items = bar.querySelectorAll('.tabbar-item');
       for (var i = 0; i < items.length; i++) {
         items[i].classList.toggle('active', i === idx);
         if (i === idx) items[i].setAttribute('aria-current', 'page'); else items[i].removeAttribute('aria-current');
       }
-      var pill = document.getElementById('tabbar-pill');
-      if (pill) pill.style.transform = 'translateX(' + [0, 78, 224, 302][idx] + 'px)';
+      var pill = document.getElementById('tabbar-pill'), TBX = [0, 78, 224, 302];
+      if (pill) pill.style.transform = 'translateX(' + TBX[idx] + 'px)';
+      if (_tbPrev != null && _tbPrev !== idx) _tabLens(TBX[_tbPrev], TBX[idx]);
+      _tbPrev = idx;
       if (screenName === 'profile') _renderProfile();
+    }
+    var _tbPrev = null;
+    function _tabLens(a, b) {
+      var lens = document.getElementById('tabbar-lens'), pill = document.getElementById('tabbar-pill');
+      if (!lens || !lens.animate || _rnReduce) return;
+      // внутри линзы — копия иконок, сдвинутая навстречу: линза их «увеличивает», как стекло
+      var row = lens.parentNode, inner = document.createElement('div');
+      inner.className = 'tabbar-lens-in'; inner.setAttribute('aria-hidden', 'true');
+      Array.prototype.forEach.call(row.children, function (c) {
+        if (c === lens || c === pill) return;
+        var k = c.cloneNode(true); k.removeAttribute('id'); k.removeAttribute('data-action'); k.removeAttribute('data-tab');
+        k.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+        inner.appendChild(k);
+      });
+      lens.textContent = ''; lens.appendChild(inner);
+      var sx = 1 + Math.min(.5, Math.abs(b - a) / 420), m = (a + b) / 2, D = 640, E = 'cubic-bezier(.3,.8,.4,1)';
+      lens.animate([
+        { transform: 'translateX(' + a + 'px) scale(1)', opacity: 0 },
+        { transform: 'translateX(' + a + 'px) scale(1.16,1.26)', opacity: 1, offset: .2 },
+        { transform: 'translateX(' + m + 'px) scale(' + sx + ',1.12)', opacity: 1, offset: .55 },
+        { transform: 'translateX(' + b + 'px) scale(1.12,1.2)', opacity: 1, offset: .8 },
+        { transform: 'translateX(' + b + 'px) scale(1)', opacity: 0 }
+      ], { duration: D, easing: E });
+      inner.animate([
+        { transform: 'translateX(' + -a + 'px)' }, { transform: 'translateX(' + -a + 'px)', offset: .2 },
+        { transform: 'translateX(' + -m + 'px)', offset: .55 }, { transform: 'translateX(' + -b + 'px)', offset: .8 },
+        { transform: 'translateX(' + -b + 'px)' }
+      ], { duration: D, easing: E, fill: 'forwards' });
+      if (pill) pill.animate([{ opacity: 1 }, { opacity: 0, offset: .12 }, { opacity: 0, offset: .78 }, { opacity: 1 }], { duration: D });
     }
     // ── QR в панели: код активного заказа (позже — карта лояльности) ──────
     var ACTIVE_ORDER_KEY = 'mh_active_order';
