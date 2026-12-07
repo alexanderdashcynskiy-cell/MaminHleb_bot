@@ -80,8 +80,16 @@
        айфонах ~550px — третья колонка не помещалась и обрезалась справа;
        на планшете приложение и так ограничено 480px */
     #products-grid {
-      grid-template-columns: repeat(2, 1fr) !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: var(--card-gap) !important;
+    }
+    /* Узкие телефоны (< 390px): карточки уже — плашка «Успей забрать» уходит вниз фото,
+       чтобы не наезжать на «Новинку», а капсула «− N +» становится компактнее */
+    @media (max-width: 389px) {
+      #products-grid [data-hurrybadge] { top: auto !important; bottom: 8px !important; }
+      #products-grid .card-btn-zone > div { gap: 2px !important; padding: 3px !important; }
+      #products-grid .card-btn-zone > div > button, #products-grid .card-btn-zone > div > [data-qlim] { width: 24px !important; height: 24px !important; }
+      #products-grid .card-btn-zone > div > span { min-width: 14px !important; }
     }
 
     /* Product card image — fluid height, not fixed */
@@ -171,6 +179,11 @@
     .cat-row.cs-on .cat-pill.active .cat-pill-shimmer, .cat-row.cs-on .cat-pill.active .cat-pill-glow { display: none; }
     .cat-row.cs-on .cat-pill > .w-12 { position: relative; z-index: 2; }
     .cat-row.cs-on .cat-label { z-index: 2 !important; transition: color .2s ease .06s; }
+    /* iOS (WebKit) внутри прокручиваемой ленты после анимации иногда рисовал плашку поверх иконки и подписи
+       до следующей прокрутки (общий слой отрисовки). Постоянные собственные слои у плашки, кружка с иконкой
+       и подписи держат порядок «фон кнопки → плашка → содержимое» стабильным. */
+    .cat-row.cs-on .cat-slide { will-change: transform; }
+    .cat-row.cs-on .cat-pill > .w-12, .cat-row.cs-on .cat-label { transform: translateZ(0); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     /* Кнопки количества: отклик на нажатие с пружинкой */
     .qb { transition: transform .34s cubic-bezier(.3,1.6,.5,1); }
     .qb:active { transform: scale(.86); transition-duration: .08s; transition-timing-function: ease; }
@@ -1204,9 +1217,13 @@
    .sg-pill{position:absolute;top:0;left:0;width:0;height:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;
      background:linear-gradient(135deg,#F5B83A,#EC9F1A);box-shadow:0 6px 16px rgba(236,159,26,.3)}
    .co-seg>button{transition:color .25s ease .05s}
-   .rn-d{display:inline-block;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:top;margin:-.1em 0}
-   .rn-s{display:flex;flex-direction:column}
-   .rn-s>i{font-style:normal;display:block;height:1.2em}
+   /* разряд-барабан: невидимая новая цифра держит ширину и базовую линию — разряд стоит ровно
+      на месте обычного текста (раньше overflow:hidden сдвигал базовую линию и цифра «подпрыгивала»),
+      а лента цифр едет поверх неё, обрезанная по высоте строки */
+   .rn-d{position:relative;display:inline-block;clip-path:inset(0 -.2em)}
+   .rn-g{visibility:hidden}
+   .rn-s{position:absolute;left:0;top:0;width:100%;height:200%;display:flex;flex-direction:column}
+   .rn-s>i{font-style:normal;display:block;flex:1 1 0;text-align:center}
    .mh-loc[aria-expanded="true"]{background:rgba(255,255,255,.26)}
    /* Меню точек — «жидкое стекло» Apple (iOS 26+): прозрачнее, сильнее размытие, светлая кромка,
       крупные скругления; вырастает из плашки с лёгкой пружиной */
@@ -2054,7 +2071,7 @@
         var c = text[i], oc = old[o - n + i];               // выравнивание по правому краю
         if (/\d/.test(c) && oc !== c) {
           var a = oc && /\d/.test(oc) ? oc : '';
-          html += '<span class="rn-d"><span class="rn-s" data-k="' + (k++) + '">' + (up ? '<i>' + a + '</i><i>' + c + '</i>' : '<i>' + c + '</i><i>' + a + '</i>') + '</span></span>';
+          html += '<span class="rn-d"><span class="rn-g">' + c + '</span><span class="rn-s" data-k="' + (k++) + '">' + (up ? '<i>' + a + '</i><i>' + c + '</i>' : '<i>' + c + '</i><i>' + a + '</i>') + '</span></span>';
         } else html += escHtml(c);
       }
       el.innerHTML = html;
