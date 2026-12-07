@@ -83,9 +83,11 @@
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: var(--card-gap) !important;
     }
-    /* Узкие телефоны (< 390px): карточки уже — плашка «Успей забрать» уходит вниз фото,
-       чтобы не наезжать на «Новинку», а капсула «− N +» становится компактнее */
-    @media (max-width: 389px) {
+    /* Узкие телефоны: при масштабе страницы 0.8 ширина в CSS = ширина экрана × 1.25,
+       поэтому ≤ 419px — это экраны до ~335pt (телефоны 320pt дают 400px; 360pt — уже 450px, там всё помещается).
+       Карточки уже — плашка «Успей забрать» уходит вниз фото, чтобы не наезжать на «Новинку»,
+       а капсула «− N +» становится компактнее */
+    @media (max-width: 419px) {
       #products-grid [data-hurrybadge] { top: auto !important; bottom: 8px !important; }
       #products-grid .card-btn-zone > div { gap: 2px !important; padding: 3px !important; }
       #products-grid .card-btn-zone > div > button, #products-grid .card-btn-zone > div > [data-qlim] { width: 24px !important; height: 24px !important; }
@@ -167,6 +169,20 @@
     .cat-inner-border { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.3); pointer-events: none; z-index: 3; }
     /* Категории: в ряд кружки с иконками; выбранная раскрывается в янтарную капсулу с названием.
        Янтарный фон, блик и свечение — у самой капсулы (отдельной бегущей плашки нет). */
+    /* Липкая лента: заголовок «КАТЕГОРИИ» уезжает, ряд кружков остаётся под верхним краем.
+       --cat-off — расстояние от верха блока до верха кружков (ставит JS); стекло — ::before, без сдвигов раскладки. */
+    .cat-sticky { position: sticky; z-index: 30; top: calc(var(--safe-top, 0px) + 8px - var(--cat-off, 47px)); }
+    .cat-sticky::before {
+      content: ''; position: absolute; left: 50%; width: 100vw; transform: translateX(-50%); z-index: -1; pointer-events: none;
+      top: calc(var(--cat-off, 47px) - 8px - var(--safe-top, 0px)); height: calc(var(--safe-top, 0px) + 72px);
+      background: linear-gradient(180deg, rgba(255,251,246,.78), rgba(253,239,226,.66));
+      -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+      box-shadow: inset 0 -.5px 0 rgba(61,31,10,.10), 0 8px 22px -10px rgba(45,21,5,.22);
+      opacity: 0; transition: opacity .22s ease;
+    }
+    .cat-sticky.stuck::before { opacity: 1; }
+    .cat-sticky > h3 { transition: opacity .18s ease; }
+    .cat-sticky.stuck > h3 { opacity: 0; }   /* при вырезе экрана сверху заголовок оказался бы под стеклом */
     .cat-row.cs-on { gap: 10px; }
     .cat-row.cs-on .cat-label { flex-shrink: 0; transition: color .2s ease, opacity .24s ease .14s; }
     /* невыбранные — кружок с иконкой; название остаётся в разметке (для чтения с экрана), но скрыто */
@@ -427,8 +443,10 @@
      </div>
     </div>
 
+    <!-- Категории + товары: лента категорий прилипает к верху, пока листаются товары -->
+    <div class="cat-zone">
     <!-- Categories -->
-    <div class="pb-0" style="padding-top:9px;">
+    <div class="pb-0 cat-sticky" id="cat-sticky" style="padding-top:9px;">
      <h3 class="font-montserrat font-bold text-coffee mb-3" style="padding-left:16px;font-size:18px;line-height:1.2;">КАТЕГОРИИ</h3>
      <div class="overflow-x-auto hide-scrollbar" style="width:100vw;position:relative;left:50%;transform:translateX(-50%);">
       <div class="cat-row flex gap-4 w-min" style="padding:4px 16px 18px;">
@@ -448,6 +466,7 @@
     <div class="pb-4" style="padding-top:11px;padding-left:var(--app-px,14px);padding-right:var(--app-px,14px);">
      <h3 id="products-section-title" class="font-montserrat font-bold text-coffee mb-4" style="font-size:18px;line-height:1.2;">РЕКОМЕНДУЕМЫЕ</h3>
      <div id="products-grid" class="grid grid-cols-2" style="gap:var(--card-gap,13px);"></div>
+    </div>
     </div>
 
     <!-- Низ главной: о пекарне, ценности, отзывы (карусель), контакты, финал -->
@@ -2778,15 +2797,12 @@
           label.classList.toggle('text-white', isActive);
           label.classList.toggle('text-coffee', !isActive);
         }
-        if (isActive && iconWrap) {
-          iconWrap.classList.remove('pop');
-          void iconWrap.offsetWidth;
-          iconWrap.classList.add('pop');
-        }
+        if (isActive && iconWrap) _catLive(iconWrap, category);
       });
       _catSlide(true);   // сначала замер итоговой раскладки, потом анимации ширины
       _catMorph(_cw0);
       renderProducts(true);
+      _catToProducts();
     }
 
     // ── Категории — кружки-иконки; выбранная раскрывается в капсулу с названием ──
@@ -2818,6 +2834,57 @@
       // offsetLeft/offsetWidth — итоговая раскладка (анимации ширины запускаются после этого замера)
       if (sc && btn) sc.scrollTo({ left: btn.offsetLeft + btn.offsetWidth / 2 - sc.clientWidth / 2, behavior: _rnReduce ? 'auto' : 'smooth' });
     }
+
+    // «Живая» иконка выбранной категории: у каждой своё короткое движение (только transform картинки)
+    var CAT_LIVE = {
+      all:      { o: '50% 50%', k: [{ transform: 'scale(1) rotate(0)', filter: 'brightness(1)' }, { transform: 'scale(1.28) rotate(45deg)', filter: 'brightness(1.35)', offset: .35 }, { transform: 'scale(.94) rotate(80deg)', filter: 'brightness(1.1)', offset: .7 }, { transform: 'scale(1) rotate(90deg)', filter: 'brightness(1)' }], d: 620 },
+      buns:     { o: '50% 100%', k: [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-5px) rotate(-5deg)', offset: .3 }, { transform: 'translateY(-3px) rotate(4deg)', offset: .6 }, { transform: 'translateY(0) rotate(0)' }], d: 640 },
+      bread:    { o: '50% 90%', k: [{ transform: 'rotate(0)' }, { transform: 'rotate(-10deg)', offset: .25 }, { transform: 'rotate(7deg)', offset: .5 }, { transform: 'rotate(-3deg)', offset: .75 }, { transform: 'rotate(0)' }], d: 700 },
+      pies:     { o: '50% 100%', k: [{ transform: 'scale(1,1)' }, { transform: 'scale(1.14,.84)', offset: .25 }, { transform: 'scale(.92,1.1) translateY(-4px)', offset: .5 }, { transform: 'scale(1.04,.97)', offset: .75 }, { transform: 'scale(1,1)' }], d: 600 },
+      cakes:    { o: '50% 100%', k: [{ transform: 'skewX(0)' }, { transform: 'skewX(-9deg)', offset: .2 }, { transform: 'skewX(7deg)', offset: .45 }, { transform: 'skewX(-3deg)', offset: .7 }, { transform: 'skewX(0)' }], d: 640 },
+      pastries: { o: '50% 60%', k: [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-6px) rotate(-14deg)', offset: .35 }, { transform: 'translateY(0) rotate(6deg)', offset: .7 }, { transform: 'translateY(0) rotate(0)' }], d: 600 },
+      pizza:    { o: '50% 50%', k: [{ transform: 'rotate(0)' }, { transform: 'rotate(-20deg)', offset: .2 }, { transform: 'rotate(360deg)' }], d: 720, e: 'cubic-bezier(.4,0,.2,1)' },
+      desserts: { o: '50% 100%', k: [{ transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(0) scale(1.1,.88)', offset: .15 }, { transform: 'translateY(-9px) scale(.94,1.08)', offset: .45 }, { transform: 'translateY(0) scale(1.08,.92)', offset: .75 }, { transform: 'translateY(0) scale(1,1)' }], d: 640 }
+    };
+    function _catLive(wrap, cat) {
+      var img = wrap.querySelector('img'), m = CAT_LIVE[cat];
+      if (_rnReduce || !img || !m || !img.animate) {
+        wrap.classList.remove('pop'); void wrap.offsetWidth; if (!_rnReduce) wrap.classList.add('pop');
+        return;
+      }
+      img.getAnimations().forEach(function (a) { a.cancel(); });
+      img.style.transformOrigin = m.o;
+      img.animate(m.k, { duration: m.d, easing: m.e || 'ease-in-out', delay: 120 });
+    }
+
+    // ── Липкая лента категорий ──
+    function _catStickyInit() {
+      var box = document.getElementById('cat-sticky'), main = document.getElementById('screen-main');
+      if (!box || !main) return;
+      var sc = box.querySelector('.overflow-x-auto');
+      var measure = function () { if (sc && sc.offsetTop) box.style.setProperty('--cat-off', (sc.offsetTop + 4) + 'px'); };
+      var raf = 0, check = function () {
+        raf = 0;
+        // прилипла, если верх блока стоит ровно на своём sticky-отступе (не ниже — ещё не доехала, не выше — товары кончились)
+        var top = parseFloat(getComputedStyle(box).top) || 0;
+        var on = main.scrollTop > 0 && Math.abs(box.getBoundingClientRect().top - main.getBoundingClientRect().top - top) < 1;
+        box.classList.toggle('stuck', on);
+      };
+      measure();
+      main.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
+      window.addEventListener('resize', function () { measure(); check(); });
+      check();
+    }
+    // Смена категории в прилипшей ленте — товары новой категории сразу под лентой
+    function _catToProducts() {
+      var box = document.getElementById('cat-sticky'), main = document.getElementById('screen-main');
+      var title = document.getElementById('products-section-title');
+      if (!box || !main || !title || !box.classList.contains('stuck')) return;
+      var bar = box.querySelector('.cat-pill'); if (!bar) return;
+      var gap = title.getBoundingClientRect().top - (bar.getBoundingClientRect().bottom + 22);
+      if (gap < 0) main.scrollTo({ top: main.scrollTop + gap, behavior: _rnReduce ? 'auto' : 'smooth' });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _catStickyInit); else _catStickyInit();
 
     function renderProducts(animate = false) {
       let filtered;
