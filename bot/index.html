@@ -26,12 +26,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/styles.css" integrity="sha256-Q29Uz3EMpqZWap5IAUbr0b6dOZWI+BZH8jj7NZaMcm0=" crossorigin="anonymous">
+  <link rel="stylesheet" href="/styles.css" integrity="sha256-nnMFcnU//gS5/eJua+wcvvI6Qyz+cBM7gpXWs814/9A=" crossorigin="anonymous">
   <link rel="stylesheet" href="/fonts/fonts.css">
   <script src="/vendor/qrcode.min.js" defer></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; }
+    html, body { height: 100%; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; }
     body::before {
       content: '';
       position: fixed;
@@ -169,6 +169,9 @@
     .cat-inner-border { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.3); pointer-events: none; z-index: 3; }
     /* Категории: в ряд кружки с иконками; выбранная раскрывается в янтарную капсулу с названием.
        Янтарный фон, блик и свечение — у самой капсулы (отдельной бегущей плашки нет). */
+    /* Заголовки разделов главной: не капсом, а с заглавной буквы (тексты в разметке и JS — капсом) */
+    #screen-main h3.font-montserrat, #screen-main .mf-h { text-transform: lowercase; letter-spacing: 0 !important; font-size: 23px !important; font-weight: 800 !important; }
+    #screen-main h3.font-montserrat::first-letter, #screen-main .mf-h::first-letter { text-transform: uppercase; }
     .cat-row.cs-on { gap: 10px; }
     /* размеры кнопок категорий: капсула 64px, белый кружок 54px, иконка 42px */
     .cat-row .cat-pill { height: 64px; }
@@ -340,6 +343,8 @@
        </button>
        <!-- Выбор точки — выпадающее меню, как в iOS -->
        <div class="mh-menu" id="mh-loc-menu" role="menu" aria-label="Точки самовывоза">
+        <i class="mh-menu-g" aria-hidden="true"></i>
+        <div class="mh-menu-c">
         <span class="mh-menu-h">Точки самовывоза</span>
         <button type="button" class="mh-menu-i on" role="menuitemradio" aria-checked="true" data-action="locMenu">
          <svg class="mh-menu-ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -351,6 +356,7 @@
          <span class="mh-menu-t"><b>Маршрут</b></span>
          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
         </button>
+        </div>
        </div>
       </div>
      </div>
@@ -507,23 +513,23 @@
 
    <!-- Корзина и окно оформления: минималистичный стиль (тёплый белый, без карточек и теней) -->
    <style>
-    #screen-cart,.co-sheet{--mc-ink:#22150b;--mc-mut:#a39282;--mc-sub:#7d6a57;--mc-tile:#F3EDE5;--mc-line:#EFE8DF;--mc-goldi:#9A7A16;font-family:'Montserrat',sans-serif;color:var(--mc-ink)}
+    #screen-cart,.co-sheet{--mc-ink:#22150b;--mc-mut:#a39282;--mc-sub:#7d6a57;--mc-tile:#F3EDE5;--mc-line:#EFE8DF;--mc-goldi:#9A7A16;font-family:'Nunito',sans-serif;color:var(--mc-ink)}
     .mc-num{font-variant-numeric:lining-nums tabular-nums}
-    .ce-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:min(320px,100%);height:58px;margin-top:28px;border:none;border-radius:30px;background:linear-gradient(180deg,#F3C443,#E3AE2C);color:#22150b;font:700 17px 'Montserrat',sans-serif;box-shadow:0 10px 22px rgba(201,150,30,.28),inset 0 1px 0 rgba(255,255,255,.45);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .ce-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:min(320px,100%);height:58px;margin-top:28px;border:none;border-radius:30px;background:linear-gradient(180deg,#F3C443,#E3AE2C);color:#22150b;font:700 17px 'Nunito',sans-serif;box-shadow:0 10px 22px rgba(201,150,30,.28),inset 0 1px 0 rgba(255,255,255,.45);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .ce-btn:active{transform:scale(.98)}
-    .ce-sec{display:flex;align-items:center;gap:14px;font:700 12px/1 'Montserrat',sans-serif;letter-spacing:3.5px;color:#7d6a57;text-transform:uppercase;white-space:nowrap}
+    .ce-sec{display:flex;align-items:center;gap:14px;font:700 12px/1 'Nunito',sans-serif;letter-spacing:3.5px;color:#7d6a57;text-transform:uppercase;white-space:nowrap}
     .ce-sec i{flex:1;height:1px;background:rgba(122,82,40,.2)}
     .ce-card{display:flex;align-items:center;gap:16px;margin-top:22px;padding:14px;border-radius:24px;background:#fff;box-shadow:0 10px 28px rgba(45,21,5,.07),0 1px 3px rgba(45,21,5,.05)}
     .ce-img{flex:none;width:104px;height:92px;border-radius:18px;overflow:hidden;background:#F2E8D8;display:flex;align-items:center;justify-content:center;font-size:2.4rem}
     .ce-img img{width:100%;height:100%;object-fit:cover}
-    .ce-rep{flex:none;align-self:flex-end;height:44px;padding:0 20px;border-radius:22px;border:1.5px solid #D9B23A;background:#FFF8E4;color:#B8901F;font:700 15px 'Montserrat',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .ce-rep{flex:none;align-self:flex-end;height:44px;padding:0 20px;border-radius:22px;border:1.5px solid #D9B23A;background:#FFF8E4;color:#B8901F;font:700 15px 'Nunito',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .mc-hd{flex-shrink:0;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:max(var(--safe-top,12px),22px) 22px 2px}
     .mc-hd b{text-align:center;font:700 32px/1.1 'Playfair Display',serif;letter-spacing:0}
     .mc-ib{width:44px;height:44px;padding:0;border:none;background:none;color:var(--mc-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .mc-scroll{flex:1 1 0%;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 32px 16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
     .mc-h2{font-size:23px;font-weight:600;letter-spacing:-.01em;margin:20px 0 16px}
     #cart-items-full{display:flex;flex-direction:column;gap:12px;padding:14px 0 2px}
-    .cc-del{position:absolute;inset:0;border-radius:24px;background:#D9534F;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-right:24px;color:#fff;font:600 13px 'Montserrat',sans-serif;opacity:0}
+    .cc-del{position:absolute;inset:0;border-radius:24px;background:#D9534F;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-right:24px;color:#fff;font:600 13px 'Nunito',sans-serif;opacity:0}
     .cart-card{position:relative;display:flex;align-items:stretch;gap:16px;padding:12px;border-radius:24px;background:#fff;box-shadow:0 6px 20px rgba(45,21,5,.06),0 0 0 1px var(--mc-line);touch-action:pan-y}
     .cart-card .mc-ph{background:#F6F2EC;border-radius:18px}
     .cart-card .mc-t{display:flex;flex-direction:column;padding:4px 30px 0 0}
@@ -533,7 +539,7 @@
     .cart-card .mc-q button.pl{background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;box-shadow:0 4px 10px rgba(236,159,26,.3)}
     .cc-more{position:absolute;top:6px;right:6px;width:40px;height:36px;padding:0;border:none;background:none;color:#9C8B7A;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .cc-menu{position:absolute;top:40px;right:10px;z-index:5;padding:6px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(45,21,5,.16),0 0 0 1px var(--mc-line)}
-    .cc-menu button{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border:none;border-radius:12px;background:none;color:#B5473F;font:600 15px 'Montserrat',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .cc-menu button{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border:none;border-radius:12px;background:none;color:#B5473F;font:600 15px 'Nunito',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .cc-menu button:active{background:#FBEDEA}
     .mc-ph{width:96px;height:96px;border-radius:24px;overflow:hidden;background:var(--mc-tile);flex-shrink:0;display:flex;align-items:center;justify-content:center}
     .mc-ph img{width:100%;height:100%;object-fit:cover}
@@ -543,7 +549,7 @@
     .mc-p{font-size:21px;font-weight:600;margin-top:7px;white-space:nowrap}
     .mc-q{display:flex;align-items:center;gap:10px;flex-shrink:0;font-size:16px;font-weight:600}
     .mc-q span{min-width:16px;text-align:center}
-    .mc-q button{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid #DED3C5;background:none;color:var(--mc-sub);font:500 18px/1 'Montserrat',sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .mc-q button{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid #DED3C5;background:none;color:var(--mc-sub);font:500 18px/1 'Nunito',sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .mc-q button.pl{background:var(--mc-ink);border-color:var(--mc-ink);color:#fff}
     .mc-foot{flex-shrink:0;padding:22px 32px max(env(safe-area-inset-bottom,0px),24px);background:#fff;border-radius:32px 32px 0 0;box-shadow:0 -10px 30px rgba(45,21,5,.07),0 -1px 0 var(--mc-line)}
     .mc-row{display:flex;align-items:center;gap:16px}
@@ -571,11 +577,11 @@
     #cart-summary .cs-row.cs-save b{color:#B5473F}
     .mc-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:17px;font-weight:600}
     .mc-tot b{font-size:31px;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
-    .mc-btn,.co-btn{width:100%;height:66px;border:none;border-radius:999px;background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff;font:600 17px 'Montserrat',sans-serif;box-shadow:0 12px 24px rgba(236,159,26,.28);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+    .mc-btn,.co-btn{width:100%;height:66px;border:none;border-radius:999px;background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff;font:600 17px 'Nunito',sans-serif;box-shadow:0 12px 24px rgba(236,159,26,.28);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
     .mc-btn:active,.co-btn:active{transform:scale(.98)}
     .mc-btn{margin-top:18px}
     .ct-seg{display:flex;gap:4px;padding:4px;margin:20px 0 6px;border-radius:999px;background:#F3EDE5}
-    .ct-seg button{flex:1;height:46px;border:none;border-radius:999px;background:none;color:var(--mc-sub);font:600 15px 'Montserrat',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+    .ct-seg button{flex:1;height:46px;border:none;border-radius:999px;background:none;color:var(--mc-sub);font:600 15px 'Nunito',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
     .ct-seg button.on{background:#fff;color:var(--mc-ink);box-shadow:0 2px 8px rgba(45,21,5,.08)}
     .ct-seg i{font-style:normal;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:rgba(201,162,39,.16);color:#9A7A16;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
     .ct-seg button.on i{background:#C9A227;color:#fff}
@@ -596,21 +602,21 @@
     .co-x{width:38px;height:38px;padding:0;border:none;border-radius:50%;background:var(--mc-tile);color:#5e4d3d;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .co-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 32px 6px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
     .co-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--mc-tile);margin-top:20px}
-    .co-seg button{border:none;background:none;padding:13px 0;border-radius:999px;font:600 15px 'Montserrat',sans-serif;color:var(--mc-sub);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,box-shadow .2s,color .2s}
+    .co-seg button{border:none;background:none;padding:13px 0;border-radius:999px;font:600 15px 'Nunito',sans-serif;color:var(--mc-sub);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,box-shadow .2s,color .2s}
     .co-seg button.on{background:#fff;color:var(--mc-ink);box-shadow:0 2px 8px rgba(61,31,10,.08)}
     .co-seg small{font-size:12px;font-weight:600;color:var(--mc-goldi)}
     .co-lbl{display:block;font-size:13px;font-weight:500;color:var(--mc-mut);margin-top:20px}
-    .co-in{display:block;width:100%;margin:0;border:none;border-bottom:1.5px solid var(--mc-line);border-radius:0;background:none;outline:none;padding:9px 0 11px;font:600 18px 'Montserrat',sans-serif;color:var(--mc-ink);transition:border-color .15s;-webkit-appearance:none;appearance:none}
+    .co-in{display:block;width:100%;margin:0;border:none;border-bottom:1.5px solid var(--mc-line);border-radius:0;background:none;outline:none;padding:9px 0 11px;font:600 18px 'Nunito',sans-serif;color:var(--mc-ink);transition:border-color .15s;-webkit-appearance:none;appearance:none}
     .co-in:focus{border-bottom-color:var(--mc-ink)}
     .co-in::placeholder{color:#CDBFAE;font-weight:500}
     .co-err .co-in{border-bottom-color:#D27A72}
     textarea.co-in{resize:none;font-size:16px;line-height:1.4}
     .co-two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
     .co-four{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-    .co-lnk{border:none;background:none;padding:0;font:600 13px 'Montserrat',sans-serif;color:var(--mc-goldi);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .co-lnk{border:none;background:none;padding:0;font:600 13px 'Nunito',sans-serif;color:var(--mc-goldi);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .co-errt{display:none;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#B5473F;margin-top:6px}
     .co-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-    .co-chips button{border:none;border-radius:16px;background:var(--mc-tile);padding:11px 0;font:600 15px 'Montserrat',sans-serif;color:#5e4d3d;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+    .co-chips button{border:none;border-radius:16px;background:var(--mc-tile);padding:11px 0;font:600 15px 'Nunito',sans-serif;color:#5e4d3d;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
     .co-chips button small{display:block;font-size:11px;font-weight:500;color:var(--mc-mut);margin-top:2px}
     .co-chips button.on{background:var(--mc-ink);color:#fff}
     .co-chips button.on small{color:#E3B23C}
@@ -666,14 +672,14 @@
     .co-info .co-hint{margin:0;font-size:13.5px;line-height:1.35;color:#3d2a1a;gap:12px}
     .co-info .co-hint+.co-hint{border-left:1px solid #E6D8C7;padding-left:18px;margin-left:12px}
     .co-dot{width:8px;height:8px;border-radius:50%;background:#3FA66B;flex-shrink:0;align-self:flex-start;margin-top:6px}
-    .co-saved{width:100%;display:flex;align-items:center;gap:16px;margin-top:20px;padding:12px 16px 12px 12px;border:none;border-radius:22px;background:#F6ECE1;text-align:left;font-family:'Montserrat',sans-serif;color:#22150b;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+    .co-saved{width:100%;display:flex;align-items:center;gap:16px;margin-top:20px;padding:12px 16px 12px 12px;border:none;border-radius:22px;background:#F6ECE1;text-align:left;font-family:'Nunito',sans-serif;color:#22150b;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
     .co-saved:active{transform:scale(.98)}
     .co-saved .mc-tile{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#FFF9F2,#F1E3D3);color:#B8862B;box-shadow:0 2px 6px rgba(61,31,10,.06)}
     .co-sv-t{flex:1;min-width:0}
     .co-sv-t b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .co-sv-t small{display:block;font-size:13px;font-weight:500;color:#7d6a57;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .co-edit{flex-shrink:0;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:#B8862B}
-        .co-note{width:100%;align-items:center;gap:14px;height:56px;margin-top:20px;padding:0 20px;border:none;border-radius:999px;background:#F3E8DC;font:500 16px 'Montserrat',sans-serif;color:#3d2a1a;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+        .co-note{width:100%;align-items:center;gap:14px;height:56px;margin-top:20px;padding:0 20px;border:none;border-radius:999px;background:#F3E8DC;font:500 16px 'Nunito',sans-serif;color:#3d2a1a;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .co-foot{border-top:1px solid #EADDCD;margin:0 32px;padding:14px 0 max(env(safe-area-inset-bottom,0px),20px)}
     .co-fbar{display:flex;align-items:center;gap:14px}
     .co-ftot{flex-shrink:0;padding-right:14px;border-right:1px solid #E6D8C7}
@@ -714,7 +720,7 @@
      <div id="cart-empty-full" style="display:none;flex-direction:column;align-items:center;text-align:center;padding:0 0 8px;">
       <img src="/images/cart-empty.webp" alt="" width="851" height="470" style="display:block;width:calc(100% + 64px);max-width:520px;height:auto;margin:0 -32px;">
       <h2 style="font:700 32px/1.15 'Playfair Display',serif;color:#22150b;margin:14px 0 0;letter-spacing:-.2px;">В корзине пока пусто</h2>
-      <p style="font:500 17px/1.45 'Montserrat',sans-serif;color:#7d6a57;margin:12px 0 0;">Добавьте любимую выпечку<br>и соберите свой заказ</p>
+      <p style="font:500 17px/1.45 'Nunito',sans-serif;color:#7d6a57;margin:12px 0 0;">Добавьте любимую выпечку<br>и соберите свой заказ</p>
       <button type="button" class="ce-btn" data-action="showScreen" data-arg="main">Перейти к меню<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none;"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div id="cart-last-order" style="display:none;width:100%;max-width:440px;margin-top:34px;text-align:left;"></div>
      </div>
@@ -753,9 +759,9 @@
      <div id="cart-delivery-cost-row" style="display:none;"></div>
     </div>
     <!-- «Удалено · Вернуть» после удаления товара -->
-    <div id="cart-undo" style="display:none;position:absolute;left:24px;right:24px;bottom:calc(max(env(safe-area-inset-bottom,0px),12px) + 12px);z-index:30;align-items:center;gap:10px;padding:12px 8px 12px 18px;border-radius:999px;background:#22150b;color:#fff;font:500 16px 'Montserrat',sans-serif;box-shadow:0 10px 28px rgba(34,21,11,.25);">
+    <div id="cart-undo" style="display:none;position:absolute;left:24px;right:24px;bottom:calc(max(env(safe-area-inset-bottom,0px),12px) + 12px);z-index:30;align-items:center;gap:10px;padding:12px 8px 12px 18px;border-radius:999px;background:#22150b;color:#fff;font:500 16px 'Nunito',sans-serif;box-shadow:0 10px 28px rgba(34,21,11,.25);">
      <span id="cart-undo-text" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Удалено</span>
-     <button type="button" onclick="undoRemove()" style="flex-shrink:0;height:34px;padding:0 16px;border:none;border-radius:999px;background:#C9A227;color:#fff;font:700 14px 'Montserrat',sans-serif;cursor:pointer;">Вернуть</button>
+     <button type="button" onclick="undoRemove()" style="flex-shrink:0;height:34px;padding:0 16px;border:none;border-radius:999px;background:#C9A227;color:#fff;font:700 14px 'Nunito',sans-serif;cursor:pointer;">Вернуть</button>
     </div>
    </div>
 
@@ -920,7 +926,7 @@
      <div style="position:absolute;bottom:14px;left:16px;right:16px;">
       <h2 id="detail-card-name" style="margin:0;color:#fff;font-family:'Playfair Display',serif;font-size:clamp(18px,5.5vw,26px);font-weight:700;line-height:1.2;text-shadow:0 2px 8px rgba(0,0,0,0.4);"></h2>
       <div id="detail-card-weight-wrap" style="margin-top:8px;display:none;">
-       <span id="detail-card-weight" style="display:inline-block;background:#C9A227;color:#fff;font-size:12px;font-weight:700;font-family:'Montserrat',sans-serif;padding:4px 12px;border-radius:99px;letter-spacing:0.02em;"></span>
+       <span id="detail-card-weight" style="display:inline-block;background:#C9A227;color:#fff;font-size:12px;font-weight:700;font-family:'Nunito',sans-serif;padding:4px 12px;border-radius:99px;letter-spacing:0.02em;"></span>
       </div>
      </div>
     </div>
@@ -931,22 +937,22 @@
      <!-- КБЖУ -->
      <div style="display:flex;align-items:center;background:rgba(245,230,211,0.75);border:1.5px solid rgba(212,165,116,0.25);border-radius:50px;padding:10px 14px;margin-bottom:16px;">
       <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
-       <span id="detail-calories" style="font-size:22px;font-weight:800;color:#C9A227;line-height:1;font-family:'Montserrat',sans-serif;">0</span>
+       <span id="detail-calories" style="font-size:22px;font-weight:800;color:#C9A227;line-height:1;font-family:'Nunito',sans-serif;">0</span>
        <span style="font-size:11px;color:rgba(107,68,35,0.55);margin-top:4px;">ккал</span>
       </div>
       <div style="width:1px;height:32px;background:rgba(212,165,116,0.3);flex-shrink:0;"></div>
       <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
-       <span id="detail-protein" style="font-size:22px;font-weight:800;color:#C9A227;line-height:1;font-family:'Montserrat',sans-serif;">0</span>
+       <span id="detail-protein" style="font-size:22px;font-weight:800;color:#C9A227;line-height:1;font-family:'Nunito',sans-serif;">0</span>
        <span style="font-size:11px;color:rgba(107,68,35,0.55);margin-top:4px;">белки</span>
       </div>
       <div style="width:1px;height:32px;background:rgba(212,165,116,0.3);flex-shrink:0;"></div>
       <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
-       <span id="detail-fat" style="font-size:22px;font-weight:800;color:#C9A227;line-height:1;font-family:'Montserrat',sans-serif;">0</span>
+       <span id="detail-fat" style="font-size:22px;font-weight:800;color:#C9A227;line-height:1;font-family:'Nunito',sans-serif;">0</span>
        <span style="font-size:11px;color:rgba(107,68,35,0.55);margin-top:4px;">жиры</span>
       </div>
       <div style="width:1px;height:32px;background:rgba(212,165,116,0.3);flex-shrink:0;"></div>
       <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
-       <span id="detail-carbs" style="font-size:22px;font-weight:800;color:#C9A227;line-height:1;font-family:'Montserrat',sans-serif;">0</span>
+       <span id="detail-carbs" style="font-size:22px;font-weight:800;color:#C9A227;line-height:1;font-family:'Nunito',sans-serif;">0</span>
        <span style="font-size:11px;color:rgba(107,68,35,0.55);margin-top:4px;">углев.</span>
       </div>
      </div>
@@ -989,8 +995,8 @@
      </div>
      <!-- Состояние "нет в наличии" — показывается вместо кнопки -->
      <div id="detail-oos-wrap" style="display:none;width:100%;background:rgba(0,0,0,0.05);border-radius:50px;padding:16px 24px;align-items:center;justify-content:space-between;">
-      <span style="font-size:14px;font-weight:700;color:#aaa;font-family:'Montserrat',sans-serif;pointer-events:none;">Товар закончился 🔥</span>
-      <span id="detail-oos-price" style="font-size:17px;font-weight:700;color:#aaa;font-family:'Montserrat',sans-serif;pointer-events:none;"></span>
+      <span style="font-size:14px;font-weight:700;color:#aaa;font-family:'Nunito',sans-serif;pointer-events:none;">Товар закончился 🔥</span>
+      <span id="detail-oos-price" style="font-size:17px;font-weight:700;color:#aaa;font-family:'Nunito',sans-serif;pointer-events:none;"></span>
      </div>
     </div>
 
@@ -998,7 +1004,7 @@
 
   <!-- Карточки товаров: листаются вбок, соседние выглядывают по краям -->
   <style>
-   #pdeck{position:fixed;inset:0;z-index:70;display:none;background:rgba(253,239,226,.28);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);font-family:'Montserrat',sans-serif;color:#22150b;overscroll-behavior:contain}
+   #pdeck{position:fixed;inset:0;z-index:70;display:none;background:rgba(253,239,226,.28);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);font-family:'Nunito',sans-serif;color:#22150b;overscroll-behavior:contain}
    #pdeck.pd-on{animation:pdFade .24s ease-out both}
    #pdeck.pd-off{animation:pdFade .2s ease-in reverse both}
    #pdeck.pd-on .pd-stage{animation:pdRise .34s cubic-bezier(.2,.8,.2,1) both}
@@ -1027,12 +1033,12 @@
    .pd-kick i{width:30px;height:1.5px;background:#E0A63A}
    .pd-hd{display:flex;align-items:flex-start;gap:12px;margin-top:10px}
    .pd-hd h2{flex:1;min-width:0;font:700 30px/1.08 'Playfair Display',serif;margin:0;color:#fff}
-   .pd-price{flex-shrink:0;margin-top:2px;background:rgba(0,0,0,.26);color:#fff;border-radius:999px;padding:9px 15px;font:700 16px/1 'Montserrat',sans-serif;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+   .pd-price{flex-shrink:0;margin-top:2px;background:rgba(0,0,0,.26);color:#fff;border-radius:999px;padding:9px 15px;font:700 16px/1 'Nunito',sans-serif;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
    .pd-price .icon{width:.8em;height:.8em}
    .pd-desc{font-size:15px;line-height:1.5;color:rgba(255,255,255,.7);margin:12px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
    .pd-card.pd-more .pd-desc{display:block}
    .pd-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-   .pd-tags>span,.pd-tags>button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;font:600 13.5px 'Montserrat',sans-serif;white-space:nowrap;cursor:default;-webkit-tap-highlight-color:transparent}
+   .pd-tags>span,.pd-tags>button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;font:600 13.5px 'Nunito',sans-serif;white-space:nowrap;cursor:default;-webkit-tap-highlight-color:transparent}
    .pd-tags>button{cursor:pointer;touch-action:manipulation}
    .pd-tags>button.on{background:#FFFBF6;color:#22150b}
    .pd-tags .pd-mb svg{transition:transform .25s}
@@ -1040,14 +1046,14 @@
    /* кофе: объём и добавки прямо в карточке (доплаты = COFFEE_ADDONS в bot/index.js) */
    .pd-card.pd-cof .pd-sh{background:linear-gradient(180deg,rgba(var(--pd-c),0) 18%,rgba(var(--pd-c),.6) 32%,rgba(var(--pd-c),.93) 44%,rgb(var(--pd-c)) 54%)}
    .pd-card.pd-cof .pd-desc{-webkit-line-clamp:2}
-   .pd-cfh{margin:16px 0 8px;font:600 11px 'Montserrat',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+   .pd-cfh{margin:16px 0 8px;font:600 11px 'Nunito',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
    .pd-tags.pd-opt{margin-top:0}
    .pd-tags>button small{font-size:11.5px;font-weight:600;opacity:.65}
    .pd-tags>button img{width:22px;height:22px;border-radius:50%;object-fit:cover;margin-left:-7px}
    .pd-tags>button .pd-em{font-size:16px;margin-left:-5px}
    .pd-x2{display:none;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.16)}
    .pd-card.pd-more .pd-x2{display:block;animation:pdFade .3s ease-out}
-   .pd-x2 h4{margin:0 0 6px;font:700 13px 'Montserrat',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+   .pd-x2 h4{margin:0 0 6px;font:700 13px 'Nunito',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6)}
    .pd-x2 p{margin:0;font-size:14px;line-height:1.55;color:rgba(255,255,255,.85)}
    .pd-x2 h4:not(:first-child){margin-top:16px}
    .pd-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -1061,8 +1067,8 @@
    .pd-step{display:flex;align-items:center;gap:4px;flex-shrink:0}
    .pd-step button{width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    .pd-step button:disabled{opacity:.35}
-   .pd-step span{min-width:28px;text-align:center;font:700 19px 'Montserrat',sans-serif;color:#fff}
-   .pd-add{flex:1;min-width:0;height:56px;border:none;border-radius:999px;background:#FFFBF6;color:#22150b;font:700 16px 'Montserrat',sans-serif;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 10px 24px rgba(0,0,0,.2);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .pd-step span{min-width:28px;text-align:center;font:700 19px 'Nunito',sans-serif;color:#fff}
+   .pd-add{flex:1;min-width:0;height:56px;border:none;border-radius:999px;background:#FFFBF6;color:#22150b;font:700 16px 'Nunito',sans-serif;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 10px 24px rgba(0,0,0,.2);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    .pd-foot>.pd-add{width:100%}
    .pd-add:active{transform:scale(.98)}
    .pd-oos{height:56px;border-radius:999px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.75);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center}
@@ -1081,7 +1087,7 @@
   <!-- Toast -->
   <!-- Оповещение: тёмная капсула снизу; ошибка / подсказка / скопировано -->
   <style>
-   #toast{position:fixed;left:16px;right:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 100px);z-index:90;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;background:rgba(42,26,14,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:28px;box-shadow:0 12px 30px rgba(20,10,2,.3);font:600 14px/1.35 'Montserrat',sans-serif;color:#FFF7EC;pointer-events:none;opacity:0;transform:translateY(16px) scale(.98);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+   #toast{position:fixed;left:16px;right:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 100px);z-index:90;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;background:rgba(42,26,14,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:28px;box-shadow:0 12px 30px rgba(20,10,2,.3);font:600 14px/1.35 'Nunito',sans-serif;color:#FFF7EC;pointer-events:none;opacity:0;transform:translateY(16px) scale(.98);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
    #toast.tz-on{opacity:1;transform:none}
    #toast-icon{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:#E0674B}
    #toast.tz-info #toast-icon{background:linear-gradient(90deg,#EC9F1A,#F5B83A)}
@@ -1128,7 +1134,7 @@
    .tabbar{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 4px);z-index:55;transform:translateX(-50%);display:none;
      padding:5px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.44),rgba(255,251,246,.3));-webkit-backdrop-filter:blur(7px) saturate(1.6) brightness(1.05);backdrop-filter:blur(7px) saturate(1.6) brightness(1.05);
      box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 14px rgba(255,255,255,.35),0 0 0 .5px rgba(61,31,10,.10),0 12px 32px rgba(45,21,5,.16),0 2px 6px rgba(45,21,5,.07);
-     font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Montserrat',system-ui,sans-serif}
+     font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Nunito',system-ui,sans-serif}
    /* «жидкое стекло»: световой кант по краю — ярче сверху-слева и снизу-справа */
    .tabbar::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:3;
      background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.15) 32%,rgba(255,255,255,0) 50%,rgba(255,255,255,.2) 70%,rgba(255,255,255,.85));
@@ -1153,7 +1159,7 @@
    /* Шторка с кодом */
    .qr-sheet-bg{position:fixed;inset:0;z-index:70;background:rgba(24,14,6,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
    .qr-sheet-bg.on{opacity:1;pointer-events:auto}
-   .qr-sheet{position:fixed;left:50%;top:50%;z-index:71;width:min(380px,calc(100vw - 40px));transform:translate(-50%,-46%) scale(.94);opacity:0;pointer-events:none;transition:transform .38s cubic-bezier(.32,.72,0,1),opacity .25s;text-align:center;color:#22150b;font-family:'Montserrat',sans-serif}
+   .qr-sheet{position:fixed;left:50%;top:50%;z-index:71;width:min(380px,calc(100vw - 40px));transform:translate(-50%,-46%) scale(.94);opacity:0;pointer-events:none;transition:transform .38s cubic-bezier(.32,.72,0,1),opacity .25s;text-align:center;color:#22150b;font-family:'Nunito',sans-serif}
    .qr-sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
    .qr-tag{position:relative;aspect-ratio:818/1189;background:url(/images/qr-tag.webp) center/100% 100% no-repeat;filter:drop-shadow(0 18px 30px rgba(0,0,0,.4)) drop-shadow(0 2px 4px rgba(0,0,0,.2))}
    .qr-code{position:absolute;left:24.82%;top:31.71%;width:50.12%;aspect-ratio:1}
@@ -1161,15 +1167,15 @@
    .qr-panel{position:absolute;left:6.72%;top:70.82%;width:86.43%;height:16.91%;box-sizing:border-box;padding:0 4.5%;border-radius:12px;background:#FBE6CE;box-shadow:inset 0 0 0 1px rgba(122,82,40,.16);display:flex;flex-direction:column;justify-content:center;text-align:left}
    .qr-row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
    .qr-num{font:700 21px/1.1 'Playfair Display',serif;color:#22150b;font-variant-numeric:lining-nums;white-space:nowrap}
-   .qr-pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:15px;font:700 12px/1 'Montserrat',sans-serif;white-space:nowrap;background:#F0E0C2;color:#5a3a18;box-shadow:inset 0 0 0 1px rgba(122,82,40,.2)}
+   .qr-pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:15px;font:700 12px/1 'Nunito',sans-serif;white-space:nowrap;background:#F0E0C2;color:#5a3a18;box-shadow:inset 0 0 0 1px rgba(122,82,40,.2)}
    .qr-pill.ready{background:#E3B23C;color:#22150b;box-shadow:none}
    .qr-dash{height:0;border-top:1.5px dashed rgba(122,82,40,.35);margin:7px 0}
    .qr-row2{display:grid;grid-template-columns:1fr 1px 1fr;gap:12px;align-items:center}
    .qr-row2 .sep{width:1px;height:32px;background:rgba(122,82,40,.25)}
    .qr-info{display:flex;align-items:center;gap:8px;min-width:0}
    .qr-info svg{flex:none;color:#9b7a24}
-   .qr-info b{display:block;font:700 13px/1.2 'Montserrat',sans-serif;color:#22150b;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-   .qr-info span{display:block;font:600 11px/1.2 'Montserrat',sans-serif;color:#7a5228}
+   .qr-info b{display:block;font:700 13px/1.2 'Nunito',sans-serif;color:#22150b;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+   .qr-info span{display:block;font:600 11px/1.2 'Nunito',sans-serif;color:#7a5228}
    .qr-empty{position:absolute;left:24.82%;top:31.71%;width:50.12%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6%;box-sizing:border-box;text-align:center}
    .qr-close{display:block;margin:18px auto 0;width:48px;height:48px;border:none;border-radius:50%;background:rgba(255,248,236,.16);color:#FBF1E4;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,248,236,.28)}
    @media (prefers-reduced-motion:reduce){.qr-sheet,.qr-sheet-bg{transition:none}}
@@ -1199,7 +1205,7 @@
    .mh-hi{font-size:17px;font-weight:400;line-height:1.3;color:rgba(255,255,255,.92);min-width:0}
    .mh-hi b{display:block;font-size:19px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
    .mh-acts{display:flex;gap:8px;flex-shrink:0}
-   .mh-glass{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Montserrat',sans-serif}
+   .mh-glass{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Nunito',sans-serif}
    .mh-srch{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
    .mh-loc{border-radius:20px;padding:8px 16px;display:flex;flex-direction:column;align-items:flex-start}
    .mh-loc-c{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;line-height:1.1}
@@ -1222,18 +1228,17 @@
    .rn-s{position:absolute;left:0;top:0;width:100%;height:200%;display:flex;flex-direction:column}
    .rn-s>i{font-style:normal;display:block;flex:1 1 0;text-align:center}
    .mh-loc[aria-expanded="true"]{background:rgba(255,255,255,.26)}
-   /* Меню точек — «жидкое стекло» Apple (iOS 26+): прозрачнее, сильнее размытие, светлая кромка,
-      крупные скругления; вырастает из плашки с лёгкой пружиной */
-   .mh-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:270px;padding:7px;box-sizing:border-box;border-radius:28px;
+   /* Меню точек — «жидкое стекло» iOS 26: стекло (.mh-menu-g) и пункты (.mh-menu-c) — отдельные слои.
+      Меню стоит в углу плашки в итоговом размере; JS вырастает его из плашки и складывает обратно
+      (механика по @zakisheriff/liquid-glass, GlassMenu). Без JS-анимации — просто показывается. */
+   .mh-menu{position:absolute;right:0;top:0;z-index:30;width:270px;color:#fff;font-family:'Nunito',sans-serif;visibility:hidden;pointer-events:none}
+   .mh-menu.on,.mh-menu.vis{visibility:visible}
+   .mh-menu.on{pointer-events:auto}
+   .mh-menu-g{position:absolute;inset:0;border-radius:28px;transform-origin:top right;
      background:linear-gradient(160deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 45%,rgba(40,22,8,.18) 100%),rgba(38,22,9,.34);
      -webkit-backdrop-filter:blur(26px) saturate(190%) brightness(1.05);backdrop-filter:blur(26px) saturate(190%) brightness(1.05);
-     box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 .8px rgba(255,255,255,.26),inset 0 -10px 22px rgba(255,255,255,.05),0 22px 48px rgba(18,9,2,.38);
-     color:#fff;font-family:'Montserrat',sans-serif;
-     opacity:0;transform:scale(.35);transform-origin:calc(100% - 40px) -20px;pointer-events:none;visibility:hidden;
-     transition:opacity .16s ease,transform .22s cubic-bezier(.4,0,.6,1),visibility 0s linear .22s}
-   .mh-menu.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .2s ease,transform .42s cubic-bezier(.2,1.3,.35,1),visibility 0s}
-   /* «жидкое» открытие: форму и движение ведёт JS (WAAPI), CSS-переходы на это время выключены */
-   .mh-menu.lq{transition:none!important;transform-origin:0 0}
+     box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 .8px rgba(255,255,255,.26),inset 0 -10px 22px rgba(255,255,255,.05),0 22px 48px rgba(18,9,2,.38)}
+   .mh-menu-c{position:relative;padding:7px;box-sizing:border-box;transform-origin:top right}
    .mh-menu-h{display:block;padding:9px 14px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62)}
    .mh-menu-i{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;border-radius:21px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
    .mh-menu-i.on{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .8px rgba(255,255,255,.12)}
@@ -1243,7 +1248,6 @@
    .mh-menu-t b{font-size:15px;font-weight:700;line-height:1.2}
    .mh-menu-t small{font-size:12px;font-weight:500;color:rgba(255,255,255,.72);margin-top:3px}
    .mh-menu-sep{display:block;height:1px;margin:5px 14px;background:rgba(255,255,255,.14)}
-   @media (prefers-reduced-motion:reduce){.mh-menu,.mh-menu.on{transition:none}}
    .mh-logo{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:0}
    .mh-kicker{font-size:14px;font-weight:500;letter-spacing:.5em;margin:6px 0 0 .5em;color:rgba(255,255,255,.95)}
    .mh-name{font-family:'Playfair Display',serif;font-weight:700;font-size:50px;line-height:1.05;margin:2px 0 0;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.35)}
@@ -1252,17 +1256,17 @@
    .mh-tag svg{display:inline-block;vertical-align:-4px;margin-left:4px}
    .mh-search{position:relative;margin:2px 16px 6px;display:flex;align-items:center}
    .mh-search svg{position:absolute;left:16px;pointer-events:none}
-   .mh-search input{width:100%;box-sizing:border-box;background:#fff;color:#3d1f0a;border-radius:50px;padding:13px 16px 13px 42px;border:none;font:500 15px 'Montserrat',sans-serif;outline:none;box-shadow:0 4px 18px rgba(140,100,60,.12)}
+   .mh-search input{width:100%;box-sizing:border-box;background:#fff;color:#3d1f0a;border-radius:50px;padding:13px 16px 13px 42px;border:none;font:500 15px 'Nunito',sans-serif;outline:none;box-shadow:0 4px 18px rgba(140,100,60,.12)}
    /* Плашка-бирка: рамка — картинка по макету, номер, шаги, время и кнопка — живые поверх */
    /* тёплый фон под плашкой, как в макете; снизу мягко переходит в фон страницы */
    .mh-obw{isolation:isolate}
    /* низ главной — в стиле остальных блоков: те же заголовки, отступы и карточки */
-   .mf{padding:12px 16px 0;font-family:'Montserrat',sans-serif;color:#22150b}
-   .mf-h{font:700 18px/1.2 'Montserrat',sans-serif;color:#6B4423;margin:0}
+   .mf{padding:12px 16px 0;font-family:'Nunito',sans-serif;color:#22150b}
+   .mf-h{font:700 18px/1.2 'Nunito',sans-serif;color:#6B4423;margin:0}
    .mf>.mf-h,.mf>.mf-hrow{margin-top:28px}
    .mf>.mf-h:first-child{margin-top:0}
    .mf-hrow{display:flex;align-items:center;justify-content:space-between}
-   .mf-lnk{border:none;background:none;padding:0;font:600 12px 'Montserrat',sans-serif;color:#E8B430;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+   .mf-lnk{border:none;background:none;padding:0;font:600 12px 'Nunito',sans-serif;color:#E8B430;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
    .mf-card,.mf-about,.mf-val{margin-top:16px;background:#FFFBF6;border-radius:22px;box-shadow:0 6px 18px rgba(45,21,5,.06)}
    .mf-about{position:relative;overflow:hidden;min-height:168px;display:flex;align-items:center;padding:18px}
    .mf-about::before{content:"";position:absolute;top:0;right:0;bottom:0;width:52%;background:url(/images/about-bread.webp) 30% 50%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 45%);mask-image:linear-gradient(90deg,transparent 0,#000 45%)}
@@ -1295,17 +1299,17 @@
    .mf-act{display:flex;gap:10px;margin-top:6px}
    .mf-call{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;height:52px;border-radius:999px;background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 10px 22px rgba(236,159,26,.28)}
    .mf-cw{margin-right:2px}
-   .mf-route{flex-shrink:0;display:flex;align-items:center;gap:6px;height:52px;padding:0 18px;border-radius:999px;border:1.5px solid #E3C79E;background:transparent;color:#3a2210;font:600 15px 'Montserrat',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .mf-route{flex-shrink:0;display:flex;align-items:center;gap:6px;height:52px;padding:0 18px;border-radius:999px;border:1.5px solid #E3C79E;background:transparent;color:#3a2210;font:600 15px 'Nunito',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    .mf-call:active,.mf-route:active{transform:scale(.98)}
    /* финал — на том же кремовом фоне, без жёсткой границы */
    .mf-end{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:40px;padding:26px 0 8px;border-top:1px solid #EBDAC4}
-   .mf-k{font:600 11px 'Montserrat',sans-serif;letter-spacing:.45em;margin:10px 0 0 .45em;color:#9a7a55}
+   .mf-k{font:600 11px 'Nunito',sans-serif;letter-spacing:.45em;margin:10px 0 0 .45em;color:#9a7a55}
    .mf-n{font:700 30px/1.1 'Playfair Display',serif;color:#3a2210;margin-top:4px}
    .mf-gl{display:block;width:40px;height:2px;border-radius:2px;background:#E0A63A;margin:12px 0 16px}
    .mf-socs{display:flex;gap:12px}
    .mf-soc{width:44px;height:44px;border-radius:50%;background:#FFFBF6;color:#6B4423;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(45,21,5,.08)}
    .mf-nav{display:flex;align-items:center;gap:18px;margin-top:14px}
-   .mf-nav button{border:none;background:none;padding:6px 0;color:#6B4423;font:600 13px 'Montserrat',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .mf-nav button{border:none;background:none;padding:6px 0;color:#6B4423;font:600 13px 'Nunito',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    .mf-nav i{width:1px;height:14px;background:#E3CFB4}
    .mf-copy{margin:10px 0 0;font-size:12px;color:#a8957f}
    /* появление блоков при прокрутке */
@@ -1324,9 +1328,13 @@
    /* фон главной — «матовое стекло»: размытое фото шапки под кремовой дымкой.
       Картинка заранее размыта (hero-blur.webp, 1 КБ) — без живого blur, не тормозит при прокрутке.
       У прокручиваемого блока фон привязан к самому блоку и стоит на месте, пока листается содержимое. */
-   #screen-main{background:linear-gradient(180deg,rgba(253,239,226,.78),rgba(253,239,226,.84)),url(/images/hero-blur.webp) center/cover no-repeat,#FDEFE2}
+   /* Общий фон экранов — «карамельное стекло»: тёплая карамельная вуаль и лёгкое затемнение
+      поверх размытого фото шапки. У экранов фон в разметке задан строкой — отсюда !important.
+      Корзина остаётся со своим фоном. */
+   :root{--app-bg:linear-gradient(180deg,rgba(232,206,178,.62),rgba(226,198,168,.72)),linear-gradient(rgba(70,38,14,.24),rgba(70,38,14,.24)),url(/images/hero-blur.webp) center/cover no-repeat,#CFAE8A}
+   #screen-main,#screen-profile,#screen-preorder,#screen-bestsellers,#screen-referral{background:var(--app-bg)!important}
    .mh-obw .sbx{margin-bottom:8px}
-   .ob{position:relative;display:block;width:calc(100% + 16px);margin:0 -8px;aspect-ratio:2095/540;padding:0;border:none;background:url(/images/order-tag.webp) center/100% 100% no-repeat;container-type:inline-size;font-family:'Montserrat',sans-serif;color:#2d1505;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+   .ob{position:relative;display:block;width:calc(100% + 16px);margin:0 -8px;aspect-ratio:2095/540;padding:0;border:none;background:url(/images/order-tag.webp) center/100% 100% no-repeat;container-type:inline-size;font-family:'Nunito',sans-serif;color:#2d1505;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
    .ob:active{transform:scale(.985)}
    .ob>*{position:absolute}
    .ob-tag{left:4.9%;top:15.5%;width:21.5%;height:44%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#B8901F}
@@ -1356,7 +1364,7 @@
    .ob-cta svg{flex-shrink:0;width:3.2cqw;height:3.2cqw}
    .ob-cta svg:last-child{width:2.4cqw;height:2.4cqw}
    .ob.ob-bad .ob-t{color:#B5473F}
-   .sbx{width:100%;display:flex;align-items:center;gap:12px;background:#F5C840;border-radius:18px;padding:13px 16px;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 16px rgba(220,170,30,.38);text-align:left;font-family:'Montserrat',sans-serif;color:#7a4e1a}
+   .sbx{width:100%;display:flex;align-items:center;gap:12px;background:#F5C840;border-radius:18px;padding:13px 16px;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 16px rgba(220,170,30,.38);text-align:left;font-family:'Nunito',sans-serif;color:#7a4e1a}
    .sbx-ic{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#6b4208}
    .sbx-tx{flex:1;min-width:0}
    .sbx-tx b{display:block;font-size:14px;font-weight:800;color:#3d1f0a;line-height:1.25}
@@ -1376,7 +1384,7 @@
   <!-- ЛК: профиль, заказы, бонусы, приглашение, пекарня, предложение -->
   <style>
    #screen-profile{--lk-ink:#2a1a0e;--lk-muted:#8a7660;--lk-gold:#C9A227;--lk-gold2:#E8B430;--lk-gold-ink:#9A7A16;--lk-card:#FFFBF5;--lk-bg:#F6EFE5;
-     font-family:'Montserrat',sans-serif;color:var(--lk-ink);background:var(--lk-bg)}
+     font-family:'Nunito',sans-serif;color:var(--lk-ink);background:var(--lk-bg)}
    #screen-profile .lk-card{background:var(--lk-card);border-radius:28px;box-shadow:0 10px 26px rgba(61,31,10,.07),0 1px 2px rgba(61,31,10,.04)}
    #screen-profile .lk-tap{border:none;text-align:left;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
    #screen-profile .lk-tap:active{transform:scale(.98)}
@@ -1491,7 +1499,7 @@
 
   <!-- Receipt: модальное окно «Заказ принят» — «посылка из пекарни» -->
   <style>
-   #screen-receipt{--rc-ink:#24140a;--rc-muted:#7d6a55;--rc-line:#E2D7C6;--rc-gold:#B8862B;--rc-paper:#F8F4ED;--rc-kraft:#EADDC7;--rc-serif:'Playfair Receipt','Playfair Display',serif;--rc-sans:'Montserrat Receipt','Montserrat',sans-serif;font-family:var(--rc-sans);color:var(--rc-ink);background:rgba(28,18,10,.5)}
+   #screen-receipt{--rc-ink:#24140a;--rc-muted:#7d6a55;--rc-line:#E2D7C6;--rc-gold:#B8862B;--rc-paper:#F8F4ED;--rc-kraft:#EADDC7;--rc-serif:'Playfair Receipt','Playfair Display',serif;--rc-sans:'Montserrat Receipt','Nunito',sans-serif;font-family:var(--rc-sans);color:var(--rc-ink);background:rgba(28,18,10,.5)}
    #screen-receipt .rc-num{font-variant-numeric:lining-nums tabular-nums}
    #screen-receipt .rc-modal{position:relative;width:100%;max-width:420px;max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") ,var(--rc-paper);box-shadow:0 30px 70px rgba(20,10,4,.35),inset 0 1px 0 #fff;padding:20px 18px 18px}
    #screen-receipt .rc-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:none;background:rgba(36,20,10,.06);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -1600,11 +1608,11 @@
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
        <div style="display:inline-flex;align-items:center;gap:7px;height:42px;border-radius:22px;padding:0 16px;background:#FBF1E4;box-shadow:0 4px 14px rgba(20,10,3,0.18);">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d1505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <span style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:#2d1505;">07:00 — 11:00</span>
+        <span style="font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:#2d1505;">07:00 — 11:00</span>
        </div>
        <label style="display:inline-flex;align-items:center;gap:7px;height:42px;border-radius:22px;padding:0 16px;background:#FBF1E4;box-shadow:0 4px 14px rgba(20,10,3,0.18);position:relative;cursor:pointer;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d1505" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-        <span id="po-hero-date-text" style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:#2d1505;">Выберите дату</span>
+        <span id="po-hero-date-text" style="font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:#2d1505;">Выберите дату</span>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2d1505" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         <input type="date" id="po-hero-date" aria-label="Дата предзаказа" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;cursor:pointer;">
        </label>
@@ -1622,7 +1630,7 @@
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M2 22 16 8" fill="none"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/></svg>
         <h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#2d1505;margin:0;">1. Выберите выпечку</h2>
        </div>
-       <p style="font-family:'Montserrat',sans-serif;font-size:12px;color:#9a8060;margin:4px 0 0 34px;">Только свежая выпечка утром</p>
+       <p style="font-family:'Nunito',sans-serif;font-size:12px;color:#9a8060;margin:4px 0 0 34px;">Только свежая выпечка утром</p>
       </div>
       <button data-action="showScreen" data-arg="main" style="background:none;border:none;cursor:pointer;font-size:12px;font-weight:700;color:#C9A227;padding:4px 0;white-space:nowrap;display:flex;align-items:center;gap:3px;flex-shrink:0;margin-top:2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
        Смотреть все
@@ -1649,7 +1657,7 @@
        </svg>
        <h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#2d1505;margin:0;">2. Добавьте кофе</h2>
       </div>
-      <p style="font-family:'Montserrat',sans-serif;font-size:12px;color:#9a8060;margin:4px 0 0 34px;">Идеальное дополнение к выпечке</p>
+      <p style="font-family:'Nunito',sans-serif;font-size:12px;color:#9a8060;margin:4px 0 0 34px;">Идеальное дополнение к выпечке</p>
       </div>
      </div>
      <div id="preorder-coffee" class="hide-scrollbar" style="overflow-x:auto;margin:-56px -16px 0;padding:104px 16px 14px;display:flex;gap:16px;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding:0 16px;"></div>
@@ -1661,7 +1669,7 @@
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.01"/></svg>
       <span style="font-family:'Playfair Display',serif;font-size:13.5px;font-weight:700;color:#2d1505;line-height:1.2;">Как работает<br>предзаказ</span>
      </div>
-     <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 8h5M8 12h3"/><circle cx="17" cy="17" r="4" fill="#FBF3E8"/><path d="M17 15.5V17l1 1"/></svg><span style="font-family:'Montserrat',sans-serif;font-size:10.5px;color:#6b5641;line-height:1.25;">Приём заказов<br><b style="font-family:'Playfair Display',serif;font-size:12.5px;color:#2d1505;font-variant-numeric:lining-nums;">до 22:00</b></span></div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a8060" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18M5 17a7 7 0 0114 0M12 10V9M9 5c0-1 1-1 1-2M12 5c0-1 1-1 1-2M15 5c0-1 1-1 1-2"/></svg><span style="font-family:'Montserrat',sans-serif;font-size:10.5px;color:#6b5641;line-height:1.25;">Готовим<br><b style="font-family:'Playfair Display',serif;font-size:12.5px;color:#2d1505;font-variant-numeric:lining-nums;">к 07:00</b></span></div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a8060" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span style="font-family:'Montserrat',sans-serif;font-size:10.5px;color:#6b5641;line-height:1.25;">Заберите<br><b style="font-family:'Playfair Display',serif;font-size:12.5px;color:#2d1505;font-variant-numeric:lining-nums;">07:00–11:00</b></span></div>
+     <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 8h5M8 12h3"/><circle cx="17" cy="17" r="4" fill="#FBF3E8"/><path d="M17 15.5V17l1 1"/></svg><span style="font-family:'Nunito',sans-serif;font-size:10.5px;color:#6b5641;line-height:1.25;">Приём заказов<br><b style="font-family:'Playfair Display',serif;font-size:12.5px;color:#2d1505;font-variant-numeric:lining-nums;">до 22:00</b></span></div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a8060" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18M5 17a7 7 0 0114 0M12 10V9M9 5c0-1 1-1 1-2M12 5c0-1 1-1 1-2M15 5c0-1 1-1 1-2"/></svg><span style="font-family:'Nunito',sans-serif;font-size:10.5px;color:#6b5641;line-height:1.25;">Готовим<br><b style="font-family:'Playfair Display',serif;font-size:12.5px;color:#2d1505;font-variant-numeric:lining-nums;">к 07:00</b></span></div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a8060" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span style="font-family:'Nunito',sans-serif;font-size:10.5px;color:#6b5641;line-height:1.25;">Заберите<br><b style="font-family:'Playfair Display',serif;font-size:12.5px;color:#2d1505;font-variant-numeric:lining-nums;">07:00–11:00</b></span></div>
     </div>
     </div>
 
@@ -1705,8 +1713,8 @@
       <svg width="20" height="20" fill="none" stroke="#2d1505" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="pointer-events:none;"><path d="M15 19l-7-7 7-7"/></svg>
      </button>
      <div>
-      <div style="font-size:24px;font-weight:800;color:#2d1505;font-family:'Montserrat',sans-serif;line-height:1.1;">Мои заказы</div>
-      <div id="order-history-today-date" style="font-size:13px;color:#9a8060;margin-top:3px;font-family:'Montserrat',sans-serif;"></div>
+      <div style="font-size:24px;font-weight:800;color:#2d1505;font-family:'Nunito',sans-serif;line-height:1.1;">Мои заказы</div>
+      <div id="order-history-today-date" style="font-size:13px;color:#9a8060;margin-top:3px;font-family:'Nunito',sans-serif;"></div>
      </div>
     </div>
    </div>
@@ -1714,7 +1722,7 @@
    <!-- Apple-style context menu -->
    <div id="oh-context-backdrop" style="display:none;position:fixed;inset:0;z-index:159;" onclick="_ohHideMenu()"></div>
    <div id="oh-context-menu" onclick="event.stopPropagation()" style="display:none;position:fixed;z-index:160;background:rgba(252,250,247,0.97);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,0.16),0 1px 4px rgba(0,0,0,0.07);overflow:hidden;transform-origin:top right;will-change:transform,opacity;">
-    <button type="button" onclick="_ohRepeatFromMenu()" style="padding:13px 20px 13px 15px;background:none;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:left;font-family:'Montserrat',sans-serif;font-size:15px;font-weight:600;color:#2d1505;display:flex;align-items:center;gap:10px;white-space:nowrap;">
+    <button type="button" onclick="_ohRepeatFromMenu()" style="padding:13px 20px 13px 15px;background:none;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:left;font-family:'Nunito',sans-serif;font-size:15px;font-weight:600;color:#2d1505;display:flex;align-items:center;gap:10px;white-space:nowrap;">
      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#8B6914" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
       <path d="M21 2v6h-6"/>
       <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/>
@@ -1729,7 +1737,7 @@
   <!-- Окно кофе: объём, сироп, сахар, корица. Доплаты должны совпадать с COFFEE_ADDONS в bot/index.js, размеры товаров — с SIZE_PRICES -->
   <style>
    #coffee-addons-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;justify-content:center;background:rgba(253,239,226,.28);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}
-   .cf-sh{position:relative;width:100%;max-width:560px;max-height:94vh;display:flex;flex-direction:column;background:#FDF6EC;border-radius:30px 30px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(45,21,5,.2);font-family:'Montserrat',sans-serif;color:#22150b;animation:cfUp .36s cubic-bezier(.2,.8,.2,1) both}
+   .cf-sh{position:relative;width:100%;max-width:560px;max-height:94vh;display:flex;flex-direction:column;background:#FDF6EC;border-radius:30px 30px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(45,21,5,.2);font-family:'Nunito',sans-serif;color:#22150b;animation:cfUp .36s cubic-bezier(.2,.8,.2,1) both}
    @keyframes cfUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
    .cf-sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
    .cf-sc::-webkit-scrollbar{display:none}
@@ -1751,12 +1759,12 @@
    .cf-h{display:flex;align-items:center;gap:10px;font:700 18px 'Playfair Display',serif}
    .cf-h svg{width:24px;height:24px;fill:none;stroke:#6B4423;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
    .cf-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-   .cf-seg button{min-height:52px;border:none;border-radius:999px;background:#F4EBDF;color:#3a2a1c;font:600 15px 'Montserrat',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+   .cf-seg button{min-height:52px;border:none;border-radius:999px;background:#F4EBDF;color:#3a2a1c;font:600 15px 'Nunito',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
    .cf-seg button small{font-size:12px;font-weight:600;color:#C98A16}
    .cf-seg button.on{background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff;box-shadow:0 6px 16px rgba(236,159,26,.28)}
    .cf-seg button.on small{color:#fff}
    .cf-syr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-   .cf-syr button{position:relative;border:1.5px solid transparent;border-radius:20px;background:#FFFBF6;box-shadow:0 4px 14px rgba(45,21,5,.07);padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Montserrat',sans-serif;transition:border-color .15s,background .15s}
+   .cf-syr button{position:relative;border:1.5px solid transparent;border-radius:20px;background:#FFFBF6;box-shadow:0 4px 14px rgba(45,21,5,.07);padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Nunito',sans-serif;transition:border-color .15s,background .15s}
    .cf-syr img,.cf-syr .cf-em{width:100%;height:58px;object-fit:contain}
    .cf-syr .cf-em{display:flex;align-items:center;justify-content:center;font-size:40px}
    .cf-syr b{font:700 14px/1.15 'Playfair Display',serif;color:#22150b;margin-top:6px;text-align:center}
@@ -1766,11 +1774,11 @@
    .cf-two{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:16px}
    .cf-two .cf-box{margin-top:0}
    .cf-sug{display:flex;gap:4px;margin-top:12px}
-   .cf-sug button{flex:1;height:40px;border:none;border-radius:999px;background:transparent;color:#3a2a1c;font:600 14px 'Montserrat',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+   .cf-sug button{flex:1;height:40px;border:none;border-radius:999px;background:transparent;color:#3a2a1c;font:600 14px 'Nunito',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
    .cf-sug button.on{background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff}
-   .cf-cin{display:flex;align-items:center;gap:10px;width:100%;height:100%;border:none;background:none;padding:0;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Montserrat',sans-serif;color:#22150b}
+   .cf-cin{display:flex;align-items:center;gap:10px;width:100%;height:100%;border:none;background:none;padding:0;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Nunito',sans-serif;color:#22150b}
    .cf-cin .cf-h{flex:1;flex-wrap:wrap;row-gap:2px}
-   .cf-cin .cf-h small{flex-basis:100%;padding-left:34px;font:600 13px 'Montserrat',sans-serif;color:#C98A16}
+   .cf-cin .cf-h small{flex-basis:100%;padding-left:34px;font:600 13px 'Nunito',sans-serif;color:#C98A16}
    .cf-tg{flex-shrink:0;width:50px;height:30px;border-radius:999px;background:#E6D8C6;position:relative;transition:background .2s}
    .cf-tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .2s}
    .cf-cin.on .cf-tg{background:linear-gradient(90deg,#EC9F1A,#F5B83A)}
@@ -1779,7 +1787,7 @@
    .cf-step{display:flex;align-items:center;gap:4px;flex-shrink:0}
    .cf-step button{width:44px;height:44px;border-radius:50%;border:none;background:#F4E6D2;color:#6B4423;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    #coffee-modal-qty{min-width:28px;text-align:center;font:700 20px 'Playfair Display',serif}
-   #coffee-modal-confirm-btn{flex:1;min-width:0;height:54px;border:none;border-radius:999px;background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff;font:700 16px 'Montserrat',sans-serif;white-space:nowrap;box-shadow:0 10px 22px rgba(236,159,26,.3);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   #coffee-modal-confirm-btn{flex:1;min-width:0;height:54px;border:none;border-radius:999px;background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff;font:700 16px 'Nunito',sans-serif;white-space:nowrap;box-shadow:0 10px 22px rgba(236,159,26,.3);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    #coffee-modal-confirm-btn:active{transform:scale(.98)}
    @media (max-width:459px){
     #coffee-modal-name{font-size:38px}.cf-pr b{font-size:26px}
@@ -2901,17 +2909,17 @@
       const stockKey = (p.name || '').trim().toLowerCase();
       const stockQty = (stockKey in stockData) ? stockData[stockKey] : undefined;
       const stockBadge = (stockQty !== undefined && stockQty > 0 && stockQty < 10)
-        ? `<p data-stockbadge="${p.id}" style="font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Montserrat',sans-serif;margin-top:3px;color:#e06520;">Осталось: ${stockQty} шт.</p>`
-        : `<p data-stockbadge="${p.id}" style="display:none;font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Montserrat',sans-serif;margin-top:3px;color:#e06520;"></p>`;
+        ? `<p data-stockbadge="${p.id}" style="font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Nunito',sans-serif;margin-top:3px;color:#e06520;">Осталось: ${stockQty} шт.</p>`
+        : `<p data-stockbadge="${p.id}" style="display:none;font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Nunito',sans-serif;margin-top:3px;color:#e06520;"></p>`;
       const hurryBadge = (stockQty !== undefined && stockQty > 0 && stockQty < 10)
-        ? `<div data-hurrybadge="${escHtml(p.id)}" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:'Montserrat',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>`
+        ? `<div data-hurrybadge="${escHtml(p.id)}" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:'Nunito',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>`
         : `<div data-hurrybadge="${escHtml(p.id)}" style="display:none;position:absolute;top:8px;right:8px;pointer-events:none;z-index:4;"></div>`;
       const imgHTML = productImages[p.id]
         ? `<img src="${escHtml(productImages[p.id])}" class="w-full h-full" style="object-fit:cover;object-position:center 40%;" alt="${escHtml(p.name)}" loading="lazy" data-fb-html="<div class=&quot;w-full h-full flex items-center justify-center ${compact ? 'text-4xl' : 'text-5xl'} bg-beige&quot;>${escHtml(p.image)}</div>">`
         : `<div class="w-full h-full flex items-center justify-center ${compact ? 'text-4xl' : 'text-5xl'} bg-beige">${escHtml(p.image)}</div>`;
       const oosOverlay = !available ? `
         <div style="position:absolute;inset:0;background:rgba(0,0,0,0.52);display:flex;align-items:center;justify-content:center;padding:8px;z-index:3;">
-          <p style="color:#fff;font-weight:800;font-size:${compact?'9px':'11px'};text-align:center;line-height:1.3;font-family:'Montserrat',sans-serif;">Товар закончился,<br>завтра сделаем<br>новую партию 🔥</p>
+          <p style="color:#fff;font-weight:800;font-size:${compact?'9px':'11px'};text-align:center;line-height:1.3;font-family:'Nunito',sans-serif;">Товар закончился,<br>завтра сделаем<br>новую партию 🔥</p>
         </div>` : '';
 
       const _pidJ = escHtml(JSON.stringify(p.id));
@@ -2935,9 +2943,9 @@
                 </div>
                 <div class="flex items-center justify-between gap-2 mt-1">
                   ${available ? (() => { const disc = happyPrice(p); return disc < p.price
-                    ? `<div style="white-space:nowrap;"><span style="font-size:10px;color:#aaa;text-decoration:line-through;font-family:'Montserrat',sans-serif;">${p.price.toFixed(2)}${BYN}</span><br><span class="font-bold text-sm" style="color:#E05252;font-family:'Montserrat',sans-serif;white-space:nowrap;">${disc.toFixed(2)}${BYN}</span></div>`
-                    : `<span class="font-bold text-coffee text-sm" style="font-family:'Montserrat',sans-serif;white-space:nowrap;">${p.price.toFixed(2)}${BYN}</span>`; })()
-                    : `<span style="font-size:9px;color:#aaa;font-family:'Montserrat',sans-serif;">Нет в наличии</span>`}
+                    ? `<div style="white-space:nowrap;"><span style="font-size:10px;color:#aaa;text-decoration:line-through;font-family:'Nunito',sans-serif;">${p.price.toFixed(2)}${BYN}</span><br><span class="font-bold text-sm" style="color:#E05252;font-family:'Nunito',sans-serif;white-space:nowrap;">${disc.toFixed(2)}${BYN}</span></div>`
+                    : `<span class="font-bold text-coffee text-sm" style="font-family:'Nunito',sans-serif;white-space:nowrap;">${p.price.toFixed(2)}${BYN}</span>`; })()
+                    : `<span style="font-size:9px;color:#aaa;font-family:'Nunito',sans-serif;">Нет в наличии</span>`}
                   <div class="card-btn-zone" data-pid="${_pidH}" data-compact="1" style="flex-shrink:0;position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;">
                     ${available ? cardBtnHTML(p.id, quantity, true) : ''}
                   </div>
@@ -2949,13 +2957,13 @@
 
       const disc = happyPrice(p);
       const priceHTML = !available
-        ? `<span style="font-size:11px;color:#aaa;font-family:'Montserrat',sans-serif;">Нет в наличии</span>`
+        ? `<span style="font-size:11px;color:#aaa;font-family:'Nunito',sans-serif;">Нет в наличии</span>`
         : disc < p.price
           ? `<div style="white-space:nowrap;line-height:1.2;">
-               <span style="font-size:9px;color:#aaa;text-decoration:line-through;font-family:'Montserrat',sans-serif;">${p.price.toFixed(2)}${BYN}</span><br>
-               <span style="font-size:13px;font-weight:800;color:#E05252;font-family:'Montserrat',sans-serif;">${disc.toFixed(2)}${BYN}</span>
+               <span style="font-size:9px;color:#aaa;text-decoration:line-through;font-family:'Nunito',sans-serif;">${p.price.toFixed(2)}${BYN}</span><br>
+               <span style="font-size:13px;font-weight:800;color:#E05252;font-family:'Nunito',sans-serif;">${disc.toFixed(2)}${BYN}</span>
              </div>`
-          : `<span style="font-size:13px;font-weight:800;color:#2d1505;font-family:'Montserrat',sans-serif;white-space:nowrap;">${p.price.toFixed(2)}${BYN}</span>`;
+          : `<span style="font-size:13px;font-weight:800;color:#2d1505;font-family:'Nunito',sans-serif;white-space:nowrap;">${p.price.toFixed(2)}${BYN}</span>`;
 
       return `
         <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}">
@@ -2963,15 +2971,15 @@
             <div style="overflow:hidden;aspect-ratio:5/4;margin:6px 6px 0;border-radius:17px;">
               <button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:relative;width:100%;height:100%;overflow:hidden;display:block;border:none;padding:0;${available?'cursor:pointer;':'cursor:default;'}background:#F5E6D3;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
                 <div style="width:100%;height:100%;">${imgHTML}</div>
-                ${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
+                ${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
                 ${hurryBadge}
                 ${oosOverlay}
               </button>
             </div>
             <div style="padding:9px 10px 8px;display:flex;flex-direction:column;gap:2px;">
               <div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="${available?'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;':''}">
-                <h3 style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;color:#2d1505;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(p.name)}</h3>
-                <p style="font-family:'Montserrat',sans-serif;font-size:11px;color:#A08060;margin:1px 0 0;line-height:1;">${escHtml(weightInfo)}</p>
+                <h3 style="font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:#2d1505;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(p.name)}</h3>
+                <p style="font-family:'Nunito',sans-serif;font-size:11px;color:#A08060;margin:1px 0 0;line-height:1;">${escHtml(weightInfo)}</p>
                 ${stockBadge}
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
@@ -3054,7 +3062,7 @@
       if (quantity > 0) {
         return '<div style="display:flex;align-items:center;gap:2px;background:rgba(255,251,246,0.97);border-radius:50px;padding:3px;box-shadow:0 3px 14px rgba(45,21,5,0.13);border:1px solid rgba(61,31,10,0.08);">'
           + '<button class="qb" onclick="updateQuantity(' + escHtml(JSON.stringify(pid)) + ',-1)" style="width:23px;height:23px;border-radius:50%;background:#FDEFE2;color:#6B4423;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;">−</button>'
-          + '<span style="min-width:14px;text-align:center;font-weight:800;color:#2d1505;font-size:11px;font-family:\'Montserrat\',sans-serif;" data-roll="q">' + quantity + '</span>'
+          + '<span style="min-width:14px;text-align:center;font-weight:800;color:#2d1505;font-size:11px;font-family:\'Nunito\',sans-serif;" data-roll="q">' + quantity + '</span>'
           + (atLimit
             ? '<button type="button" data-qlim aria-disabled="true" aria-label="Больше нет в наличии" onclick="event.stopPropagation();_qLimit(' + escHtml(JSON.stringify(pid)) + ')" style="width:23px;height:23px;border-radius:50%;background:#F1E9DE;border:none;padding:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#C2B3A0;flex-shrink:0;cursor:not-allowed;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">+</button>'
             : '<button class="qb" onclick="updateQuantity(' + escHtml(JSON.stringify(pid)) + ',1)" style="width:23px;height:23px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;box-shadow:0 2px 6px rgba(236,159,26,0.42);">+</button>')
@@ -3075,11 +3083,11 @@
       // в разделе «Хиты продаж» плашка «Хит» не нужна — там все товары хиты
       var hitBadge = '';
       var oosOverlay = !available
-        ? '<div style="position:absolute;inset:0;background:rgba(0,0,0,0.44);display:flex;align-items:center;justify-content:center;padding:8px;z-index:5;pointer-events:none;"><p style="color:#fff;font-weight:800;font-size:9px;text-align:center;line-height:1.4;font-family:\'Montserrat\',sans-serif;">Закончился 🔥<br>Завтра будет</p></div>' : '';
+        ? '<div style="position:absolute;inset:0;background:rgba(0,0,0,0.44);display:flex;align-items:center;justify-content:center;padding:8px;z-index:5;pointer-events:none;"><p style="color:#fff;font-weight:800;font-size:9px;text-align:center;line-height:1.4;font-family:\'Nunito\',sans-serif;">Закончился 🔥<br>Завтра будет</p></div>' : '';
       var stockKey = (p.name || '').trim().toLowerCase();
       var stockQty = (stockKey in stockData) ? stockData[stockKey] : undefined;
       var hurryBadge = (stockQty !== undefined && stockQty > 0 && stockQty < 10)
-        ? '<div data-hurrybadge="' + escHtml(p.id) + '" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>'
+        ? '<div data-hurrybadge="' + escHtml(p.id) + '" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>'
         : '<div data-hurrybadge="' + escHtml(p.id) + '" style="display:none;position:absolute;top:8px;right:8px;pointer-events:none;z-index:4;"></div>';
       var priceStr = disc < p.price ? disc.toFixed(2) : p.price.toFixed(2);
       var priceColor = disc < p.price ? '#E05252' : '#2d1505';
@@ -3088,12 +3096,12 @@
         + hitBadge + hurryBadge + oosOverlay
         + '<div style="position:absolute;bottom:0;left:0;right:0;height:94px;background:linear-gradient(to top,rgba(255,248,240,0.82) 0%,rgba(255,248,240,0.55) 55%,transparent 100%);pointer-events:none;"></div>'
         + '<div style="position:absolute;bottom:9px;left:0;right:0;padding:0 10px;display:flex;flex-direction:column;gap:4px;">'
-        + '<h3 style="font-family:\'Montserrat\',sans-serif;font-weight:700;font-size:12px;color:#2d1505;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(p.name) + '</h3>'
-        + (weightInfo ? '<p style="font-family:\'Montserrat\',sans-serif;font-size:10px;color:#7A6050;margin:0;line-height:1;">' + escHtml(weightInfo) + '</p>' : '')
+        + '<h3 style="font-family:\'Nunito\',sans-serif;font-weight:700;font-size:12px;color:#2d1505;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(p.name) + '</h3>'
+        + (weightInfo ? '<p style="font-family:\'Nunito\',sans-serif;font-size:10px;color:#7A6050;margin:0;line-height:1;">' + escHtml(weightInfo) + '</p>' : '')
         + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;" onclick="event.stopPropagation()">'
         + (available
-          ? '<p style="font-family:\'Montserrat\',sans-serif;font-size:15px;font-weight:900;color:' + priceColor + ';margin:0;line-height:1;">' + priceStr + BYN + '</p>'
-          : '<p style="font-family:\'Montserrat\',sans-serif;font-size:10px;color:#aaa;margin:0;">Нет в наличии</p>')
+          ? '<p style="font-family:\'Nunito\',sans-serif;font-size:15px;font-weight:900;color:' + priceColor + ';margin:0;line-height:1;">' + priceStr + BYN + '</p>'
+          : '<p style="font-family:\'Nunito\',sans-serif;font-size:10px;color:#aaa;margin:0;">Нет в наличии</p>')
         + '<div class="card-btn-zone" data-pid="' + escHtml(p.id) + '" data-compact="3" style="display:flex;align-items:center;">'
         + (available ? bsFloatBtnHTML(p.id, quantity) : '')
         + '</div>'
@@ -4002,7 +4010,7 @@
       if (qty > 0) {
         return '<div style="display:flex;align-items:center;gap:2px;background:rgba(255,251,246,0.97);border-radius:50px;padding:2px;box-shadow:0 2px 10px rgba(45,21,5,0.11);border:1px solid rgba(61,31,10,0.08);">'
           + '<button class="qb" onclick="event.stopPropagation();updateQuantity(' + escHtml(JSON.stringify(pid)) + ',-1)" style="width:22px;height:22px;border-radius:50%;background:#FDEFE2;color:#6B4423;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;">−</button>'
-          + '<span style="min-width:12px;text-align:center;font-weight:800;color:#2d1505;font-size:10px;font-family:\'Montserrat\',sans-serif;" data-roll="q">' + qty + '</span>'
+          + '<span style="min-width:12px;text-align:center;font-weight:800;color:#2d1505;font-size:10px;font-family:\'Nunito\',sans-serif;" data-roll="q">' + qty + '</span>'
           + '<button class="qb" onclick="event.stopPropagation();updateQuantity(' + escHtml(JSON.stringify(pid)) + ',1)" style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;box-shadow:0 2px 5px rgba(236,159,26,0.40);">+</button>'
           + '</div>';
       }
@@ -4031,9 +4039,9 @@
         + '<div style="width:100%;height:100%;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(45,21,5,0.07);background:#fff;display:flex;flex-direction:column;cursor:pointer;" onclick="showProductDetail(' + escHtml(JSON.stringify(p.id)) + ')">'
         + '<div style="position:relative;height:99px;flex-shrink:0;overflow:hidden;border-radius:14px;margin:5px 5px 0;">' + imgHTML + '</div>'
         + '<div style="flex:1;background:#fff;padding:5px 8px 8px;display:flex;flex-direction:column;justify-content:space-between;">'
-        + '<h3 style="font-family:\'Montserrat\',sans-serif;font-weight:700;font-size:11px;color:#2d1505;margin:0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(p.name) + '</h3>'
+        + '<h3 style="font-family:\'Nunito\',sans-serif;font-weight:700;font-size:11px;color:#2d1505;margin:0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(p.name) + '</h3>'
         + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;" onclick="event.stopPropagation()">'
-        + '<p style="font-family:\'Montserrat\',sans-serif;font-size:13px;font-weight:800;color:#2d1505;margin:0;line-height:1;">' + price.toFixed(2) + BYN + '</p>'
+        + '<p style="font-family:\'Nunito\',sans-serif;font-size:13px;font-weight:800;color:#2d1505;margin:0;line-height:1;">' + price.toFixed(2) + BYN + '</p>'
         + '<div class="cs-btn-zone" data-pid="' + escHtml(p.id) + '" style="display:flex;align-items:center;">' + csSuggBtnHTML(p.id, qty) + '</div>'
         + '</div>'
         + '</div>'
@@ -4916,60 +4924,104 @@
       m.classList.toggle('on', on);
       if (b) b.setAttribute('aria-expanded', String(on));
       if (on) { try { Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {} }
-      _locLiquid(m, b, on);
+      _locMorph(on);
     }
-    // «Жидкое стекло»: плашка отрывается каплей и растекается в меню; при закрытии меню
-    // стягивается в каплю и вливается обратно в плашку. Только transform/border-radius/opacity.
-    function _locLiquid(m, b, on) {
-      if (_rnReduce || !b || !m.animate) return;
-      m.getAnimations().forEach(function (a) { a.cancel(); });
-      b.getAnimations().forEach(function (a) { a.cancel(); });
-      Array.prototype.forEach.call(m.children, function (c) { c.getAnimations().forEach(function (a) { a.cancel(); }); });
-      m.classList.add('lq');
-      // замер меню в итоговом виде (у закрытого меню CSS задаёт scale(.35) — без него координаты капли уехали бы)
-      m.style.transform = 'none';
-      var mr = m.getBoundingClientRect(), br = b.getBoundingClientRect();
-      m.style.transform = '';
-      if (!mr.width || !br.width) { m.classList.remove('lq'); return; }
-      // прямоугольник в координатах меню → transform + скругление (радиусы делим на масштаб, чтобы угол был круглым)
-      var box = function (x, y, w, h, r) {
-        var sx = w / mr.width, sy = h / mr.height;
-        return { transform: 'translate(' + (x - mr.left) + 'px,' + (y - mr.top) + 'px) scale(' + sx + ',' + sy + ')',
-                 borderRadius: (r / sx) + 'px / ' + (r / sy) + 'px' };
-      };
-      var bx = br.left, by = br.top, bw = br.width, bh = br.height;
-      var dw = Math.min(bw, 86), dh = 70;                       // капля
-      var dx = bx + bw / 2 - dw / 2, dy = by + bh * 0.62;
-      var kBtn = box(bx, by, bw, bh, 20);
-      var kDrop = box(dx, dy, dw, dh, 0); kDrop.borderRadius = '46% 54% 50% 50% / 42% 44% 56% 58%';
-      var kOver = box(mr.left - 3, mr.top - 2, mr.width + 6, mr.height + 8, 30);
-      var kEnd = { transform: 'none', borderRadius: '28px' };
-      var vis = function (k, o) { k.opacity = o; k.visibility = 'visible'; return k; };
-      var kids = Array.prototype.slice.call(m.children);
-      if (on) {
-        // плашка «вспухает» и отдаёт себя капле
-        b.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.07)', opacity: 1, offset: .22 }, { transform: 'scale(.9)', opacity: 0, offset: .5 }, { transform: 'scale(.9)', opacity: 0 }],
-          { duration: 600, easing: 'ease-out', fill: 'forwards' });
-        // у каждой фазы своя кривая: отрыв капли → растекание с перелётом → оседание
-        m.animate([vis(Object.assign({ easing: 'cubic-bezier(.3,.6,.4,1)' }, kBtn), .55),
-                   vis(Object.assign({ offset: .3, easing: 'cubic-bezier(.3,.8,.35,1)' }, kDrop), .85),
-                   vis(Object.assign({ offset: .68, easing: 'ease-in-out' }, kOver), 1), vis(kEnd, 1)],
-          { duration: 640, easing: 'linear' }).onfinish = function () { m.classList.remove('lq'); };
-        kids.forEach(function (c, i) {
-          c.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 0, transform: 'translateY(-6px)', offset: .45 }, { opacity: 1, transform: 'none' }],
-            { duration: 640 + i * 30, easing: 'ease-out' });
-        });
-      } else {
-        var fades = kids.map(function (c) { return c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }); });
-        var a = m.animate([vis(Object.assign({ easing: 'cubic-bezier(.5,0,.6,1)' }, kEnd), 1),
-                           vis(Object.assign({ offset: .52, easing: 'cubic-bezier(.4,0,.2,1)' }, kDrop), .9), vis(kBtn, .4)],
-          { duration: 480, easing: 'linear' });
-        a.onfinish = function () { m.classList.remove('lq'); fades.forEach(function (f) { f.cancel(); }); };
-        // капля вливается — плашка возвращается с лёгкой пружиной
-        b.animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'scale(.9)', opacity: 0, offset: .62 }, { transform: 'scale(1.08)', opacity: 1, offset: .84 }, { transform: 'scale(1)', opacity: 1 }],
-          { duration: 600, easing: 'ease-out' });
+    // ── «Жидкое стекло» меню: морф перенесён на чистый JS из @zakisheriff/liquid-glass (GlassMenu, engine/press),
+    //    MIT License, Copyright (c) 2026 Zaki Sheriff. Пружины — общие с нижним баром (_sprCfg/_sprStep).
+    //    Отклики длиннее и демпфирование выше, чем в библиотеке: движение плавное, без резкости и дрожи.
+    var LG_OPEN = _sprCfg(0.56, 0.86), LG_CLOSE = _sprCfg(0.6, 0.8),
+        LG_FADE = _sprCfg(0.42, 1), LG_FADE_OUT = _sprCfg(0.3, 1),
+        LG_PRESS = _sprCfg(0.32, 0.92), LG_RELEASE = _sprCfg(0.55, 0.72);
+    // пружина на своём rAF: cb(значение, скорость) на каждом кадре
+    function _lgSpring(x0, cfg, cb) {
+      var s = _spr(x0, cfg), raf = 0, last = 0;
+      function loop(now) {
+        var dt = Math.min(0.064, Math.max(0, (now - last) / 1000)); last = now; _sprStep(s, dt);
+        var done = s.v === s.t && s.vel === 0;
+        raf = done ? 0 : requestAnimationFrame(loop);
+        cb(s.v, s.vel);
       }
+      return {
+        get target() { return s.t; },
+        set: function (t) { s.t = t; if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } },
+        tune: function (c) { _sprTune(s, c); },
+        stop: function () { cancelAnimationFrame(raf); raf = 0; }
+      };
     }
+    var _lgClamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+    // Плашка сама вырастает в меню из своего угла (пункты проявляются из размытия), а при закрытии
+    // меню складывается обратно в плашку; на перелёте плашка сплющивается и пружинит.
+    var _lm = null;
+    function _locMorph(on) {
+      var m = document.getElementById('mh-loc-menu'), trig = document.getElementById('mh-loc-btn');
+      var glass = m && m.querySelector('.mh-menu-g'), content = m && m.querySelector('.mh-menu-c');
+      if (_rnReduce || !trig || !glass || !content) { if (m) m.classList.toggle('vis', on); return; }
+      if (_lm) { _lm.go(on); return; }
+      if (!on) return;
+      m.classList.add('vis');
+      var w = trig.offsetWidth, h = trig.offsetHeight, W = m.offsetWidth, H = Math.max(h, content.offsetHeight);
+      var box = { cw: w, ch: h, r: h / 2 }, scaleNow = 1, closing = false;
+      var clip = function () {
+        var k = scaleNow, right = Math.max(0, W - box.cw / k), bottom = Math.max(0, H - box.ch / k);
+        content.style.clipPath = (box.cw >= W - 0.5 && box.ch >= H - 0.5 && k === 1) ? ''
+          : 'inset(0 0 ' + bottom + 'px ' + right + 'px round ' + (box.r / k) + 'px)';
+      };
+      var shape = function (p) {
+        var cw = Math.max(1, w + (W - w) * p), ch = Math.max(1, h + (H - h) * p), sx = cw / W, sy = ch / H;
+        glass.style.transform = 'scale(' + sx + ',' + sy + ')';
+        // в полёте — круглая капля, углы меню появляются только при посадке
+        var land = _lgClamp((p - 0.5) / 0.5, 0, 1), r = (Math.min(cw, ch) / 2) * (1 - land) + 28 * land;
+        glass.style.borderRadius = (r / sx) + 'px / ' + (r / sy) + 'px';
+        box.cw = cw; box.ch = ch; box.r = r; clip();
+        // у размера плашки формы совпадают — плашка и меню перетекают друг в друга
+        var k = _lgClamp(p / (closing ? 0.7 : 0.35), 0, 1);
+        glass.style.opacity = String(closing ? Math.min(1, k * 1.4) : k);
+        trig.style.opacity = String(1 - k);
+        trig.style.scale = closing && p < -0.0005 ? (1 - p * 0.6) + ' ' + (1 + p * 1.2) : '';
+      };
+      var reveal = function (q) {
+        var t = _lgClamp(q, 0, 1), blur = 9 * Math.pow(1 - t, 2.5);
+        content.style.opacity = String(t);
+        scaleNow = t < 0.999 ? 0.82 + 0.18 * t : 1;
+        content.style.scale = scaleNow === 1 ? '' : String(scaleNow);
+        clip();
+        content.style.filter = blur > 0.05 ? 'blur(' + blur.toFixed(2) + 'px)' : '';
+      };
+      shape(0); reveal(0);
+      var fade = _lgSpring(0, LG_FADE, reveal);
+      var sp = _lgSpring(0, LG_OPEN, function (p, v) {
+        shape(p);
+        if (sp.target === 0 && p === 0 && v === 0) {          // складка закончилась — убираем слой
+          fade.stop(); _lm = null;
+          m.classList.remove('vis');
+          ['transform', 'borderRadius', 'opacity'].forEach(function (k) { glass.style[k] = ''; });
+          ['clipPath', 'opacity', 'scale', 'filter'].forEach(function (k) { content.style[k] = ''; });
+          trig.style.opacity = ''; trig.style.scale = '';
+        }
+      });
+      _lm = { go: function (open) {
+        closing = !open;
+        sp.tune(open ? LG_OPEN : LG_CLOSE); fade.tune(open ? LG_FADE : LG_FADE_OUT);
+        fade.set(open ? 1 : 0); sp.set(open ? 1 : 0);
+      } };
+      _lm.go(true);
+    }
+    // Нажатие на плашку: стекло «вспухает» под пальцем и отпускает с мягким желейным покачиванием
+    (function lgPress() {
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', lgPress); return; }
+      var b = document.getElementById('mh-loc-btn');
+      if (!b || _rnReduce) return;
+      var cur = 1, sp = _lgSpring(1, LG_RELEASE, function (x) { cur = x; b.style.transform = x === 1 ? '' : 'scale(' + x + ')'; });
+      var held = null;
+      var up = function (e) { if (e && e.pointerId !== held) return; held = null; sp.tune(LG_RELEASE); sp.set(1); };
+      b.addEventListener('pointerdown', function (e) {
+        if (!e.isPrimary || e.button !== 0) return;
+        held = e.pointerId;
+        var amt = Math.min(0.22, Math.max(0.07, 9 / Math.sqrt(b.offsetWidth * b.offsetHeight))) * (e.pointerType === 'mouse' ? 0.75 : 1);
+        sp.tune(LG_PRESS); sp.set(1 + amt);
+      });
+      window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    })();
     // Нажатие мимо открытого меню только закрывает его (как в iOS) — товар под пальцем не открывается
     document.addEventListener('click', function (e) {
       var m = document.getElementById('mh-loc-menu');
@@ -5150,9 +5202,10 @@
     }
     // ── Пружины: точное решение затухающего осциллятора (порт из liquid-glass, MIT © 2026 Zaki Sheriff) ──
     function _sprCfg(response, damping) { var w = 2 * Math.PI / response; return { k: w * w, c: 2 * damping * w }; }
-    // настройки «на глаз» по записям экрана iOS 26 (из той же библиотеки)
-    var SPR = { press: _sprCfg(.22, .86), release: _sprCfg(.42, .5), drag: _sprCfg(.12, .92), snap: _sprCfg(.36, .72),
-      lift: _sprCfg(.26, .78), settle: _sprCfg(.45, .46), jelly: _sprCfg(.3, .3), wobble: _sprCfg(.3, .24) };
+    // за основу — настройки библиотеки (по записям экрана iOS 26), но мягче: отклики длиннее, демпфирование
+    // выше — линза едет и оседает плавно, без резких рывков и долгого дрожания
+    var SPR = { press: _sprCfg(.3, .9), release: _sprCfg(.55, .72), drag: _sprCfg(.16, .94), snap: _sprCfg(.52, .84),
+      lift: _sprCfg(.38, .86), settle: _sprCfg(.56, .72), jelly: _sprCfg(.42, .5), wobble: _sprCfg(.4, .42) };
     function _spr(v, cfg) { return { v: v, t: v, vel: 0, k: cfg.k, c: cfg.c }; }
     function _sprTune(s, cfg) { s.k = cfg.k; s.c = cfg.c; }
     function _sprStep(s, dt) {
@@ -5414,9 +5467,9 @@
         body.innerHTML = '<div class="qr-empty">'
           + '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B8901F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.2"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.2"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M18 18h2.5v2.5"/></svg>'
           + '<div style="font:700 17px/1.2 \'Playfair Display\',serif;color:#22150b;margin-top:12px;">Активных заказов нет</div>'
-          + '<div style="font:500 12.5px/1.4 \'Montserrat\',sans-serif;color:#7a5228;margin-top:6px;">После оформления здесь появится код для получения</div>'
+          + '<div style="font:500 12.5px/1.4 \'Nunito\',sans-serif;color:#7a5228;margin-top:6px;">После оформления здесь появится код для получения</div>'
           + '</div>'
-          + '<div class="qr-panel" style="align-items:center;text-align:center;font:600 13px/1.35 \'Montserrat\',sans-serif;color:#7a5228;">ул. Ленина, 74 · Витебск<br>Ждём вас в пекарне</div>';
+          + '<div class="qr-panel" style="align-items:center;text-align:center;font:600 13px/1.35 \'Nunito\',sans-serif;color:#7a5228;">ул. Ленина, 74 · Витебск<br>Ждём вас в пекарне</div>';
       }
       document.getElementById('qr-sheet-bg').classList.add('on');
       document.getElementById('qr-sheet').classList.add('on');
@@ -5732,7 +5785,7 @@
       var imgHTML = productImages[p.id]
         ? '<img src="' + escHtml(productImages[p.id]) + '" style="width:100%;height:100%;object-fit:cover;object-position:center;" alt="' + escHtml(p.name) + '" loading="lazy">'
         : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:#F2E8D8;">' + escHtml(p.image) + '</div>';
-      var badge = p.bestseller ? '<div style="position:absolute;top:8px;left:8px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.02em;box-shadow:0 2px 6px rgba(236,159,26,0.40);z-index:4;">Хит</div>' : '';
+      var badge = p.bestseller ? '<div style="position:absolute;top:8px;left:8px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.02em;box-shadow:0 2px 6px rgba(236,159,26,0.40);z-index:4;">Хит</div>' : '';
       var weightInfo = (p.sizes && p.sizes.length > 0) ? p.sizes[0].size : (p.weight || '');
       var qty = _cartQtyOf(p.id);
       return '<div style="flex-shrink:0;width:300px;height:196px;position:relative;border-radius:24px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.10);">'
@@ -5740,10 +5793,10 @@
         + badge
         + '<div style="position:absolute;bottom:0;left:0;right:0;height:110px;background:linear-gradient(to top,rgba(255,248,240,0.58) 0%,rgba(255,248,240,0.28) 55%,transparent 100%);pointer-events:none;"></div>'
         + '<div style="position:absolute;bottom:12px;left:0;right:0;padding:0 12px;display:flex;flex-direction:column;gap:4px;">'
-        + '<h3 style="font-family:\'Montserrat\',sans-serif;font-weight:700;font-size:15px;color:#2d1505;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(p.name) + '</h3>'
-        + (weightInfo ? '<p style="font-family:\'Montserrat\',sans-serif;font-size:12px;color:#7A6050;margin:0;line-height:1;">' + escHtml(weightInfo) + '</p>' : '')
+        + '<h3 style="font-family:\'Nunito\',sans-serif;font-weight:700;font-size:15px;color:#2d1505;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(p.name) + '</h3>'
+        + (weightInfo ? '<p style="font-family:\'Nunito\',sans-serif;font-size:12px;color:#7A6050;margin:0;line-height:1;">' + escHtml(weightInfo) + '</p>' : '')
         + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">'
-        + '<p style="font-family:\'Montserrat\',sans-serif;font-size:18px;font-weight:900;color:#2d1505;margin:0;line-height:1;">' + p.price.toFixed(2) + BYN + '</p>'
+        + '<p style="font-family:\'Nunito\',sans-serif;font-size:18px;font-weight:900;color:#2d1505;margin:0;line-height:1;">' + p.price.toFixed(2) + BYN + '</p>'
         + '<div class="preorder-btn-zone" data-pid="' + p.id + '" data-price="' + p.price + '" style="display:flex;align-items:center;">' + preorderBtnZoneHTML(p.id, p.price, qty) + '</div>'
         + '</div>'
         + '</div>'
@@ -5756,7 +5809,7 @@
           : 'updatePreorderQuantity(' + escHtml(JSON.stringify(productId)) + ', 1)';
         return '<div style="display:flex;align-items:center;gap:2px;background:rgba(255,251,246,0.97);border-radius:50px;padding:3px;box-shadow:0 3px 14px rgba(45,21,5,0.13);border:1px solid rgba(61,31,10,0.08);">'
           + '<button type="button" class="qb" onclick="updatePreorderQuantity(' + escHtml(JSON.stringify(productId)) + ', -1)" style="width:24px;height:24px;border-radius:50%;background:#FDEFE2;color:#6B4423;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">−</button>'
-          + '<span style="min-width:14px;text-align:center;font-weight:800;font-size:11px;color:#2d1505;font-family:\'Montserrat\',sans-serif;" data-roll="q">' + qty + '</span>'
+          + '<span style="min-width:14px;text-align:center;font-weight:800;font-size:11px;color:#2d1505;font-family:\'Nunito\',sans-serif;" data-roll="q">' + qty + '</span>'
           + '<button type="button" class="qb" onclick="' + plusFn + '" style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 6px rgba(236,159,26,0.42);">+</button>'
           + '</div>';
       }
@@ -5883,10 +5936,10 @@
       return '<div style="flex-shrink:0;width:calc((100% - 32px) / 3);scroll-snap-align:start;position:relative;">'
         + '<div style="position:absolute;top:-116px;left:50%;transform:translateX(-50%);width:118%;height:190px;pointer-events:none;z-index:2;">' + imgHTML + '</div>'
         + '<div style="background:#ffffff;border-radius:22px;box-shadow:0 6px 24px rgba(45,21,5,0.11);padding:80px 14px 14px;display:flex;flex-direction:column;gap:2px;">'
-        + '<h3 style="font-family:\'Montserrat\',sans-serif;font-weight:700;font-size:15px;color:#2d1505;margin:0;line-height:1.25;text-align:center;">' + escHtml(p.name) + '</h3>'
-        + (weightInfo ? '<p style="font-family:\'Montserrat\',sans-serif;font-size:12px;color:#A08060;margin:3px 0 0;line-height:1;text-align:center;">' + escHtml(weightInfo) + '</p>' : '')
+        + '<h3 style="font-family:\'Nunito\',sans-serif;font-weight:700;font-size:15px;color:#2d1505;margin:0;line-height:1.25;text-align:center;">' + escHtml(p.name) + '</h3>'
+        + (weightInfo ? '<p style="font-family:\'Nunito\',sans-serif;font-size:12px;color:#A08060;margin:3px 0 0;line-height:1;text-align:center;">' + escHtml(weightInfo) + '</p>' : '')
         + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">'
-        + '<p style="font-family:\'Montserrat\',sans-serif;font-size:18px;font-weight:800;color:#C9A227;margin:0;line-height:1;">' + p.price.toFixed(2) + BYN + '</p>'
+        + '<p style="font-family:\'Nunito\',sans-serif;font-size:18px;font-weight:800;color:#C9A227;margin:0;line-height:1;">' + p.price.toFixed(2) + BYN + '</p>'
         + '<div class="preorder-btn-zone" data-pid="' + escHtml(p.id) + '" data-price="' + p.price + '" data-coffee="1" style="display:flex;align-items:center;">' + preorderBtnZoneHTML(p.id, p.price, qty, true) + '</div>'
         + '</div>'
         + '</div>'
@@ -6185,7 +6238,7 @@
     }
     function _renderHistoryList(list, history) {
       if (history.length === 0) {
-        list.innerHTML = '<div style="text-align:center;padding:60px 16px 40px;"><div style="font-size:3rem;margin-bottom:14px;">📦</div><p style="font-family:\'Montserrat\',sans-serif;font-size:15px;font-weight:600;color:#2d1505;">Заказов пока нет</p><p style="font-family:\'Montserrat\',sans-serif;font-size:13px;color:#9a8060;margin-top:6px;">Здесь появятся ваши заказы</p></div>';
+        list.innerHTML = '<div style="text-align:center;padding:60px 16px 40px;"><div style="font-size:3rem;margin-bottom:14px;">📦</div><p style="font-family:\'Nunito\',sans-serif;font-size:15px;font-weight:600;color:#2d1505;">Заказов пока нет</p><p style="font-family:\'Nunito\',sans-serif;font-size:13px;color:#9a8060;margin-top:6px;">Здесь появятся ваши заказы</p></div>';
         return;
       }
       list.innerHTML = history.map(function(order) {
@@ -6205,43 +6258,43 @@
             + _ohImgHTML(item)
             + '</div>';
         }).join('');
-        if (items.length === 0) imagesHtml = '<p style="font-family:\'Montserrat\',sans-serif;font-size:12px;color:#9a8060;margin:0;">—</p>';
+        if (items.length === 0) imagesHtml = '<p style="font-family:\'Nunito\',sans-serif;font-size:12px;color:#9a8060;margin:0;">—</p>';
         return '<div style="background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,0.07);">'
           // order number + three dots
           + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">'
-          +   '<span style="font-family:\'Montserrat\',sans-serif;font-size:22px;font-weight:800;color:#2d1505;line-height:1;">' + escHtml(orderNumDisplay) + '</span>'
+          +   '<span style="font-family:\'Nunito\',sans-serif;font-size:22px;font-weight:800;color:#2d1505;line-height:1;">' + escHtml(orderNumDisplay) + '</span>'
           +   '<button type="button" onclick="_ohShowMenu(' + menuArg + ',event)" style="width:28px;height:28px;background:none;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0;">'
           +     '<svg width="4" height="18" viewBox="0 0 4 18" fill="#9a8060" style="pointer-events:none;"><circle cx="2" cy="2" r="2"/><circle cx="2" cy="9" r="2"/><circle cx="2" cy="16" r="2"/></svg>'
           +   '</button>'
           + '</div>'
           // labels row
           + '<div style="display:flex;margin-bottom:4px;">'
-          +   '<div style="flex:1;"><span style="font-family:\'Montserrat\',sans-serif;font-size:11px;color:#9a8060;font-weight:400;">Итоговая сумма</span></div>'
-          +   '<div style="flex:1;text-align:right;"><span style="font-family:\'Montserrat\',sans-serif;font-size:11px;color:#9a8060;font-weight:400;">Статус заказа</span></div>'
+          +   '<div style="flex:1;"><span style="font-family:\'Nunito\',sans-serif;font-size:11px;color:#9a8060;font-weight:400;">Итоговая сумма</span></div>'
+          +   '<div style="flex:1;text-align:right;"><span style="font-family:\'Nunito\',sans-serif;font-size:11px;color:#9a8060;font-weight:400;">Статус заказа</span></div>'
           + '</div>'
           // values row
           + '<div style="display:flex;margin-bottom:16px;">'
-          +   '<div style="flex:1;"><span style="font-family:\'Montserrat\',sans-serif;font-size:16px;font-weight:700;color:#2d1505;">' + totalStr + BYN + '</span></div>'
-          +   '<div style="flex:1;text-align:right;"><span style="font-family:\'Montserrat\',sans-serif;font-size:16px;font-weight:700;color:' + statusColor + ';">' + escHtml(status) + '</span></div>'
+          +   '<div style="flex:1;"><span style="font-family:\'Nunito\',sans-serif;font-size:16px;font-weight:700;color:#2d1505;">' + totalStr + BYN + '</span></div>'
+          +   '<div style="flex:1;text-align:right;"><span style="font-family:\'Nunito\',sans-serif;font-size:16px;font-weight:700;color:' + statusColor + ';">' + escHtml(status) + '</span></div>'
           + '</div>'
           // delivery/date labels
           + '<div style="display:flex;margin-bottom:4px;">'
-          +   '<div style="flex:1;"><span style="font-family:\'Montserrat\',sans-serif;font-size:11px;color:#9a8060;font-weight:400;">' + escHtml(typeLabel) + '</span></div>'
-          +   (order.date ? '<div style="flex:1;text-align:right;"><span style="font-family:\'Montserrat\',sans-serif;font-size:11px;color:#9a8060;font-weight:400;">Дата заказа</span></div>' : '')
+          +   '<div style="flex:1;"><span style="font-family:\'Nunito\',sans-serif;font-size:11px;color:#9a8060;font-weight:400;">' + escHtml(typeLabel) + '</span></div>'
+          +   (order.date ? '<div style="flex:1;text-align:right;"><span style="font-family:\'Nunito\',sans-serif;font-size:11px;color:#9a8060;font-weight:400;">Дата заказа</span></div>' : '')
           + '</div>'
           // delivery/date values
           + '<div style="display:flex;align-items:center;margin-bottom:18px;">'
           +   '<div style="flex:1;display:flex;align-items:center;gap:5px;min-width:0;">'
           +     '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a8060" stroke-width="2.2" stroke-linecap="round" style="flex-shrink:0;"><path d="M12 22s-7-6.5-7-12a7 7 0 1114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>'
-          +     '<span style="font-family:\'Montserrat\',sans-serif;font-size:14px;color:#2d1505;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(addr) + '</span>'
+          +     '<span style="font-family:\'Nunito\',sans-serif;font-size:14px;color:#2d1505;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(addr) + '</span>'
           +   '</div>'
           +   (order.date ? '<div style="flex-shrink:0;display:flex;align-items:center;gap:5px;white-space:nowrap;margin-left:8px;">'
-          +     '<span style="font-family:\'Montserrat\',sans-serif;font-size:14px;color:#2d1505;">' + escHtml(order.date) + '</span>'
+          +     '<span style="font-family:\'Nunito\',sans-serif;font-size:14px;color:#2d1505;">' + escHtml(order.date) + '</span>'
           +     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a8060" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'
           +   '</div>' : '')
           + '</div>'
           // heading
-          + '<div style="font-family:\'Montserrat\',sans-serif;font-size:15px;font-weight:700;color:#2d1505;margin-bottom:12px;">Состав заказа</div>'
+          + '<div style="font-family:\'Nunito\',sans-serif;font-size:15px;font-weight:700;color:#2d1505;margin-bottom:12px;">Состав заказа</div>'
           // images
           + '<div style="display:flex;gap:6px;">' + imagesHtml + '</div>'
           + '</div>';
@@ -6255,7 +6308,7 @@
       // Set header date
       var todayEl = document.getElementById('order-history-today-date');
       if (todayEl) todayEl.textContent = new Date().toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric' });
-      list.innerHTML = '<div style="text-align:center;padding:50px 16px;"><div style="font-size:1.5rem;margin-bottom:10px;">⏳</div><p style="font-family:\'Montserrat\',sans-serif;font-size:13px;color:#9a8060;">Загружаем историю...</p></div>';
+      list.innerHTML = '<div style="text-align:center;padding:50px 16px;"><div style="font-size:1.5rem;margin-bottom:10px;">⏳</div><p style="font-family:\'Nunito\',sans-serif;font-size:13px;color:#9a8060;">Загружаем историю...</p></div>';
       // initData спрятан в замыкании (_tgInitData), на window его нет — иначе история не грузилась
       var initData = (typeof _tgInitData !== 'undefined' && _tgInitData) || '';
       if (initData) {
@@ -6320,9 +6373,9 @@
         + '<div class="ce-card">'
         +   '<div class="ce-img">' + img + '</div>'
         +   '<div style="flex:1;min-width:0;">'
-        +     '<div style="font:500 13px Montserrat,sans-serif;color:#7d6a57;">' + escHtml(last.date || '') + '</div>'
-        +     '<div style="font:700 16px/1.3 Montserrat,sans-serif;color:#22150b;margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">' + names + more + '</div>'
-        +     '<div style="font:700 19px Montserrat,sans-serif;color:#22150b;margin-top:8px;font-variant-numeric:tabular-nums;">' + total.toFixed(2) + BYN + '</div>'
+        +     '<div style="font:500 13px Nunito,sans-serif;color:#7d6a57;">' + escHtml(last.date || '') + '</div>'
+        +     '<div style="font:700 16px/1.3 Nunito,sans-serif;color:#22150b;margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">' + names + more + '</div>'
+        +     '<div style="font:700 19px Nunito,sans-serif;color:#22150b;margin-top:8px;font-variant-numeric:tabular-nums;">' + total.toFixed(2) + BYN + '</div>'
         +   '</div>'
         +   '<button type="button" class="ce-rep" data-action="repeatLastOrder">Повторить</button>'
         + '</div>';
