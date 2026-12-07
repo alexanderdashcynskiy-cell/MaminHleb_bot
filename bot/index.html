@@ -136,7 +136,6 @@
     .cat-btn:active .cat-pill { transform: scale(0.95); transition: transform 0.1s ease; }
     .cat-pill {
       position: relative; overflow: hidden;
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255,255,255,0.5);
       transition: background 0.35s ease, box-shadow 0.35s ease;
     }
@@ -158,6 +157,24 @@
     .cat-icon-wrap { position: relative; z-index: 10; }
     .cat-icon-wrap.pop { animation: cat-icon-pop 0.5s ease-out; }
     .cat-inner-border { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.3); pointer-events: none; z-index: 3; }
+    /* Плашка категорий: янтарная капсула переезжает к выбранной, блик и свечение едут вместе с ней.
+       Слой плашки — между бежевым фоном кнопок и их содержимым (кружок с иконкой, подпись). */
+    .cat-row { position: relative; isolation: isolate; }
+    .cat-slide { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 1; border-radius: 9999px; overflow: hidden; pointer-events: none; opacity: 0;
+      background: linear-gradient(135deg,#F5B83A,#EC9F1A); border: 1px solid rgba(255,255,255,0.5); box-sizing: border-box;
+      box-shadow: 0 4px 12px rgba(236,159,26,0.28), inset 0 2px 8px rgba(255,255,255,0.45);
+      transition: scale .32s cubic-bezier(.3,1.5,.5,1); }
+    .cat-slide.press { scale: .95; transition-duration: .1s; transition-timing-function: ease; }
+    .cat-slide .cat-pill-shimmer { animation: cat-shimmer 3s ease-in-out infinite; }
+    .cat-slide .cat-pill-glow { animation: cat-glow-drift 4s ease-in-out infinite; }
+    .cat-row.cs-on .cat-pill.active { background: transparent !important; box-shadow: none !important; border-color: transparent; z-index: 2; }
+    .cat-row.cs-on .cat-pill.active .cat-pill-shimmer, .cat-row.cs-on .cat-pill.active .cat-pill-glow { display: none; }
+    .cat-row.cs-on .cat-pill > .w-12 { position: relative; z-index: 2; }
+    .cat-row.cs-on .cat-label { z-index: 2 !important; transition: color .2s ease .06s; }
+    /* Кнопки количества: отклик на нажатие с пружинкой */
+    .qb { transition: transform .34s cubic-bezier(.3,1.6,.5,1); }
+    .qb:active { transform: scale(.86); transition-duration: .08s; transition-timing-function: ease; }
+    @media (prefers-reduced-motion: reduce) { .cat-slide, .qb, .cat-row.cs-on .cat-label { transition: none; } .cat-slide .cat-pill-shimmer, .cat-slide .cat-pill-glow { animation: none; } }
     /* Animated flame */
     @keyframes flame-glow { 0%,100%{transform:scale(1);opacity:0.3} 50%{transform:scale(1.4);opacity:0.6} }
     @keyframes flame-float { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-2px) scale(1.1)} }
@@ -334,7 +351,7 @@
       <i class="mh-bar"></i>
       <div class="mh-tag">Домашняя выпечка<br><span style="white-space:nowrap;">с любовью <svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S2.5 14 2.5 7.5A4.8 4.8 0 0112 5a4.8 4.8 0 019.5 2.5C21.5 14 12 20 12 20z"/></svg></span></div>
      </div>
-     <svg class="mh-wave" viewBox="0 0 851 118" aria-hidden="true"><defs><linearGradient id="mhSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCEFDF"/><stop offset=".6" stop-color="#FDEFE2"/></linearGradient><clipPath id="mhCl"><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95V118H0z"/></clipPath><filter id="mhB" x="-5%" y="-40%" width="110%" height="180%"><feGaussianBlur stdDeviation="4"/></filter><filter id="mhB2" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="2.5"/></filter><filter id="mhEmb" x="-10%" y="-20%" width="120%" height="140%"><feDropShadow dx="1" dy="2.2" stdDeviation="1.4" flood-color="#8a6236" flood-opacity=".45" result="d"/><feOffset in="SourceAlpha" dx="-.8" dy="-1.2" result="o"/><feFlood flood-color="#fff" flood-opacity=".95"/><feComposite in2="o" operator="in" result="h"/><feMerge><feMergeNode in="d"/><feMergeNode in="h"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="mhFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".09" stop-color="#fff"/><stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient><mask id="mhEnds" maskUnits="userSpaceOnUse" x="0" y="-20" width="851" height="160"><rect x="0" y="-20" width="851" height="160" fill="url(#mhFade)"/></mask></defs><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95V118H0z" fill="#1e0e02" opacity=".7" filter="url(#mhB)" transform="translate(0 -4)"/><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95V118H0z" fill="url(#mhSh)"/><g clip-path="url(#mhCl)" mask="url(#mhEnds)"><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95" fill="none" stroke="#CFAF85" stroke-width="26" opacity=".7" filter="url(#mhB2)"/><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95" fill="none" stroke="#FFFAF3" stroke-width="18"/><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95" fill="none" stroke="#fff" stroke-width="6" opacity=".9"/></g><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95" fill="none" stroke="#E2A83E" stroke-width="2.6" stroke-linecap="round"/><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95" fill="none" stroke="#F7D58C" stroke-width="1" stroke-linecap="round" transform="translate(0 1.4)"/><g filter="url(#mhEmb)"><path d="M851.0 108.0Q715.0 26.0 575.0 92.0" fill="none" stroke="#E2C9A2" stroke-width="2.6" stroke-linecap="round"/><path d="M769.0 72.1Q749.1 65.5 731.2 82.0Q754.9 87.6 769.0 72.1zM769.0 72.1Q764.8 51.6 741.5 44.3Q748.5 67.6 769.0 72.1zM742.3 66.2Q722.5 61.8 706.8 79.4Q730.2 82.6 742.3 66.2zM742.3 66.2Q736.3 46.8 713.1 42.0Q722.1 63.9 742.3 66.2zM715.6 63.1Q696.0 60.8 682.6 79.4Q705.5 80.1 715.6 63.1zM715.6 63.1Q707.8 45.0 685.0 42.7Q695.9 62.9 715.6 63.1zM688.7 62.8Q669.6 62.5 658.7 81.8Q680.8 80.1 688.7 62.8zM688.7 62.8Q679.4 46.1 657.2 46.2Q669.7 64.5 688.7 62.8zM661.8 65.2Q643.4 66.9 634.8 86.5Q655.9 82.7 661.8 65.2zM661.8 65.2Q651.2 50.2 629.9 52.4Q643.7 68.8 661.8 65.2zM634.8 70.5Q617.3 73.9 610.8 93.5Q630.8 87.9 634.8 70.5zM634.8 70.5Q623.2 57.0 602.9 61.3Q617.7 75.7 634.8 70.5zM607.7 78.6Q591.2 83.4 586.8 102.8Q605.4 95.6 607.7 78.6zM607.7 78.6Q595.3 66.7 576.2 72.6Q591.8 85.1 607.7 78.6zM580.6 89.4Q564.2 86.9 552.4 102.1Q571.6 103.4 580.6 89.4z" fill="#F1E1C6" stroke="#DFC499" stroke-width=".9"/><path d="M767.1 72.6L736.9 80.5M755.8 75.6l-2.0 5.2M755.8 75.6l-4.2 -3.5M746.3 78.1l-2.0 5.2M746.3 78.1l-4.2 -3.5M767.6 70.7L745.7 48.5M759.4 62.4l-5.5 0.9M759.4 62.4l0.9 -5.4M752.5 55.4l-5.5 0.9M752.5 55.4l0.9 -5.4M740.5 66.9L712.1 77.5M729.9 70.8l-1.4 5.2M729.9 70.8l-4.4 -3.0M721.0 74.2l-1.4 5.2M721.0 74.2l-4.4 -3.0M740.8 64.9L717.5 45.7M732.1 57.8l-5.2 1.4M732.1 57.8l0.4 -5.3M724.8 51.7l-5.2 1.4M724.8 51.7l0.4 -5.3M713.8 64.0L687.6 77.0M704.0 68.8l-0.8 5.1M704.0 68.8l-4.6 -2.4M695.8 72.9l-0.8 5.1M695.8 72.9l-4.6 -2.4M713.9 62.0L689.6 45.8M704.9 56.0l-4.9 1.8M704.9 56.0l-0.2 -5.2M697.2 50.9l-4.9 1.8M697.2 50.9l-0.2 -5.2M687.0 63.8L663.2 78.9M678.2 69.4l-0.3 5.0M678.2 69.4l-4.7 -1.9M670.7 74.2l-0.3 5.0M670.7 74.2l-4.7 -1.9M687.0 61.8L662.0 48.7M677.7 57.0l-4.5 2.3M677.7 57.0l-0.7 -5.0M669.8 52.8l-4.5 2.3M669.8 52.8l-0.7 -5.0M660.2 66.5L638.8 83.3M652.3 72.7l0.2 4.9M652.3 72.7l-4.7 -1.4M645.6 78.0l0.2 4.9M645.6 78.0l-4.7 -1.4M660.0 64.5L634.7 54.4M650.6 60.8l-4.1 2.6M650.6 60.8l-1.2 -4.7M642.6 57.6l-4.1 2.6M642.6 57.6l-1.2 -4.7M633.4 71.9L614.4 90.1M626.4 78.6l0.7 4.6M626.4 78.6l-4.6 -0.9M620.4 84.3l0.7 4.6M620.4 84.3l-4.6 -0.9M632.9 70.0L607.7 62.6M623.6 67.3l-3.7 2.9M623.6 67.3l-1.6 -4.4M615.7 65.0l-3.7 2.9M615.7 65.0l-1.6 -4.4M606.4 80.1L589.9 99.2M600.4 87.1l1.1 4.4M600.4 87.1l-4.5 -0.4M595.2 93.1l1.1 4.4M595.2 93.1l-4.5 -0.4M605.8 78.2L581.0 73.5M596.7 76.5l-3.3 3.1M596.7 76.5l-1.9 -4.1M588.8 75.0l-3.3 3.1M588.8 75.0l-1.9 -4.1M578.8 90.2L556.7 100.2M570.7 93.9l-0.9 4.3M570.7 93.9l-3.8 -2.2M563.7 97.0l-0.9 4.3M563.7 97.0l-3.8 -2.2" fill="none" stroke="#D5B685" stroke-width="1" stroke-linecap="round"/></g></svg>
+     <svg class="mh-wave" viewBox="0 0 851 118" aria-hidden="true"><defs><linearGradient id="mhSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCEFDF"/><stop offset=".6" stop-color="#FDEFE2"/></linearGradient><clipPath id="mhUp"><path d="M0 -60H851V95C848 70 830 48 810 30C790 12 760 2 710 3C640 4 560 33 500 47C440 60 380 70 320 66C250 60 170 47 100 52C40 56 2 86 0 118Z"/></clipPath><clipPath id="mhCl"><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95V118H0z"/></clipPath><filter id="mhB" x="-5%" y="-40%" width="110%" height="180%"><feGaussianBlur stdDeviation="4"/></filter><filter id="mhB2" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="2.5"/></filter><filter id="mhEmb" x="-10%" y="-20%" width="120%" height="140%"><feDropShadow dx="1" dy="2.2" stdDeviation="1.4" flood-color="#8a6236" flood-opacity=".45" result="d"/><feOffset in="SourceAlpha" dx="-.8" dy="-1.2" result="o"/><feFlood flood-color="#fff" flood-opacity=".95"/><feComposite in2="o" operator="in" result="h"/><feMerge><feMergeNode in="d"/><feMergeNode in="h"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="mhFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".09" stop-color="#fff"/><stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient><mask id="mhEnds" maskUnits="userSpaceOnUse" x="0" y="-20" width="851" height="160"><rect x="0" y="-20" width="851" height="160" fill="url(#mhFade)"/></mask></defs><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95V118H0z" fill="#1e0e02" opacity=".7" filter="url(#mhB)" transform="translate(0 -4)" clip-path="url(#mhUp)"/><g clip-path="url(#mhCl)" mask="url(#mhEnds)"><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95" fill="none" stroke="#CFAF85" stroke-width="26" opacity=".7" filter="url(#mhB2)"/><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95" fill="none" stroke="#FFFAF3" stroke-width="18"/><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95" fill="none" stroke="#fff" stroke-width="6" opacity=".9"/></g><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95" fill="none" stroke="#E2A83E" stroke-width="2.6" stroke-linecap="round"/><path d="M0 118C2 86 40 56 100 52C170 47 250 60 320 66C380 70 440 60 500 47C560 33 640 4 710 3C760 2 790 12 810 30C830 48 848 70 851 95" fill="none" stroke="#F7D58C" stroke-width="1" stroke-linecap="round" transform="translate(0 1.4)"/><g filter="url(#mhEmb)"><path d="M851.0 108.0Q715.0 26.0 575.0 92.0" fill="none" stroke="#E2C9A2" stroke-width="2.6" stroke-linecap="round"/><path d="M769.0 72.1Q749.1 65.5 731.2 82.0Q754.9 87.6 769.0 72.1zM769.0 72.1Q764.8 51.6 741.5 44.3Q748.5 67.6 769.0 72.1zM742.3 66.2Q722.5 61.8 706.8 79.4Q730.2 82.6 742.3 66.2zM742.3 66.2Q736.3 46.8 713.1 42.0Q722.1 63.9 742.3 66.2zM715.6 63.1Q696.0 60.8 682.6 79.4Q705.5 80.1 715.6 63.1zM715.6 63.1Q707.8 45.0 685.0 42.7Q695.9 62.9 715.6 63.1zM688.7 62.8Q669.6 62.5 658.7 81.8Q680.8 80.1 688.7 62.8zM688.7 62.8Q679.4 46.1 657.2 46.2Q669.7 64.5 688.7 62.8zM661.8 65.2Q643.4 66.9 634.8 86.5Q655.9 82.7 661.8 65.2zM661.8 65.2Q651.2 50.2 629.9 52.4Q643.7 68.8 661.8 65.2zM634.8 70.5Q617.3 73.9 610.8 93.5Q630.8 87.9 634.8 70.5zM634.8 70.5Q623.2 57.0 602.9 61.3Q617.7 75.7 634.8 70.5zM607.7 78.6Q591.2 83.4 586.8 102.8Q605.4 95.6 607.7 78.6zM607.7 78.6Q595.3 66.7 576.2 72.6Q591.8 85.1 607.7 78.6zM580.6 89.4Q564.2 86.9 552.4 102.1Q571.6 103.4 580.6 89.4z" fill="#F1E1C6" stroke="#DFC499" stroke-width=".9"/><path d="M767.1 72.6L736.9 80.5M755.8 75.6l-2.0 5.2M755.8 75.6l-4.2 -3.5M746.3 78.1l-2.0 5.2M746.3 78.1l-4.2 -3.5M767.6 70.7L745.7 48.5M759.4 62.4l-5.5 0.9M759.4 62.4l0.9 -5.4M752.5 55.4l-5.5 0.9M752.5 55.4l0.9 -5.4M740.5 66.9L712.1 77.5M729.9 70.8l-1.4 5.2M729.9 70.8l-4.4 -3.0M721.0 74.2l-1.4 5.2M721.0 74.2l-4.4 -3.0M740.8 64.9L717.5 45.7M732.1 57.8l-5.2 1.4M732.1 57.8l0.4 -5.3M724.8 51.7l-5.2 1.4M724.8 51.7l0.4 -5.3M713.8 64.0L687.6 77.0M704.0 68.8l-0.8 5.1M704.0 68.8l-4.6 -2.4M695.8 72.9l-0.8 5.1M695.8 72.9l-4.6 -2.4M713.9 62.0L689.6 45.8M704.9 56.0l-4.9 1.8M704.9 56.0l-0.2 -5.2M697.2 50.9l-4.9 1.8M697.2 50.9l-0.2 -5.2M687.0 63.8L663.2 78.9M678.2 69.4l-0.3 5.0M678.2 69.4l-4.7 -1.9M670.7 74.2l-0.3 5.0M670.7 74.2l-4.7 -1.9M687.0 61.8L662.0 48.7M677.7 57.0l-4.5 2.3M677.7 57.0l-0.7 -5.0M669.8 52.8l-4.5 2.3M669.8 52.8l-0.7 -5.0M660.2 66.5L638.8 83.3M652.3 72.7l0.2 4.9M652.3 72.7l-4.7 -1.4M645.6 78.0l0.2 4.9M645.6 78.0l-4.7 -1.4M660.0 64.5L634.7 54.4M650.6 60.8l-4.1 2.6M650.6 60.8l-1.2 -4.7M642.6 57.6l-4.1 2.6M642.6 57.6l-1.2 -4.7M633.4 71.9L614.4 90.1M626.4 78.6l0.7 4.6M626.4 78.6l-4.6 -0.9M620.4 84.3l0.7 4.6M620.4 84.3l-4.6 -0.9M632.9 70.0L607.7 62.6M623.6 67.3l-3.7 2.9M623.6 67.3l-1.6 -4.4M615.7 65.0l-3.7 2.9M615.7 65.0l-1.6 -4.4M606.4 80.1L589.9 99.2M600.4 87.1l1.1 4.4M600.4 87.1l-4.5 -0.4M595.2 93.1l1.1 4.4M595.2 93.1l-4.5 -0.4M605.8 78.2L581.0 73.5M596.7 76.5l-3.3 3.1M596.7 76.5l-1.9 -4.1M588.8 75.0l-3.3 3.1M588.8 75.0l-1.9 -4.1M578.8 90.2L556.7 100.2M570.7 93.9l-0.9 4.3M570.7 93.9l-3.8 -2.2M563.7 97.0l-0.9 4.3M563.7 97.0l-3.8 -2.2" fill="none" stroke="#D5B685" stroke-width="1" stroke-linecap="round"/></g></svg>
     </section>
     <!-- Поиск: открывается лупой в шапке -->
     <div id="hero-search" class="mh-search" style="display:none;">
@@ -413,15 +430,15 @@
     <div class="pb-0" style="padding-top:9px;">
      <h3 class="font-montserrat font-bold text-coffee mb-3" style="padding-left:16px;font-size:18px;line-height:1.2;">КАТЕГОРИИ</h3>
      <div class="overflow-x-auto hide-scrollbar" style="width:100vw;position:relative;left:50%;transform:translateX(-50%);">
-      <div class="flex gap-4 w-min" style="padding:4px 16px 18px;">
-       <button data-action="selectCategory" data-arg="all" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-coffee" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l1.5 4.5H18l-3.75 2.7 1.5 4.5L12 11.1l-3.75 2.6 1.5-4.5L6 6.5h4.5L12 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 17l1 3h12l1-3"/></svg></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Новинки</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="buns" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-coffee" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10h12v6a2 2 0 01-2 2H7a2 2 0 01-2-2v-6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 12h1.5a1.5 1.5 0 010 3H17"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 18h16"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 8.5c0-1.5 1-1 1-2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c0-1.5 1-1 1-2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.5 8.5c0-1.5 1-1 1-2.5"/></svg></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Кофе</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="bread" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="38" rx="20" ry="12" fill="none" stroke="#6B4423" stroke-width="2.2"/><path d="M12 36 Q12 20 32 20 Q52 20 52 36" fill="none" stroke="#6B4423" stroke-width="2.2" stroke-linecap="round"/><path d="M28 22 Q32 30 28 36" fill="none" stroke="#6B4423" stroke-width="2" stroke-linecap="round"/><path d="M36 22 Q32 30 36 36" fill="none" stroke="#6B4423" stroke-width="2" stroke-linecap="round"/><path d="M32 20 Q32 30 32 36" fill="none" stroke="#6B4423" stroke-width="2" stroke-linecap="round"/></svg></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Хлеб</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="pies" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="44" rx="22" ry="8" fill="#6B4423" opacity="0.15"/><path d="M10 38 Q10 50 32 50 Q54 50 54 38 L54 36 Q54 48 32 48 Q10 48 10 36 Z" fill="#6B4423" opacity="0.3"/><ellipse cx="32" cy="36" rx="22" ry="8" fill="#fff" stroke="#6B4423" stroke-width="2"/><path d="M10 36 C10 24 54 24 54 36" fill="#fff" stroke="#6B4423" stroke-width="2"/><clipPath id="pc"><ellipse cx="32" cy="30" rx="20" ry="7"/></clipPath><g clip-path="url(#pc)"><line x1="16" y1="20" x2="26" y2="40" stroke="#6B4423" stroke-width="2.2"/><line x1="22" y1="20" x2="32" y2="40" stroke="#6B4423" stroke-width="2.2"/><line x1="28" y1="20" x2="38" y2="40" stroke="#6B4423" stroke-width="2.2"/><line x1="34" y1="20" x2="44" y2="40" stroke="#6B4423" stroke-width="2.2"/><line x1="40" y1="20" x2="50" y2="40" stroke="#6B4423" stroke-width="2.2"/><line x1="50" y1="21" x2="30" y2="41" stroke="#6B4423" stroke-width="2.2"/><line x1="44" y1="21" x2="24" y2="41" stroke="#6B4423" stroke-width="2.2"/><line x1="38" y1="21" x2="18" y2="41" stroke="#6B4423" stroke-width="2.2"/><line x1="32" y1="21" x2="12" y2="41" stroke="#6B4423" stroke-width="2.2"/></g><ellipse cx="32" cy="30" rx="20" ry="7" fill="none" stroke="#6B4423" stroke-width="2"/><path d="M12 30 Q14 27 16 30 Q18 27 20 30 Q22 27 24 30 Q26 27 28 30 Q30 27 32 30 Q34 27 36 30 Q38 27 40 30 Q42 27 44 30 Q46 27 48 30 Q50 27 52 30" fill="none" stroke="#6B4423" stroke-width="2"/></svg></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пироги</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="cakes" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-coffee" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16v-4a1 1 0 00-1-1H5a1 1 0 00-1 1v4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M7 14v-3a1 1 0 011-1h8a1 1 0 011 1v3"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 10V7.5M14 10V7.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 7.5c0-.6.5-1.5 0-2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 7.5c0-.6.5-1.5 0-2.5"/></svg></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Торты</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="pastries" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 64 64" fill="none"><g stroke="#6B4423" stroke-linecap="round" stroke-linejoin="round"><!-- задний пирожок справа --><path d="M34 28 Q50 20 54 32 Q56 40 42 44" stroke-width="2" fill="none"/><path d="M34 28 Q36 36 42 44" stroke-width="2" fill="none"/><!-- средний пирожок --><path d="M18 30 Q20 18 36 20 Q50 22 48 32" stroke-width="2.2" fill="none"/><path d="M18 30 Q22 38 32 40 Q42 42 48 32" stroke-width="2.2" fill="none"/><path d="M20 30 Q28 29 36 30 Q42 31 47 32" stroke-width="1.5" fill="none"/><!-- передний пирожок --><path d="M10 44 Q12 30 28 30 Q44 30 44 42" stroke-width="2.5" fill="none"/><path d="M10 44 Q16 52 28 52 Q40 52 44 42" stroke-width="2.5" fill="none"/><path d="M12 43 Q20 42 28 42 Q36 42 43 42" stroke-width="1.5" fill="none"/></g></svg></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пирожки</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="pizza" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 64 64" fill="none" stroke="#6B4423" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="22" stroke-width="2.2"/><circle cx="32" cy="32" r="17" stroke-width="1.5"/><line x1="32" y1="10" x2="32" y2="54" stroke-width="2"/><line x1="10" y1="32" x2="54" y2="32" stroke-width="2"/><line x1="16" y1="16" x2="48" y2="48" stroke-width="2"/><line x1="48" y1="16" x2="16" y2="48" stroke-width="2"/><circle cx="23" cy="22" r="3" stroke-width="2"/><circle cx="42" cy="22" r="2.2" stroke-width="2"/><circle cx="23" cy="42" r="2.5" stroke-width="2"/><circle cx="42" cy="42" r="3" stroke-width="2"/><circle cx="26" cy="32" r="1.2" fill="#6B4423" stroke="none"/><circle cx="38" cy="28" r="1" fill="#6B4423" stroke="none"/><circle cx="36" cy="40" r="1.2" fill="#6B4423" stroke="none"/><circle cx="24" cy="36" r="1" fill="#6B4423" stroke="none"/></svg></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пицца</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="desserts" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 64 64" fill="none" stroke="#6B4423" stroke-linecap="round" stroke-linejoin="round"><path d="M20 44 L20 32 Q20 26 28 26 L36 26 Q44 26 44 32 L44 44 Z" stroke-width="2.2" fill="none"/><path d="M18 44 L46 44" stroke-width="2.5"/><path d="M18 48 Q32 54 46 48" stroke-width="2.2" fill="none"/><path d="M28 26 Q28 20 32 18 Q36 16 36 20 Q36 24 32 24 Q28 24 28 20" stroke-width="2" fill="none"/><path d="M26 32 Q32 36 38 32" stroke-width="1.8" fill="none"/><circle cx="26" cy="38" r="1.5" fill="#6B4423" stroke="none"/><circle cx="32" cy="40" r="1.5" fill="#6B4423" stroke="none"/><circle cx="38" cy="38" r="1.5" fill="#6B4423" stroke="none"/></svg></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Десерты</span><div class="cat-inner-border"></div></div></button>
+      <div class="cat-row flex gap-4 w-min" style="padding:4px 16px 18px;">
+       <button data-action="selectCategory" data-arg="all" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/all.webp" alt="" width="36" height="36" decoding="async" style="width:36px;height:36px;object-fit:contain;display:block;"></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Новинки</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="buns" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/buns.webp" alt="" width="36" height="36" decoding="async" style="width:36px;height:36px;object-fit:contain;display:block;"></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Кофе</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="bread" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/bread.webp" alt="" width="36" height="36" decoding="async" style="width:36px;height:36px;object-fit:contain;display:block;"></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Хлеб</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="pies" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/pies.webp" alt="" width="36" height="36" decoding="async" style="width:36px;height:36px;object-fit:contain;display:block;"></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пироги</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="cakes" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/cakes.webp" alt="" width="36" height="36" decoding="async" style="width:36px;height:36px;object-fit:contain;display:block;"></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Торты</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="pastries" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/pastries.webp" alt="" width="36" height="36" decoding="async" style="width:36px;height:36px;object-fit:contain;display:block;"></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пирожки</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="pizza" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/pizza.webp" alt="" width="36" height="36" decoding="async" style="width:36px;height:36px;object-fit:contain;display:block;"></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пицца</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="desserts" class="cat-btn flex-shrink-0"><div class="cat-pill h-14 pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="w-12 h-12 rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/desserts.webp" alt="" width="36" height="36" decoding="async" style="width:36px;height:36px;object-fit:contain;display:block;"></div></div><span class="cat-label text-xs font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Десерты</span><div class="cat-inner-border"></div></div></button>
       </div>
      </div>
     </div>
@@ -1150,21 +1167,24 @@
    /* «Жидкая линза» (по мотивам liquid-glass, MIT): при касании подложка вкладки раздувается в стеклянную линзу
       больше бара, её можно вести пальцем; внутри — увеличенная на 4% копия иконок в янтарном цвете */
    .tabbar-lens{position:absolute;top:-12px;left:-12px;width:102px;height:82px;z-index:2;border-radius:999px;pointer-events:none;opacity:0;overflow:hidden;will-change:transform,opacity;
-     background:rgba(255,252,247,.86);-webkit-backdrop-filter:blur(3px) saturate(1.6);backdrop-filter:blur(3px) saturate(1.6);box-shadow:0 10px 26px rgba(45,21,5,.18),0 0 0 .5px rgba(61,31,10,.1)}
+     background:rgba(255,255,255,.1);box-shadow:0 8px 24px rgba(45,21,5,.14),0 0 0 .5px rgba(61,31,10,.16),inset 0 1px 1px rgba(255,255,255,.55)}
    .tabbar[data-lifted] .tabbar-lens{z-index:4}
    .tabbar-lens-in{position:absolute;top:0;left:0;height:58px;display:grid;grid-template-columns:78px 78px 68px 78px 78px;transform-origin:0 0;will-change:transform}
    .tabbar-lens-in .tabbar-item{color:#A9811A}
    .tabbar[data-lifted] .tabbar-row>.tabbar-item.active{color:rgba(60,60,67,.6)}
    .tabbar[data-lifted] .tabbar-row>.tabbar-item.active .ic-fill{display:none}.tabbar[data-lifted] .tabbar-row>.tabbar-item.active .ic-line{display:block}
-   .tabbar-lens::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-     background:radial-gradient(90% 60% at 50% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),radial-gradient(70% 50% at 50% 110%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%);
-     box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.95),inset 0 0 10px rgba(255,255,255,.6),inset 0 -3px 8px rgba(201,162,39,.18)}
+   /* прозрачная линза (как в iOS): только тонкий световой кант, ярче на диагональных углах, без белой заливки */
+   .tabbar-lens::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:.6;
+     background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.1) 30%,rgba(255,255,255,0) 50%,rgba(255,255,255,.1) 70%,rgba(255,255,255,.85));
+     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
    .tabbar-item .ic-fill{display:none}.tabbar-item.active .ic-fill{display:block}.tabbar-item.active .ic-line{display:none}
    .tabbar-badge{position:absolute;top:3px;left:calc(50% + 3px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#FF3B30;color:#fff;font-size:11px;font-weight:600;display:none;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
    /* ── Главная: шапка с фото и плашка-бирка ── */
-   .mh-hero{position:relative;min-height:430px;padding:calc(max(var(--safe-top,16px),16px) + 12px) 24px calc(13.9% + 22px);box-sizing:border-box;color:#fff;background:linear-gradient(180deg,rgba(30,17,6,.66) 0%,rgba(30,17,6,.48) 50%,rgba(30,17,6,0) 80%),url(/images/hero-bread.webp) center bottom/cover no-repeat,#2E1A07;overflow:hidden}
+   .mh-hero{position:relative;min-height:430px;padding:calc(max(var(--safe-top,16px),16px) + 12px) 24px calc(13.9% + 22px);box-sizing:border-box;color:#fff;isolation:isolate;overflow:hidden}
    /* низ шапки — волна как в макете: скруглённый левый угол, подъём к правому краю, светлая кромка и тиснёные колоски */
    .mh-wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:auto;display:block;pointer-events:none;overflow:visible}
+   /* фото шапки обрезано по линии волны: ниже неё виден общий матовый фон страницы */
+   .mh-hero::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(30,17,6,.66) 0%,rgba(30,17,6,.48) 50%,rgba(30,17,6,0) 80%),url(/images/hero-bread.webp) center bottom/cover no-repeat,#2E1A07;-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 30vw) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -200 851 318' preserveAspectRatio='none'%3E%3Cpath d='M0 -200H851V95C848 70 830 48 810 30C790 12 760 2 710 3C640 4 560 33 500 47C440 60 380 70 320 66C250 60 170 47 100 52C40 56 2 86 0 118Z'/%3E%3C/svg%3E") 0 calc(100% + 1px)/100% 37.37vw no-repeat;mask:linear-gradient(#000,#000) top/100% calc(100% - 30vw) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -200 851 318' preserveAspectRatio='none'%3E%3Cpath d='M0 -200H851V95C848 70 830 48 810 30C790 12 760 2 710 3C640 4 560 33 500 47C440 60 380 70 320 66C250 60 170 47 100 52C40 56 2 86 0 118Z'/%3E%3C/svg%3E") 0 calc(100% + 1px)/100% 37.37vw no-repeat}
    .mh-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
    .mh-hi{font-size:17px;font-weight:400;line-height:1.3;color:rgba(255,255,255,.92);min-width:0}
    .mh-hi b{display:block;font-size:19px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1176,10 +1196,12 @@
    .mh-loc-a{font-size:12px;font-weight:500;color:rgba(255,255,255,.85);margin-top:3px;white-space:nowrap}
    .mh-acts{position:relative}
    /* ── Анимации: перетекающая подложка переключателя и «счётчик» цифр ── */
-   .co-seg{position:relative;isolation:isolate}
-   .co-seg>button{position:relative;z-index:1}
-   .co-seg.sg-on>button.on{background:none!important;box-shadow:none!important}
-   .sg-pill{position:absolute;top:5px;bottom:5px;left:0;width:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;
+   /* любая группа кнопок с выбором (.on): подложка — отдельный слой, который перетекает к выбранной кнопке;
+      её вид берётся из стиля выбранной кнопки этой группы */
+   .sg-on{position:relative;isolation:isolate}
+   .sg-on>:not(.sg-pill){position:relative;z-index:1}
+   .sg-on>button.on{background:none!important;box-shadow:none!important}
+   .sg-pill{position:absolute;top:0;left:0;width:0;height:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;
      background:linear-gradient(135deg,#F5B83A,#EC9F1A);box-shadow:0 6px 16px rgba(236,159,26,.3)}
    .co-seg>button{transition:color .25s ease .05s}
    .rn-d{display:inline-block;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:top;margin:-.1em 0}
@@ -1283,7 +1305,10 @@
     .mf-call{font-size:13.5px;gap:7px}.mf-route{padding:0 16px;font-size:14px}.mf-route svg{display:none}
    }
    /* тёплый фон всей главной под шапкой, как в макете */
-   #screen-main{background:#FDEFE2}
+   /* фон главной — «матовое стекло»: размытое фото шапки под кремовой дымкой.
+      Картинка заранее размыта (hero-blur.webp, 1 КБ) — без живого blur, не тормозит при прокрутке.
+      У прокручиваемого блока фон привязан к самому блоку и стоит на месте, пока листается содержимое. */
+   #screen-main{background:linear-gradient(180deg,rgba(253,239,226,.78),rgba(253,239,226,.84)),url(/images/hero-blur.webp) center/cover no-repeat,#FDEFE2}
    .mh-obw .sbx{margin-bottom:8px}
    .ob{position:relative;display:block;width:calc(100% + 16px);margin:0 -8px;aspect-ratio:2095/540;padding:0;border:none;background:url(/images/order-tag.webp) center/100% 100% no-repeat;container-type:inline-size;font-family:'Montserrat',sans-serif;color:#2d1505;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
    .ob:active{transform:scale(.985)}
@@ -2036,11 +2061,11 @@
       var cols = el.querySelectorAll('.rn-s'), left = cols.length;
       cols.forEach(function (col, j) {
         var from = up ? '0' : '-50%', to = up ? '-50%' : '0';
+        // без размытия: цифра остаётся чёткой всё время прокрутки
         var an = col.animate([
-          { transform: 'translateY(' + from + ')', filter: 'blur(0)' },
-          { filter: 'blur(2.5px)', offset: .45 },
-          { transform: 'translateY(' + to + ')', filter: 'blur(0)' }
-        ], { duration: 520, delay: (cols.length - 1 - j) * 45, easing: 'cubic-bezier(.3,1.3,.45,1)', fill: 'both' });
+          { transform: 'translateY(' + from + ')' },
+          { transform: 'translateY(' + to + ')' }
+        ], { duration: 520, delay: (cols.length - 1 - j) * 45, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
         an.onfinish = function () { if (--left === 0 && el.dataset.rv === text) el.textContent = text; };
       });
     }
@@ -2051,36 +2076,169 @@
       if (!sp) { box.innerHTML = '<span class="rn"></span>' + BYN; sp = box.firstChild; }
       rollNum(sp, value.toFixed(2));
     }
+    // перерисовать блок и прокрутить изменившиеся числа: числа помечены data-roll="ключ" (ключ стабилен между перерисовками)
+    function rollHTML(el, html) {
+      if (!el) return;
+      var old = {};
+      el.querySelectorAll('[data-roll]').forEach(function (n) { old[n.getAttribute('data-roll')] = n.dataset.rv != null ? n.dataset.rv : n.textContent; });
+      var qz = el.matches && el.matches(QZ_SEL) ? _qzBefore(el) : null;
+      el.innerHTML = html;
+      if (qz) _qzAfter(el, qz);
+      el.querySelectorAll('[data-roll]').forEach(function (n) {
+        var k = n.getAttribute('data-roll'), t = n.textContent;
+        if (k in old && old[k] !== t) rollNum(n, t, old[k]); else n.dataset.rv = t;
+      });
+    }
+
+    // ── Кнопка «+» на карточках ⇄ капсула «− N +» ──
+    // «+» растягивается в капсулу (− и цифра проявляются изнутри), капсула сжимается обратно в «+».
+    // Нажатая кнопка капсулы после перерисовки отпружинивает из нажатого положения.
+    var QZ_SEL = '.card-btn-zone, .cs-btn-zone, .preorder-btn-zone';
+    var _qPress = null; // { zone, idx, t } — какая кнопка капсулы была нажата
+    function _qzBtns(cap) { return cap ? cap.querySelectorAll('button, [data-qlim]') : []; }
+    function _qzBefore(el) {
+      var o = el.firstElementChild;
+      if (!o || _rnReduce || !el.offsetWidth) return null;
+      return { node: o, cap: !!o.querySelector('[data-roll="q"]'), rect: o.getBoundingClientRect(), zr: el.getBoundingClientRect() };
+    }
+    function _qzAfter(el, b) {
+      var n = el.firstElementChild;
+      if (!n) return;
+      var cap = !!n.querySelector('[data-roll="q"]');
+      var k = (el.getBoundingClientRect().width / el.offsetWidth) || 1;
+      var E = 'cubic-bezier(.22,1,.36,1)';
+      if (cap && b.cap) {
+        // число сменилось — нажатая кнопка отпружинивает (элемент новый, :active на нём уже нет)
+        if (_qPress && _qPress.zone === el && Date.now() - _qPress.t < 900) {
+          var nb = _qzBtns(n)[_qPress.idx];
+          if (nb) nb.animate([{ transform: 'scale(.86)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+        }
+        _qPress = null;
+        return;
+      }
+      _qPress = null;
+      var o = b.rect, nr = n.getBoundingClientRect();
+      if (!o.width || !nr.width) return;
+      var ins = function (a, c) { // прямоугольник a внутри c → inset() в собственных пикселях c
+        return 'inset(' + [Math.max(0, (a.top - c.top) / k), Math.max(0, (c.right - a.right) / k), Math.max(0, (c.bottom - a.bottom) / k), Math.max(0, (a.left - c.left) / k)].map(function (v) { return v.toFixed(1) + 'px'; }).join(' ') + ' round 999px)';
+      };
+      if (cap && !b.cap && n.tagName === 'DIV' && b.node.tagName === 'BUTTON') {
+        // «+» → капсула: капсула раскрывается из места кнопки, большой «+» перетекает в маленький
+        n.animate([{ clipPath: ins(o, nr) }, { clipPath: 'inset(0px 0px 0px 0px round 999px)' }], { duration: 420, easing: E });
+        var btns = _qzBtns(n), plus = btns[btns.length - 1];
+        if (plus) {
+          var pr = plus.getBoundingClientRect();
+          var dx = ((o.left + o.width / 2) - (pr.left + pr.width / 2)) / k, dy = ((o.top + o.height / 2) - (pr.top + pr.height / 2)) / k;
+          plus.animate([{ transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + (o.width / pr.width).toFixed(3) + ')' }, { transform: 'none' }], { duration: 420, easing: E });
+        }
+        var dir = (o.left + o.width / 2) > (nr.left + nr.width / 2) ? 8 : -8;
+        Array.prototype.forEach.call(n.children, function (c) {
+          if (c === plus) return;
+          c.animate([{ opacity: 0, transform: 'translateX(' + dir + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 90, easing: E, fill: 'backwards' });
+        });
+      } else if (!cap && b.cap && n.tagName === 'BUTTON') {
+        // капсула → «+»: копия капсулы сжимается к кнопке и растворяется в ней
+        if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+        var zr = el.getBoundingClientRect();
+        var g = b.node; // старый узел уже вынут из DOM — используем его как «призрак»
+        g.querySelectorAll('[data-roll]').forEach(function (x) { x.removeAttribute('data-roll'); });
+        g.setAttribute('aria-hidden', 'true');
+        g.style.position = 'absolute'; g.style.margin = '0'; g.style.pointerEvents = 'none'; g.style.zIndex = '1';
+        g.style.left = ((o.left - zr.left) / k).toFixed(1) + 'px'; g.style.top = ((o.top - zr.top) / k).toFixed(1) + 'px';
+        g.style.width = (o.width / k).toFixed(1) + 'px'; g.style.height = (o.height / k).toFixed(1) + 'px'; g.style.boxSizing = 'border-box';
+        el.appendChild(g);
+        var a = g.animate([
+          { clipPath: 'inset(0px 0px 0px 0px round 999px)', opacity: 1 },
+          { clipPath: ins(nr, o), opacity: 1, offset: .62 },
+          { clipPath: ins(nr, o), opacity: 0 }
+        ], { duration: 380, easing: E, fill: 'forwards' });
+        a.onfinish = a.oncancel = function () { if (g.parentNode) g.parentNode.removeChild(g); };
+        n.animate([{ transform: 'scale(.72)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+      }
+    }
+    // какая кнопка капсулы нажата, отклик вибрацией: «+» с нуля — лёгкий толчок, −/+ в капсуле — щелчок
+    document.addEventListener('pointerdown', function (e) {
+      var bt = e.target.closest && e.target.closest('button, [data-qlim]');
+      var z = bt && bt.closest(QZ_SEL);
+      if (!z) return;
+      var cap = z.firstElementChild;
+      _qPress = { zone: z, idx: Array.prototype.indexOf.call(_qzBtns(cap), bt), t: Date.now() };
+    }, true);
+    document.addEventListener('click', function (e) {
+      var bt = e.target.closest && e.target.closest('button');
+      var z = bt && bt.closest(QZ_SEL);
+      if (!z || bt.hasAttribute('data-qlim')) return;
+      var inCap = !!z.querySelector('[data-roll="q"]');
+      try { var H = Telegram.WebApp.HapticFeedback; if (inCap) H.selectionChanged(); else H.impactOccurred('light'); } catch (err) {}
+    }, true);
+    // упёрлись в остаток: капсула коротко качается, подсказка
+    var _qLimT = 0;
+    function _qLimit(pid) {
+      document.querySelectorAll('.card-btn-zone[data-pid="' + pid + '"], .cs-btn-zone[data-pid="' + pid + '"]').forEach(function (z) {
+        var c = z.firstElementChild;
+        if (c && !_rnReduce) c.animate([{ transform: 'none' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+      });
+      try { Telegram.WebApp.HapticFeedback.notificationOccurred('warning'); } catch (err) {}
+      if (Date.now() - _qLimT > 1500) { _qLimT = Date.now(); showToast('Больше нет в наличии', 'ℹ️'); }
+    }
 
     // ── Переключатель-капсула: подложка перетекает к выбранной кнопке, растягиваясь по пути ──
-    function _segMove(seg, animate) {
-      var pill = seg.querySelector(':scope > .sg-pill'), on = seg.querySelector(':scope > button.on');
-      if (!pill) return;
-      if (!on || !seg.offsetWidth) { pill.style.opacity = '0'; pill._x = null; return; }
-      var x = on.offsetLeft, w = on.offsetWidth, px = pill._x, pw = pill._w;
-      pill.style.opacity = '1'; pill.style.left = '0';
-      pill.style.transform = 'translateX(' + x + 'px)'; pill.style.width = w + 'px';
-      if (animate && px != null && px !== x && !_rnReduce) {
-        var l = Math.min(x, px), r = Math.max(x + w, px + pw);
-        pill.animate([
-          { transform: 'translateX(' + px + 'px)', width: pw + 'px' },
-          { transform: 'translateX(' + l + 'px)', width: (r - l) + 'px', offset: .42 },
-          { transform: 'translateX(' + x + 'px)', width: w + 'px' }
-        ], { duration: 460, easing: 'cubic-bezier(.3,1.25,.4,1)' });
-      }
-      pill._x = x; pill._w = w;
+    // вид выбранной кнопки группы (фон, тень, скругление) — на подложку; берём один раз на группу
+    function _segLook(seg, on) {
+      if (seg._look) return seg._look;
+      var tr = on.style.transition; on.style.transition = 'none';
+      seg.classList.remove('sg-on');
+      var cs = getComputedStyle(on);
+      var look = { bg: cs.backgroundImage, bc: cs.backgroundColor, sh: cs.boxShadow, br: cs.borderRadius };
+      seg.classList.add('sg-on'); void on.offsetWidth; on.style.transition = tr;
+      return (seg._look = look);
     }
+    function _segMove(seg, animate) {
+      var pill = seg.querySelector(':scope > .sg-pill');
+      if (!pill) { pill = document.createElement('i'); pill.className = 'sg-pill'; pill.setAttribute('aria-hidden', 'true'); seg.insertBefore(pill, seg.firstChild); animate = false; }
+      var on = seg.querySelector(':scope > button.on');
+      if (!on || !seg.offsetWidth || !on.offsetWidth) { pill.style.opacity = '0'; seg._x = null; return; }
+      var L = _segLook(seg, on);
+      pill.style.backgroundImage = L.bg; pill.style.backgroundColor = L.bc; pill.style.boxShadow = L.sh; pill.style.borderRadius = L.br;
+      // дробные размеры (offset* округляет до целых — подложка вылезала на пиксель); с поправкой на масштаб родителя
+      var sr = seg.getBoundingClientRect(), r = on.getBoundingClientRect(), k = sr.width / seg.offsetWidth || 1;
+      var x = +((r.left - sr.left) / k - seg.clientLeft).toFixed(2), y = +((r.top - sr.top) / k - seg.clientTop).toFixed(2), w = +(r.width / k).toFixed(2), h = +(r.height / k).toFixed(2);
+      var px = seg._x, py = seg._y, pw = seg._w, ph = seg._h;
+      pill.style.opacity = '1';
+      pill.style.transform = 'translate(' + x + 'px,' + y + 'px)'; pill.style.width = w + 'px'; pill.style.height = h + 'px';
+      if (animate && px != null && (px !== x || py !== y) && !_rnReduce) {
+        var f = function (X, Y, W, H) { return { transform: 'translate(' + X + 'px,' + Y + 'px)', width: W + 'px', height: H + 'px' }; };
+        if (py === y) {
+          // в одном ряду — тянется через обе кнопки и пружинит на место
+          var l = Math.min(x, px), r = Math.max(x + w, px + pw);
+          pill.animate([f(px, y, pw, h), Object.assign(f(l, y, r - l, h), { offset: .42 }), f(x, y, w, h)], { duration: 460, easing: 'cubic-bezier(.3,1.25,.4,1)' });
+        } else {
+          // в другой ряд (сетка времени) — плавно переезжает без растяжения
+          pill.animate([f(px, py, pw, ph), f(x, y, w, h)], { duration: 420, easing: 'cubic-bezier(.3,1.15,.4,1)' });
+        }
+      }
+      seg._x = x; seg._y = y; seg._w = w; seg._h = h;
+    }
+    // группы переключателей во всём приложении: способ получения, оплата, раздел корзины, время, вес и добавки
+    var SEG_SEL = '.co-seg, .ct-seg, .co-chips, .cf-seg, .cf-sug, .pd-tags';
     function _segInit() {
-      document.querySelectorAll('.co-seg').forEach(function (seg) {
-        if (seg.querySelector(':scope > .sg-pill')) return;
-        var pill = document.createElement('i'); pill.className = 'sg-pill'; pill.setAttribute('aria-hidden', 'true');
-        seg.insertBefore(pill, seg.firstChild);
-        seg.classList.add('sg-on');
-        new MutationObserver(function () { _segMove(seg, true); }).observe(seg, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      document.querySelectorAll(SEG_SEL).forEach(function (seg) {
+        if (seg._sg) return;
+        seg._sg = true; seg.classList.add('sg-on');
+        var q = 0;
+        // смена выбора и перерисовка группы (время, раздел корзины) — подложка едет от прежнего места
+        new MutationObserver(function () { if (!q) q = requestAnimationFrame(function () { q = 0; _segMove(seg, true); }); })
+          .observe(seg, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
         if (window.ResizeObserver) new ResizeObserver(function () { _segMove(seg, false); }).observe(seg);
         _segMove(seg, false);
       });
     }
+    // новые группы появляются при открытии карточки товара, корзины и оформления
+    (function () {
+      var t = 0;
+      new MutationObserver(function () { if (!t) t = requestAnimationFrame(function () { t = 0; _segInit(); }); })
+        .observe(document.documentElement, { childList: true, subtree: true });
+    })();
     // Экранирование HTML для пользовательских строк (имена товаров из корзины, адреса, и т.п.)
     function escHtml(s) {
       if (s == null) return '';
@@ -2620,7 +2778,44 @@
           iconWrap.classList.add('pop');
         }
       });
+      _catSlide(true);
       renderProducts(true);
+    }
+
+    // ── Плашка категорий: переезжает к выбранной, растягиваясь по пути; лента докручивает её к центру ──
+    function _catSlide(animate) {
+      var row = document.querySelector('.cat-row');
+      if (!row) return;
+      var sl = row.querySelector(':scope > .cat-slide');
+      if (!sl) {
+        sl = document.createElement('div'); sl.className = 'cat-slide'; sl.setAttribute('aria-hidden', 'true');
+        sl.innerHTML = '<div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div>';
+        row.insertBefore(sl, row.firstChild); row.classList.add('cs-on'); animate = false;
+        // перерисовка без анимации: шрифты догрузились, экран снова показан, сменилась ширина
+        if (window.ResizeObserver) new ResizeObserver(function () { _catSlide(false); }).observe(row);
+        // нажатие на уже выбранную — плашка сжимается вместе с кнопкой
+        var up = function () { sl.classList.remove('press'); };
+        row.addEventListener('pointerdown', function (e) { var b = e.target.closest('.cat-btn'); if (b && b.querySelector('.cat-pill.active')) sl.classList.add('press'); });
+        row.addEventListener('pointerup', up); row.addEventListener('pointercancel', up); row.addEventListener('pointerleave', up);
+      }
+      var pill = row.querySelector('.cat-pill.active');
+      if (!pill || !row.offsetWidth) { sl.style.opacity = '0'; row._x = null; return; }
+      var rr = row.getBoundingClientRect(), r = pill.getBoundingClientRect(), k = rr.width / row.offsetWidth || 1;
+      var x = +((r.left - rr.left) / k).toFixed(2), y = +((r.top - rr.top) / k).toFixed(2), w = +(r.width / k).toFixed(2), h = +(r.height / k).toFixed(2);
+      var px = row._x, pw = row._w;
+      sl.style.opacity = '1';
+      sl.style.transform = 'translate(' + x + 'px,' + y + 'px)'; sl.style.width = w + 'px'; sl.style.height = h + 'px';
+      if (animate && px != null && px !== x && !_rnReduce) {
+        var f = function (X, W) { return { transform: 'translate(' + X + 'px,' + y + 'px)', width: W + 'px' }; };
+        var l = Math.min(x, px), rt = Math.max(x + w, px + pw);
+        sl.animate([f(px, pw), Object.assign(f(l, rt - l), { offset: .42 }), f(x, w)], { duration: 480, easing: 'cubic-bezier(.3,1.25,.4,1)' });
+      }
+      row._x = x; row._w = w;
+      if (animate) {
+        // выбранная категория — к центру ленты
+        var sc = row.parentElement, btn = pill.closest('.cat-btn');
+        if (sc && btn) sc.scrollTo({ left: btn.offsetLeft + btn.offsetWidth / 2 - sc.clientWidth / 2, behavior: _rnReduce ? 'auto' : 'smooth' });
+      }
     }
 
     function renderProducts(animate = false) {
@@ -2678,8 +2873,8 @@
         ? `<p data-stockbadge="${p.id}" style="font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Montserrat',sans-serif;margin-top:3px;color:#e06520;">Осталось: ${stockQty} шт.</p>`
         : `<p data-stockbadge="${p.id}" style="display:none;font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Montserrat',sans-serif;margin-top:3px;color:#e06520;"></p>`;
       const hurryBadge = (stockQty !== undefined && stockQty > 0 && stockQty < 10)
-        ? `<div data-hurrybadge="${escHtml(p.id)}" style="position:absolute;top:6px;right:6px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:'Montserrat',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>`
-        : `<div data-hurrybadge="${escHtml(p.id)}" style="display:none;position:absolute;top:6px;right:6px;pointer-events:none;z-index:4;"></div>`;
+        ? `<div data-hurrybadge="${escHtml(p.id)}" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:'Montserrat',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>`
+        : `<div data-hurrybadge="${escHtml(p.id)}" style="display:none;position:absolute;top:8px;right:8px;pointer-events:none;z-index:4;"></div>`;
       const imgHTML = productImages[p.id]
         ? `<img src="${escHtml(productImages[p.id])}" class="w-full h-full" style="object-fit:cover;object-position:center 40%;" alt="${escHtml(p.name)}" loading="lazy" data-fb-html="<div class=&quot;w-full h-full flex items-center justify-center ${compact ? 'text-4xl' : 'text-5xl'} bg-beige&quot;>${escHtml(p.image)}</div>">`
         : `<div class="w-full h-full flex items-center justify-center ${compact ? 'text-4xl' : 'text-5xl'} bg-beige">${escHtml(p.image)}</div>`;
@@ -2737,7 +2932,7 @@
             <div style="overflow:hidden;aspect-ratio:4/3;">
               <button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:relative;width:100%;height:100%;overflow:hidden;display:block;border:none;padding:0;${available?'cursor:pointer;':'cursor:default;'}background:#F5E6D3;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
                 <div style="width:100%;height:100%;">${imgHTML}</div>
-                ${p.isNew && available ? '<div style="position:absolute;top:6px;left:6px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
+                ${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
                 ${hurryBadge}
                 ${oosOverlay}
               </button>
@@ -2770,16 +2965,16 @@
       var atLimit = stockLimit !== Infinity && quantity >= stockLimit;
       const _pid = escHtml(JSON.stringify(pid));
       if (quantity > 0) return `
-        <div style="display:flex;align-items:center;gap:${isCompact?4:isBs?3:5}px;background:#f5ead8;border-radius:50px;padding:${isCompact?'4px 5px':isBs?'3px 4px':'5px 7px'};border:1px solid rgba(201,162,39,0.45);box-shadow:0 2px 6px rgba(180,130,60,0.1);">
-          <button onclick="updateQuantity(${_pid},-1)" style="width:${sz}px;height:${sz}px;border-radius:50%;background:#D4AA70;color:#6B4423;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${fsz}px;">−</button>
-          <span style="min-width:${isCompact?16:isBs?13:20}px;text-align:center;font-weight:800;color:#6B4423;font-size:${isCompact?12:isBs?11:14}px;">${quantity}</span>
+        <div style="display:flex;align-items:center;gap:${isCompact?4:isBs?3:5}px;background:#FFFBF6;border-radius:50px;padding:${isCompact?'4px 5px':isBs?'3px 4px':'5px 7px'};border:1px solid rgba(61,31,10,0.08);box-shadow:0 2px 8px rgba(45,21,5,0.08);">
+          <button class="qb" onclick="updateQuantity(${_pid},-1)" style="width:${sz}px;height:${sz}px;border-radius:50%;background:#FDEFE2;color:#6B4423;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${fsz}px;">−</button>
+          <span style="min-width:${isCompact?16:isBs?13:20}px;text-align:center;font-weight:800;color:#2d1505;font-size:${isCompact?12:isBs?11:14}px;" data-roll="q">${quantity}</span>
           ${atLimit
-            ? `<span style="width:${sz}px;height:${sz}px;border-radius:50%;background:#e8e0d0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${fsz}px;color:#bbb;flex-shrink:0;cursor:not-allowed;">+</span>`
-            : `<button onclick="updateQuantity(${_pid},1)" style="width:${sz}px;height:${sz}px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${fsz}px;box-shadow:0 2px 6px rgba(236,159,26,0.35);">+</button>`}
+            ? `<button type="button" data-qlim aria-disabled="true" aria-label="Больше нет в наличии" onclick="event.stopPropagation();_qLimit(${_pid})" style="width:${sz}px;height:${sz}px;border-radius:50%;background:#F1E9DE;border:none;padding:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${fsz}px;color:#C2B3A0;flex-shrink:0;cursor:not-allowed;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">+</button>`
+            : `<button class="qb" onclick="updateQuantity(${_pid},1)" style="width:${sz}px;height:${sz}px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${fsz}px;box-shadow:0 2px 6px rgba(236,159,26,0.35);">+</button>`}
         </div>`;
       var btnSz = isCompact ? 32 : isBs ? 36 : 36;
       var btnFs = isCompact ? 18 : isBs ? 19 : 19;
-      return `<button onclick="addToCartWithCoffeeCheck(${_pid})" style="width:${btnSz}px;height:${btnSz}px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:${btnFs}px;flex-shrink:0;box-shadow:0 4px 14px rgba(236,159,26,0.45);">+</button>`;
+      return `<button class="qb" onclick="addToCartWithCoffeeCheck(${_pid})" style="width:${btnSz}px;height:${btnSz}px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:${btnFs}px;flex-shrink:0;box-shadow:0 4px 14px rgba(236,159,26,0.45);">+</button>`;
     }
 
     function updateProductCardButtons(productId) {
@@ -2804,7 +2999,7 @@
       document.querySelectorAll(`.card-btn-zone[data-pid="${productId}"]`).forEach(zone => {
         if (!available) { zone.innerHTML = ''; return; }
         const compact = zone.dataset.compact;
-        zone.innerHTML = compact === '3' ? bsFloatBtnHTML(productId, qty) : cardBtnHTML(productId, qty, compact);
+        rollHTML(zone, compact === '3' ? bsFloatBtnHTML(productId, qty) : cardBtnHTML(productId, qty, compact));
       });
     }
 
@@ -2826,15 +3021,15 @@
       var stockLimit = (stockKey && stockKey in stockData) ? stockData[stockKey] : Infinity;
       var atLimit = stockLimit !== Infinity && quantity >= stockLimit;
       if (quantity > 0) {
-        return '<div style="display:flex;align-items:center;gap:2px;background:rgba(255,251,245,0.97);border-radius:50px;padding:3px;box-shadow:0 3px 14px rgba(0,0,0,0.13);border:1px solid rgba(201,162,39,0.20);">'
-          + '<button onclick="updateQuantity(' + escHtml(JSON.stringify(pid)) + ',-1)" style="width:23px;height:23px;border-radius:50%;background:#EDE0C4;color:#6B4423;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;">−</button>'
-          + '<span style="min-width:14px;text-align:center;font-weight:800;color:#2d1505;font-size:11px;font-family:\'Montserrat\',sans-serif;">' + quantity + '</span>'
+        return '<div style="display:flex;align-items:center;gap:2px;background:rgba(255,251,246,0.97);border-radius:50px;padding:3px;box-shadow:0 3px 14px rgba(45,21,5,0.13);border:1px solid rgba(61,31,10,0.08);">'
+          + '<button class="qb" onclick="updateQuantity(' + escHtml(JSON.stringify(pid)) + ',-1)" style="width:23px;height:23px;border-radius:50%;background:#FDEFE2;color:#6B4423;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;">−</button>'
+          + '<span style="min-width:14px;text-align:center;font-weight:800;color:#2d1505;font-size:11px;font-family:\'Montserrat\',sans-serif;" data-roll="q">' + quantity + '</span>'
           + (atLimit
-            ? '<span style="width:23px;height:23px;border-radius:50%;background:#e8e0d0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#bbb;flex-shrink:0;cursor:not-allowed;">+</span>'
-            : '<button onclick="updateQuantity(' + escHtml(JSON.stringify(pid)) + ',1)" style="width:23px;height:23px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;box-shadow:0 2px 6px rgba(236,159,26,0.42);">+</button>')
+            ? '<button type="button" data-qlim aria-disabled="true" aria-label="Больше нет в наличии" onclick="event.stopPropagation();_qLimit(' + escHtml(JSON.stringify(pid)) + ')" style="width:23px;height:23px;border-radius:50%;background:#F1E9DE;border:none;padding:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#C2B3A0;flex-shrink:0;cursor:not-allowed;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">+</button>'
+            : '<button class="qb" onclick="updateQuantity(' + escHtml(JSON.stringify(pid)) + ',1)" style="width:23px;height:23px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;box-shadow:0 2px 6px rgba(236,159,26,0.42);">+</button>')
           + '</div>';
       }
-      return '<button onclick="addToCartWithCoffeeCheck(' + escHtml(JSON.stringify(pid)) + ')" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 10px rgba(236,159,26,0.50);">+</button>';
+      return '<button class="qb" onclick="addToCartWithCoffeeCheck(' + escHtml(JSON.stringify(pid)) + ')" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 10px rgba(236,159,26,0.50);">+</button>';
     }
 
     function bsCardHTML(p) {
@@ -2846,15 +3041,15 @@
       var imgHTML = productImages[p.id]
         ? '<img src="' + escHtml(productImages[p.id]) + '" style="width:100%;height:100%;object-fit:cover;object-position:center;" alt="' + escHtml(p.name) + '" loading="lazy">'
         : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:#F2E8D8;">' + escHtml(p.image) + '</div>';
-      var hitBadge = p.bestseller
-        ? '<div style="position:absolute;top:9px;left:9px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.02em;pointer-events:none;box-shadow:0 2px 6px rgba(236,159,26,0.40);z-index:4;">Хит</div>' : '';
+      // в разделе «Хиты продаж» плашка «Хит» не нужна — там все товары хиты
+      var hitBadge = '';
       var oosOverlay = !available
         ? '<div style="position:absolute;inset:0;background:rgba(0,0,0,0.44);display:flex;align-items:center;justify-content:center;padding:8px;z-index:5;pointer-events:none;"><p style="color:#fff;font-weight:800;font-size:9px;text-align:center;line-height:1.4;font-family:\'Montserrat\',sans-serif;">Закончился 🔥<br>Завтра будет</p></div>' : '';
       var stockKey = (p.name || '').trim().toLowerCase();
       var stockQty = (stockKey in stockData) ? stockData[stockKey] : undefined;
       var hurryBadge = (stockQty !== undefined && stockQty > 0 && stockQty < 10)
-        ? '<div data-hurrybadge="' + escHtml(p.id) + '" style="position:absolute;top:6px;right:6px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>'
-        : '<div data-hurrybadge="' + escHtml(p.id) + '" style="display:none;position:absolute;top:6px;right:6px;pointer-events:none;z-index:4;"></div>';
+        ? '<div data-hurrybadge="' + escHtml(p.id) + '" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>'
+        : '<div data-hurrybadge="' + escHtml(p.id) + '" style="display:none;position:absolute;top:8px;right:8px;pointer-events:none;z-index:4;"></div>';
       var priceStr = disc < p.price ? disc.toFixed(2) : p.price.toFixed(2);
       var priceColor = disc < p.price ? '#E05252' : '#2d1505';
       return '<div style="flex-shrink:0;width:150px;height:185px;position:relative;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.10);' + (!available ? 'opacity:0.60;' : '') + '">'
@@ -3426,7 +3621,7 @@
       const stockKey = product ? (product.name || '').trim().toLowerCase() : '';
       if (delta > 0) {
         const stockLimit = (stockKey in stockData) ? stockData[stockKey] : Infinity;
-        if (item.quantity >= stockLimit) return;
+        if (item.quantity >= stockLimit) { _qLimit(productId); return; }
       }
       item.quantity += delta;
       if (stockKey in stockData) stockData[stockKey] = Math.max(0, stockData[stockKey] - delta);
@@ -3548,6 +3743,7 @@
           ? '<img src="' + escHtml(productImages[product.id]) + '" alt="' + escHtml(item.product_name) + '">'
           : '<span style="font-size:2.6rem;">' + escHtml(product ? product.image : '🍞') + '</span>';
         var P = escHtml(JSON.stringify(pid)), S = escHtml(JSON.stringify(size));
+        var RK = escHtml(pid + '|' + size + '|' + (item.addons || '') + '|' + (_isM(item) ? 'm' : 'n'));
         var sub = [weight ? escHtml(weight) : '', item.quantity > 1 ? item.quantity + ' × ' + item.price.toFixed(2) + BYN : ''].filter(Boolean).join(' · ');
         return '<div class="cc-wrap" style="position:relative;">'
           + '<div class="cc-del">Удалить<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></div>'
@@ -3555,20 +3751,20 @@
           +   '<div class="mc-ph">' + imgHTML + '</div>'
           +   '<div class="mc-t"><div class="mc-n">' + escHtml(item.product_name) + '</div>'
           +     (sub ? '<div class="mc-w mc-num">' + sub + '</div>' : '')
-          +     '<div class="mc-p mc-num">' + (item.price * item.quantity).toFixed(2) + BYN + '</div></div>'
+          +     '<div class="mc-p mc-num"><span data-roll="s:' + RK + '">' + (item.price * item.quantity).toFixed(2) + '</span>' + BYN + '</div></div>'
           +   '<button type="button" class="cc-more" onclick="cartMenu(this,' + idx + ')" aria-label="Ещё"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>'
           +   '<div class="mc-q mc-num">'
           +     '<button type="button" onclick="cartQtyAt(' + idx + ',-1)" aria-label="Меньше">−</button>'
-          +     '<span>' + item.quantity + '</span>'
+          +     '<span data-roll="q:' + RK + '">' + item.quantity + '</span>'
           +     '<button type="button" class="pl" onclick="cartQtyAt(' + idx + ',1)" aria-label="Больше">+</button>'
           +   '</div>'
           + '</div>'
           + '</div>';
       };
       var block = function (m) { var h = ''; cart.forEach(function (it, idx) { if ((m === 'morning') === _isM(it)) h += rowHTML(it, idx); }); return h; };
-      itemsContainer.innerHTML = (view === 'morning'
+      rollHTML(itemsContainer, (view === 'morning'
         ? '<div class="ct-cap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Самовывоз 07:00–11:00 · ул. Ленина, 74</div>'
-        : '') + block(view);
+        : '') + block(view));
     }
 
 
@@ -3588,9 +3784,9 @@
       if (!both) { box.innerHTML = ''; return; }
       var q = function (items) { return items.reduce(function (s, i) { return s + i.quantity; }, 0); };
       var tab = function (m, t, n) {
-        return '<button type="button" role="tab" aria-selected="' + (view === m) + '" class="' + (view === m ? 'on' : '') + '" onclick="setCartView(\'' + m + '\')">' + t + '<i>' + n + '</i></button>';
+        return '<button type="button" role="tab" aria-selected="' + (view === m) + '" class="' + (view === m ? 'on' : '') + '" onclick="setCartView(\'' + m + '\')">' + t + '<i data-roll="' + m + '">' + n + '</i></button>';
       };
-      box.innerHTML = tab('now', 'Заказ', q(nowItems)) + tab('morning', 'Предзаказ', q(mItems));
+      rollHTML(box, tab('now', 'Заказ', q(nowItems)) + tab('morning', 'Предзаказ', q(mItems)));
     }
     // Кнопка подвала оформляет открытый раздел корзины
     function _renderCartButtons(view) {
@@ -3614,11 +3810,12 @@
         if (p && !i.selected_size && p.price > i.price) saved += (p.price - i.price) * i.quantity;
       });
       var row = function (k, v, cls) { return '<div class="cs-row' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'; };
-      document.getElementById('cs-rows').innerHTML =
-        row('Товары (' + count + ')', (subtotal + saved).toFixed(2) + BYN)
-        + (saved >= 0.01 ? row('Счастливый час', '−' + saved.toFixed(2) + BYN, 'cs-save') : '');
+      var R = function (k, v) { return '<span data-roll="' + k + '">' + v + '</span>'; };
       var bonusOff = _renderBonusPick(subtotal);
-      if (bonusOff > 0) document.getElementById('cs-rows').innerHTML += row('Бонусы', '−' + bonusOff.toFixed(2) + BYN, 'cs-save');
+      rollHTML(document.getElementById('cs-rows'),
+        row('Товары (' + R('cnt', count) + ')', R('sub', (subtotal + saved).toFixed(2)) + BYN)
+        + (saved >= 0.01 ? row('Счастливый час', '−' + R('sav', saved.toFixed(2)) + BYN, 'cs-save') : '')
+        + (bonusOff > 0 ? row('Бонусы', '−' + R('bon', bonusOff.toFixed(2)) + BYN, 'cs-save') : ''));
       rollMoney(document.getElementById('cs-total'), Math.max(0, subtotal - bonusOff));
     }
 
@@ -3736,7 +3933,7 @@
       var r = document.getElementById('cs-bon-range');
       r.max = max; r.value = _bonusUse;
       r.style.setProperty('--p', (max ? _bonusUse / max * 100 : 0) + '%');
-      document.getElementById('cs-bon-val').innerHTML = _bonusUse + ' ' + _bonusWord(_bonusUse) + ' · −' + (_bonusUse * BONUS_VALUE).toFixed(2) + BYN;
+      rollHTML(document.getElementById('cs-bon-val'), '<span data-roll="n">' + _bonusUse + '</span> ' + _bonusWord(_bonusUse) + ' · −<span data-roll="a">' + (_bonusUse * BONUS_VALUE).toFixed(2) + '</span>' + BYN);
       document.getElementById('cs-bon-max').textContent = max;
       return _bonusUse * BONUS_VALUE;
     }
@@ -3772,13 +3969,13 @@
 
     function csSuggBtnHTML(pid, qty) {
       if (qty > 0) {
-        return '<div style="display:flex;align-items:center;gap:2px;background:rgba(255,251,245,0.97);border-radius:50px;padding:2px;box-shadow:0 2px 10px rgba(0,0,0,0.11);border:1px solid rgba(201,162,39,0.18);">'
-          + '<button onclick="event.stopPropagation();updateQuantity(' + escHtml(JSON.stringify(pid)) + ',-1)" style="width:22px;height:22px;border-radius:50%;background:#EDE0C4;color:#6B4423;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;">−</button>'
-          + '<span style="min-width:12px;text-align:center;font-weight:800;color:#2d1505;font-size:10px;font-family:\'Montserrat\',sans-serif;">' + qty + '</span>'
-          + '<button onclick="event.stopPropagation();updateQuantity(' + escHtml(JSON.stringify(pid)) + ',1)" style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;box-shadow:0 2px 5px rgba(236,159,26,0.40);">+</button>'
+        return '<div style="display:flex;align-items:center;gap:2px;background:rgba(255,251,246,0.97);border-radius:50px;padding:2px;box-shadow:0 2px 10px rgba(45,21,5,0.11);border:1px solid rgba(61,31,10,0.08);">'
+          + '<button class="qb" onclick="event.stopPropagation();updateQuantity(' + escHtml(JSON.stringify(pid)) + ',-1)" style="width:22px;height:22px;border-radius:50%;background:#FDEFE2;color:#6B4423;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;">−</button>'
+          + '<span style="min-width:12px;text-align:center;font-weight:800;color:#2d1505;font-size:10px;font-family:\'Montserrat\',sans-serif;" data-roll="q">' + qty + '</span>'
+          + '<button class="qb" onclick="event.stopPropagation();updateQuantity(' + escHtml(JSON.stringify(pid)) + ',1)" style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;box-shadow:0 2px 5px rgba(236,159,26,0.40);">+</button>'
           + '</div>';
       }
-      return '<button onclick="event.stopPropagation();addToCart(' + escHtml(JSON.stringify(pid)) + ')" style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0;box-shadow:0 2px 8px rgba(236,159,26,0.48);">+</button>';
+      return '<button class="qb" onclick="event.stopPropagation();addToCart(' + escHtml(JSON.stringify(pid)) + ')" style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0;box-shadow:0 2px 8px rgba(236,159,26,0.48);">+</button>';
     }
 
     function updateCsSuggCard(pid) {
@@ -3786,7 +3983,7 @@
       var item = cart.find(function(i) { return !_isM(i) && i.product_id === pid; });
       if (item) qty = item.quantity;
       document.querySelectorAll('.cs-btn-zone[data-pid="' + pid + '"]').forEach(function(zone) {
-        zone.innerHTML = csSuggBtnHTML(pid, qty);
+        rollHTML(zone, csSuggBtnHTML(pid, qty));
       });
     }
 
@@ -4052,12 +4249,13 @@
       rollNum(document.getElementById('co-btn-sum'), total.toFixed(2));
       var lines = document.getElementById('co-lines');
       if (lines) {
+        var nq = coItems.reduce((s, i) => s + i.quantity, 0);
         var rows = isDel
-          ? [[coItems.reduce((s, i) => s + i.quantity, 0) + ' ' + pluralItems(coItems.reduce((s, i) => s + i.quantity, 0)), subtotal], ['Доставка', DELIVERY_COST]]
-          : coItems.map(function (i) { return [escHtml(i.product_name) + (i.quantity > 1 ? ' × ' + i.quantity : ''), i.price * i.quantity]; });
-        lines.innerHTML = rows.map(function (r) {
-          return '<div class="co-r"><span>' + r[0] + '</span><b class="co-num">' + r[1].toFixed(2) + BYN + '</b></div>';
-        }).join('');
+          ? [['<span data-roll="d:n">' + nq + '</span> ' + pluralItems(nq), subtotal, 'd:s'], ['Доставка', DELIVERY_COST, 'd:c']]
+          : coItems.map(function (i, k) { var key = 'p:' + escHtml(i.product_id + '|' + (i.selected_size || '') + '|' + (i.addons || '')); return [escHtml(i.product_name) + (i.quantity > 1 ? ' × <span data-roll="' + key + ':n">' + i.quantity + '</span>' : ''), i.price * i.quantity, key + ':s']; });
+        rollHTML(lines, rows.map(function (r) {
+          return '<div class="co-r"><span>' + r[0] + '</span><b class="co-num"><span data-roll="' + r[2] + '">' + r[1].toFixed(2) + '</span>' + BYN + '</b></div>';
+        }).join(''));
       }
       _syncCheckoutBtn();
     }
@@ -4899,12 +5097,26 @@
           lens: 'translateX(' + x.toFixed(2) + 'px) scale(' + kx.toFixed(4) + ',' + ky.toFixed(4) + ')', lo: +cl(lift * 4, 0, 1).toFixed(3),
           inner: 'translate(' + (W / 2 - Z / kx * cx).toFixed(2) + 'px,' + (H / 2 - Z / ky * HT / 2).toFixed(2) + 'px) scale(' + (Z / kx).toFixed(4) + ',' + (Z / ky).toFixed(4) + ')',
           pill: 'translateX(' + x.toFixed(2) + 'px)', po: +cl(1 - lift * 2.2, 0, 1).toFixed(3),
-          bar: (1 + .02 * sw).toFixed(4) + ' 1'
+          bar: (1 + .02 * sw).toFixed(4) + ' 1',
+          io: fade(cx, W * kx / 2, lift)
         };
       }
+      // Линза прозрачная: настоящая иконка под ней прячется, когда линза накрывает её почти целиком,
+      // иначе рядом с увеличенной копией видна её серая «тень»
+      var ITEMS = [[0, 78], [78, 78], [156, 68], [224, 78], [302, 78]];
+      function fade(cx, hw, lift) {
+        var k = cl(lift * 3, 0, 1);
+        return ITEMS.map(function (it) {
+          var a = it[0] + 10, b = it[0] + it[1] - 10, cov = cl((Math.min(b, cx + hw) - Math.max(a, cx - hw)) / (b - a), 0, 1);
+          var u = cl((cov - .55) / .4, 0, 1);
+          return +(1 - k * u * u * (3 - 2 * u)).toFixed(3);
+        });
+      }
+      function items() { return row.querySelectorAll(':scope > .tabbar-item, :scope > .tabbar-qr'); }
       function paint(f) {
         lens.style.transform = f.lens; lens.style.opacity = f.lo; pill.style.transform = f.pill; pill.style.opacity = f.po;
         bar.style.scale = f.bar; if (inner) inner.style.transform = f.inner;
+        var its = items(); for (var i = 0; i < its.length; i++) its[i].style.opacity = f.io[i] >= 1 ? '' : f.io[i];
       }
       function now() { return look(S.x.v, S.lift.v, S.sq.v, S.sw.v); }
       function copy() {
@@ -4920,6 +5132,7 @@
       }
       function rest() {
         clearTimeout(liftT); bar.removeAttribute('data-lifted'); bar.style.scale = '';
+        Array.prototype.forEach.call(items(), function (n) { n.style.opacity = ''; });
         if (inner) { inner.remove(); inner = null; }
       }
       function stopBake() {
@@ -4938,14 +5151,14 @@
       }
       // просчёт движения после отпускания: hold — сколько мс линза ещё держится раздутой
       function bake(hold) {
-        var dt = 1 / 120, t = 0, L = [], I = [], P = [], B = [], st = [], off = -1;
+        var dt = 1 / 120, t = 0, L = [], I = [], P = [], B = [], O = [[], [], [], [], []], st = [], off = -1;
         var T = {}; ['x', 'lift', 'sq', 'sw'].forEach(function (n) { T[n] = { v: S[n].v, t: S[n].t, vel: S[n].vel, k: S[n].k, c: S[n].c }; });
         T.sw.t = 0; _sprTune(T.sw, SPR.release);
         var gone = false;   // линза растворилась — при «покачивании» оседания она не вспыхивает снова
         var push = function () {
           var f = look(T.x.v, T.lift.v, T.sq.v, T.sw.v);
-          if (gone) { f.lo = 0; f.po = 1; }
-          L.push({ transform: f.lens, opacity: f.lo }); I.push({ transform: f.inner }); P.push({ transform: f.pill, opacity: f.po }); B.push({ scale: f.bar });
+          if (gone) { f.lo = 0; f.po = 1; f.io = [1, 1, 1, 1, 1]; }
+          L.push({ transform: f.lens, opacity: f.lo }); I.push({ transform: f.inner }); P.push({ transform: f.pill, opacity: f.po }); B.push({ scale: f.bar }); f.io.forEach(function (o, n) { O[n].push({ opacity: o }); });
           st.push({ x: [T.x.v, T.x.vel], lift: [T.lift.v, T.lift.vel], sq: [T.sq.v, T.sq.vel], sw: [T.sw.v, T.sw.vel] });
         };
         push();
@@ -4965,6 +5178,7 @@
         if (D <= 0) { rest(); return; }
         anims = [lens.animate(L, { duration: D }), pill.animate(P, { duration: D }), bar.animate(B, { duration: D })];
         if (inner) anims.push(inner.animate(I, { duration: D }));
+        Array.prototype.forEach.call(items(), function (n, k) { if (O[k].some(function (f) { return f.opacity < 1; })) anims.push(n.animate(O[k], { duration: D })); });
         baked = { st: st, step: 2 * dt * 1000 };
         var mine = anims[0];
         mine.onfinish = function () { if (anims[0] !== mine) return; anims = []; baked = null; rest(); };
@@ -5348,7 +5562,7 @@
     function _setTabbarBadge(count) {
       var b = document.getElementById('tabbar-badge');
       if (!b) return;
-      b.textContent = count > 99 ? '99+' : String(count);
+      if (count > 0 && count <= 99 && b.style.display !== 'none' && b.dataset.rv) rollNum(b, String(count)); else { b.textContent = count > 99 ? '99+' : String(count); b.dataset.rv = b.textContent; }
       b.style.display = count > 0 ? 'flex' : 'none';
     }
     document.addEventListener('click', function (e) {
@@ -5433,14 +5647,12 @@
       var imgHTML = productImages[p.id]
         ? '<img src="' + escHtml(productImages[p.id]) + '" style="width:100%;height:100%;object-fit:cover;object-position:center;" alt="' + escHtml(p.name) + '" loading="lazy">'
         : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:#F2E8D8;">' + escHtml(p.image) + '</div>';
-      var now = new Date(); var h = now.getHours();
-      var freshBadge = (isBakery && h >= 7 && h < 11) ? '<div style="position:absolute;top:9px;right:9px;background:#fff;color:#C0360A;font-size:9px;font-weight:800;padding:3px 8px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.02em;box-shadow:0 1px 6px rgba(0,0,0,0.12);z-index:4;">Из печи 🔥</div>' : '';
-      var badge = p.bestseller ? '<div style="position:absolute;top:9px;left:9px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.02em;box-shadow:0 2px 6px rgba(236,159,26,0.40);z-index:4;">Хит</div>' : '';
+      var badge = p.bestseller ? '<div style="position:absolute;top:8px;left:8px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.02em;box-shadow:0 2px 6px rgba(236,159,26,0.40);z-index:4;">Хит</div>' : '';
       var weightInfo = (p.sizes && p.sizes.length > 0) ? p.sizes[0].size : (p.weight || '');
       var qty = _cartQtyOf(p.id);
       return '<div style="flex-shrink:0;width:300px;height:196px;position:relative;border-radius:24px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.10);">'
         + '<div style="position:absolute;inset:0;">' + imgHTML + '</div>'
-        + badge + freshBadge
+        + badge
         + '<div style="position:absolute;bottom:0;left:0;right:0;height:110px;background:linear-gradient(to top,rgba(255,248,240,0.58) 0%,rgba(255,248,240,0.28) 55%,transparent 100%);pointer-events:none;"></div>'
         + '<div style="position:absolute;bottom:12px;left:0;right:0;padding:0 12px;display:flex;flex-direction:column;gap:4px;">'
         + '<h3 style="font-family:\'Montserrat\',sans-serif;font-weight:700;font-size:15px;color:#2d1505;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(p.name) + '</h3>'
@@ -5457,16 +5669,16 @@
         var plusFn = isCoffee
           ? 'openCoffeeAddonsModal(' + escHtml(JSON.stringify(productId)) + ',' + price + ')'
           : 'updatePreorderQuantity(' + escHtml(JSON.stringify(productId)) + ', 1)';
-        return '<div style="display:flex;align-items:center;gap:2px;background:rgba(255,251,245,0.97);border-radius:50px;padding:3px;box-shadow:0 3px 14px rgba(0,0,0,0.13);border:1px solid rgba(201,162,39,0.20);">'
-          + '<button type="button" onclick="updatePreorderQuantity(' + escHtml(JSON.stringify(productId)) + ', -1)" style="width:24px;height:24px;border-radius:50%;background:#EDE0C4;color:#6B4423;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">−</button>'
-          + '<span style="min-width:14px;text-align:center;font-weight:800;font-size:11px;color:#2d1505;font-family:\'Montserrat\',sans-serif;">' + qty + '</span>'
-          + '<button type="button" onclick="' + plusFn + '" style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 6px rgba(236,159,26,0.42);">+</button>'
+        return '<div style="display:flex;align-items:center;gap:2px;background:rgba(255,251,246,0.97);border-radius:50px;padding:3px;box-shadow:0 3px 14px rgba(45,21,5,0.13);border:1px solid rgba(61,31,10,0.08);">'
+          + '<button type="button" class="qb" onclick="updatePreorderQuantity(' + escHtml(JSON.stringify(productId)) + ', -1)" style="width:24px;height:24px;border-radius:50%;background:#FDEFE2;color:#6B4423;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">−</button>'
+          + '<span style="min-width:14px;text-align:center;font-weight:800;font-size:11px;color:#2d1505;font-family:\'Montserrat\',sans-serif;" data-roll="q">' + qty + '</span>'
+          + '<button type="button" class="qb" onclick="' + plusFn + '" style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 6px rgba(236,159,26,0.42);">+</button>'
           + '</div>';
       }
       var addFn = isCoffee
         ? 'openCoffeeAddonsModal(' + escHtml(JSON.stringify(productId)) + ',' + price + ')'
         : 'addPreorderItem(' + escHtml(JSON.stringify(productId)) + ',' + price + ')';
-      return '<button type="button" onclick="' + addFn + '" style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 10px rgba(236,159,26,0.50);">+</button>';
+      return '<button type="button" class="qb" onclick="' + addFn + '" style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 10px rgba(236,159,26,0.50);">+</button>';
     }
 
     var PB_SPRING = 'transform 0.38s cubic-bezier(0.34,1.56,0.64,1), opacity 0.26s ease';
@@ -5615,7 +5827,7 @@
         var price = parseFloat(zone.dataset.price);
         var isCoffee = zone.dataset.coffee === '1';
         var qty = _cartQtyOf(pid);
-        zone.innerHTML = preorderBtnZoneHTML(pid, price, qty, isCoffee);
+        rollHTML(zone, preorderBtnZoneHTML(pid, price, qty, isCoffee));
       });
     }
 
@@ -5646,6 +5858,8 @@
       _coffeeAddonPrice = price;
       _coffeeAddonQty = 1;
       _coffeeModalMode = mode || 'preorder';
+      // новый напиток — цена появляется сразу, без прокрутки от прошлого
+      ['coffee-modal-price', 'coffee-modal-total'].forEach(function (id) { var e = document.getElementById(id); if (e) delete e.dataset.rv; });
       _coffeeAddons = { volume: '200 мл', sugar: '', syrup: '', cinnamon: '' };
       _coffeeAddonExtras = { volume: 0, sugar: 0, syrup: 0, cinnamon: 0 };
       var product = productsById.get(productId);
@@ -5705,9 +5919,9 @@
       var unitPrice = _coffeeAddonPrice + extra;
       var total = unitPrice * _coffeeAddonQty;
       var priceEl = document.getElementById('coffee-modal-price');
-      if (priceEl) priceEl.textContent = unitPrice.toFixed(2);
+      if (priceEl) rollNum(priceEl, unitPrice.toFixed(2));
       var totalEl = document.getElementById('coffee-modal-total');
-      if (totalEl) totalEl.textContent = total.toFixed(2);
+      if (totalEl) rollNum(totalEl, total.toFixed(2));
       var volEl = document.getElementById('coffee-modal-vol');
       if (volEl) volEl.textContent = _coffeeAddons.volume || '';
     }
