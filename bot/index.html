@@ -80,8 +80,16 @@
        айфонах ~550px — третья колонка не помещалась и обрезалась справа;
        на планшете приложение и так ограничено 480px */
     #products-grid {
-      grid-template-columns: repeat(2, 1fr) !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: var(--card-gap) !important;
+    }
+    /* Узкие телефоны (< 390px): карточки уже — плашка «Успей забрать» уходит вниз фото,
+       чтобы не наезжать на «Новинку», а капсула «− N +» становится компактнее */
+    @media (max-width: 389px) {
+      #products-grid [data-hurrybadge] { top: auto !important; bottom: 8px !important; }
+      #products-grid .card-btn-zone > div { gap: 2px !important; padding: 3px !important; }
+      #products-grid .card-btn-zone > div > button, #products-grid .card-btn-zone > div > [data-qlim] { width: 24px !important; height: 24px !important; }
+      #products-grid .card-btn-zone > div > span { min-width: 14px !important; }
     }
 
     /* Product card image — fluid height, not fixed */
@@ -157,24 +165,17 @@
     .cat-icon-wrap { position: relative; z-index: 10; }
     .cat-icon-wrap.pop { animation: cat-icon-pop 0.5s ease-out; }
     .cat-inner-border { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.3); pointer-events: none; z-index: 3; }
-    /* Плашка категорий: янтарная капсула переезжает к выбранной, блик и свечение едут вместе с ней.
-       Слой плашки — между бежевым фоном кнопок и их содержимым (кружок с иконкой, подпись). */
-    .cat-row { position: relative; isolation: isolate; }
-    .cat-slide { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 1; border-radius: 9999px; overflow: hidden; pointer-events: none; opacity: 0;
-      background: linear-gradient(135deg,#F5B83A,#EC9F1A); border: 1px solid rgba(255,255,255,0.5); box-sizing: border-box;
-      box-shadow: 0 4px 12px rgba(236,159,26,0.28), inset 0 2px 8px rgba(255,255,255,0.45);
-      transition: scale .32s cubic-bezier(.3,1.5,.5,1); }
-    .cat-slide.press { scale: .95; transition-duration: .1s; transition-timing-function: ease; }
-    .cat-slide .cat-pill-shimmer { animation: cat-shimmer 3s ease-in-out infinite; }
-    .cat-slide .cat-pill-glow { animation: cat-glow-drift 4s ease-in-out infinite; }
-    .cat-row.cs-on .cat-pill.active { background: transparent !important; box-shadow: none !important; border-color: transparent; z-index: 2; }
-    .cat-row.cs-on .cat-pill.active .cat-pill-shimmer, .cat-row.cs-on .cat-pill.active .cat-pill-glow { display: none; }
-    .cat-row.cs-on .cat-pill > .w-12 { position: relative; z-index: 2; }
-    .cat-row.cs-on .cat-label { z-index: 2 !important; transition: color .2s ease .06s; }
+    /* Категории: в ряд кружки с иконками; выбранная раскрывается в янтарную капсулу с названием.
+       Янтарный фон, блик и свечение — у самой капсулы (отдельной бегущей плашки нет). */
+    .cat-row.cs-on { gap: 10px; }
+    .cat-row.cs-on .cat-label { flex-shrink: 0; transition: color .2s ease, opacity .24s ease .14s; }
+    /* невыбранные — кружок с иконкой; название остаётся в разметке (для чтения с экрана), но скрыто */
+    .cat-row.cs-on .cat-pill:not(.active) { width: 56px; padding-left: 3px; }
+    .cat-row.cs-on .cat-pill:not(.active) .cat-label { opacity: 0; transition: color .2s ease, opacity .1s ease; }
     /* Кнопки количества: отклик на нажатие с пружинкой */
     .qb { transition: transform .34s cubic-bezier(.3,1.6,.5,1); }
     .qb:active { transform: scale(.86); transition-duration: .08s; transition-timing-function: ease; }
-    @media (prefers-reduced-motion: reduce) { .cat-slide, .qb, .cat-row.cs-on .cat-label { transition: none; } .cat-slide .cat-pill-shimmer, .cat-slide .cat-pill-glow { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .qb, .cat-row.cs-on .cat-label { transition: none; } }
     /* Animated flame */
     @keyframes flame-glow { 0%,100%{transform:scale(1);opacity:0.3} 50%{transform:scale(1.4);opacity:0.6} }
     @keyframes flame-float { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-2px) scale(1.1)} }
@@ -1204,9 +1205,13 @@
    .sg-pill{position:absolute;top:0;left:0;width:0;height:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;
      background:linear-gradient(135deg,#F5B83A,#EC9F1A);box-shadow:0 6px 16px rgba(236,159,26,.3)}
    .co-seg>button{transition:color .25s ease .05s}
-   .rn-d{display:inline-block;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:top;margin:-.1em 0}
-   .rn-s{display:flex;flex-direction:column}
-   .rn-s>i{font-style:normal;display:block;height:1.2em}
+   /* разряд-барабан: невидимая новая цифра держит ширину и базовую линию — разряд стоит ровно
+      на месте обычного текста (раньше overflow:hidden сдвигал базовую линию и цифра «подпрыгивала»),
+      а лента цифр едет поверх неё, обрезанная по высоте строки */
+   .rn-d{position:relative;display:inline-block;clip-path:inset(0 -.2em)}
+   .rn-g{visibility:hidden}
+   .rn-s{position:absolute;left:0;top:0;width:100%;height:200%;display:flex;flex-direction:column}
+   .rn-s>i{font-style:normal;display:block;flex:1 1 0;text-align:center}
    .mh-loc[aria-expanded="true"]{background:rgba(255,255,255,.26)}
    /* Меню точек — «жидкое стекло» Apple (iOS 26+): прозрачнее, сильнее размытие, светлая кромка,
       крупные скругления; вырастает из плашки с лёгкой пружиной */
@@ -2054,7 +2059,7 @@
         var c = text[i], oc = old[o - n + i];               // выравнивание по правому краю
         if (/\d/.test(c) && oc !== c) {
           var a = oc && /\d/.test(oc) ? oc : '';
-          html += '<span class="rn-d"><span class="rn-s" data-k="' + (k++) + '">' + (up ? '<i>' + a + '</i><i>' + c + '</i>' : '<i>' + c + '</i><i>' + a + '</i>') + '</span></span>';
+          html += '<span class="rn-d"><span class="rn-g">' + c + '</span><span class="rn-s" data-k="' + (k++) + '">' + (up ? '<i>' + a + '</i><i>' + c + '</i>' : '<i>' + c + '</i><i>' + a + '</i>') + '</span></span>';
         } else html += escHtml(c);
       }
       el.innerHTML = html;
@@ -2756,6 +2761,7 @@
       currentCategory = category;
       const titles = { all: 'РЕКОМЕНДУЕМЫЕ', bread: 'ХЛЕБ', pies: 'ПИРОГИ', cakes: 'ТОРТЫ', pastries: 'ПИРОЖКИ', pizza: 'ПИЦЦА', buns: 'КОФЕ', desserts: 'ДЕСЕРТЫ' };
       document.getElementById('products-section-title').textContent = titles[category] || 'РЕКОМЕНДУЕМЫЕ';
+      var _cw0 = _catWidths();
       document.querySelectorAll('.cat-btn').forEach(btn => {
         const pill = btn.querySelector('.cat-pill');
         const label = btn.querySelector('.cat-label');
@@ -2778,44 +2784,39 @@
           iconWrap.classList.add('pop');
         }
       });
-      _catSlide(true);
+      _catSlide(true);   // сначала замер итоговой раскладки, потом анимации ширины
+      _catMorph(_cw0);
       renderProducts(true);
     }
 
-    // ── Плашка категорий: переезжает к выбранной, растягиваясь по пути; лента докручивает её к центру ──
+    // ── Категории — кружки-иконки; выбранная раскрывается в капсулу с названием ──
+    // Ширины кнопок и плашка анимируются одной кривой и длительностью: положение кнопок в ленте
+    // меняется линейно по этой кривой, поэтому плашка идёт точно вместе с раскрывающейся кнопкой.
+    var CAT_D = 440, CAT_E = 'cubic-bezier(.32,.72,0,1)';
+    function _catWidths() {
+      var m = new Map();
+      document.querySelectorAll('.cat-row .cat-pill').forEach(function (p) { m.set(p, p.offsetWidth); });
+      return m;
+    }
+    function _catMorph(before) {
+      if (_rnReduce || !before) return;
+      before.forEach(function (w0, p) {
+        var w1 = p.offsetWidth;
+        if (!w0 || !w1 || Math.abs(w1 - w0) < 1) return;
+        p.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: CAT_D, easing: CAT_E });
+      });
+    }
+
+    // ── Лента категорий: включает режим «кружки + раскрытая капсула» и докручивает выбранную к центру ──
     function _catSlide(animate) {
       var row = document.querySelector('.cat-row');
       if (!row) return;
-      var sl = row.querySelector(':scope > .cat-slide');
-      if (!sl) {
-        sl = document.createElement('div'); sl.className = 'cat-slide'; sl.setAttribute('aria-hidden', 'true');
-        sl.innerHTML = '<div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div>';
-        row.insertBefore(sl, row.firstChild); row.classList.add('cs-on'); animate = false;
-        // перерисовка без анимации: шрифты догрузились, экран снова показан, сменилась ширина
-        if (window.ResizeObserver) new ResizeObserver(function () { _catSlide(false); }).observe(row);
-        // нажатие на уже выбранную — плашка сжимается вместе с кнопкой
-        var up = function () { sl.classList.remove('press'); };
-        row.addEventListener('pointerdown', function (e) { var b = e.target.closest('.cat-btn'); if (b && b.querySelector('.cat-pill.active')) sl.classList.add('press'); });
-        row.addEventListener('pointerup', up); row.addEventListener('pointercancel', up); row.addEventListener('pointerleave', up);
-      }
+      if (!row.classList.contains('cs-on')) { row.classList.add('cs-on'); animate = false; }
       var pill = row.querySelector('.cat-pill.active');
-      if (!pill || !row.offsetWidth) { sl.style.opacity = '0'; row._x = null; return; }
-      var rr = row.getBoundingClientRect(), r = pill.getBoundingClientRect(), k = rr.width / row.offsetWidth || 1;
-      var x = +((r.left - rr.left) / k).toFixed(2), y = +((r.top - rr.top) / k).toFixed(2), w = +(r.width / k).toFixed(2), h = +(r.height / k).toFixed(2);
-      var px = row._x, pw = row._w;
-      sl.style.opacity = '1';
-      sl.style.transform = 'translate(' + x + 'px,' + y + 'px)'; sl.style.width = w + 'px'; sl.style.height = h + 'px';
-      if (animate && px != null && px !== x && !_rnReduce) {
-        var f = function (X, W) { return { transform: 'translate(' + X + 'px,' + y + 'px)', width: W + 'px' }; };
-        var l = Math.min(x, px), rt = Math.max(x + w, px + pw);
-        sl.animate([f(px, pw), Object.assign(f(l, rt - l), { offset: .42 }), f(x, w)], { duration: 480, easing: 'cubic-bezier(.3,1.25,.4,1)' });
-      }
-      row._x = x; row._w = w;
-      if (animate) {
-        // выбранная категория — к центру ленты
-        var sc = row.parentElement, btn = pill.closest('.cat-btn');
-        if (sc && btn) sc.scrollTo({ left: btn.offsetLeft + btn.offsetWidth / 2 - sc.clientWidth / 2, behavior: _rnReduce ? 'auto' : 'smooth' });
-      }
+      if (!animate || !pill) return;
+      var sc = row.parentElement, btn = pill.closest('.cat-btn');
+      // offsetLeft/offsetWidth — итоговая раскладка (анимации ширины запускаются после этого замера)
+      if (sc && btn) sc.scrollTo({ left: btn.offsetLeft + btn.offsetWidth / 2 - sc.clientWidth / 2, behavior: _rnReduce ? 'auto' : 'smooth' });
     }
 
     function renderProducts(animate = false) {
