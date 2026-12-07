@@ -172,7 +172,10 @@
     .cat-row.cs-on { gap: 10px; }
     /* размеры кнопок категорий: капсула 64px, белый кружок 54px, иконка 42px */
     .cat-row .cat-pill { height: 64px; }
-    .cat-row .cat-pill > .bg-warmWhite { width: 54px; height: 54px; }
+    /* кружок под иконкой: матовый кремовый, слегка утоплен в капсулу */
+    .cat-row .cat-pill > .bg-warmWhite { width: 54px; height: 54px;
+      background: linear-gradient(180deg, #F3E3CF, #FAF0E3);
+      box-shadow: inset 0 2px 4px rgba(110,62,20,.14), inset 0 -1px 1px rgba(255,255,255,.85); }
     .cat-row .cat-label { font-size: 13px; line-height: 1.2; }
     .cat-row.cs-on .cat-label { flex-shrink: 0; transition: color .2s ease, opacity .24s ease .14s; }
     /* невыбранные — кружок с иконкой; название остаётся в разметке (для чтения с экрана), но скрыто */
@@ -438,14 +441,14 @@
      <h3 class="font-montserrat font-bold text-coffee mb-3" style="padding-left:16px;font-size:18px;line-height:1.2;">КАТЕГОРИИ</h3>
      <div class="overflow-x-auto hide-scrollbar" style="width:100vw;position:relative;left:50%;transform:translateX(-50%);">
       <div class="cat-row flex gap-4 w-min" style="padding:4px 16px 18px;">
-       <button data-action="selectCategory" data-arg="all" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/all.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Новинки</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="buns" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/buns.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Кофе</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="bread" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/bread.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Хлеб</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="pies" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/pies.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пироги</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="cakes" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/cakes.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Торты</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="pastries" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/pastries.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пирожки</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="pizza" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/pizza.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пицца</span><div class="cat-inner-border"></div></div></button>
-       <button data-action="selectCategory" data-arg="desserts" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0" style="box-shadow:0 4px 10px rgba(0,0,0,0.1),inset 0 1px 4px rgba(255,255,255,1);"><div class="cat-icon-wrap"><img src="/images/cat/desserts.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Десерты</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="all" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/all.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Новинки</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="buns" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/buns.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Кофе</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="bread" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/bread.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Хлеб</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="pies" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/pies.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пироги</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="cakes" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/cakes.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Торты</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="pastries" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/pastries.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пирожки</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="pizza" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/pizza.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пицца</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="desserts" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/desserts.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Десерты</span><div class="cat-inner-border"></div></div></button>
       </div>
      </div>
     </div>
@@ -1229,6 +1232,8 @@
      opacity:0;transform:scale(.35);transform-origin:calc(100% - 40px) -20px;pointer-events:none;visibility:hidden;
      transition:opacity .16s ease,transform .22s cubic-bezier(.4,0,.6,1),visibility 0s linear .22s}
    .mh-menu.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .2s ease,transform .42s cubic-bezier(.2,1.3,.35,1),visibility 0s}
+   /* «жидкое» открытие: форму и движение ведёт JS (WAAPI), CSS-переходы на это время выключены */
+   .mh-menu.lq{transition:none!important;transform-origin:0 0}
    .mh-menu-h{display:block;padding:9px 14px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62)}
    .mh-menu-i{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;border-radius:21px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
    .mh-menu-i.on{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .8px rgba(255,255,255,.12)}
@@ -2954,8 +2959,8 @@
 
       return `
         <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}">
-          <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);isolation:isolate;">
-            <div style="overflow:hidden;aspect-ratio:4/3;">
+          <div style="background:#FBF1E4;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.07);isolation:isolate;">
+            <div style="overflow:hidden;aspect-ratio:5/4;margin:6px 6px 0;border-radius:17px;">
               <button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:relative;width:100%;height:100%;overflow:hidden;display:block;border:none;padding:0;${available?'cursor:pointer;':'cursor:default;'}background:#F5E6D3;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
                 <div style="width:100%;height:100%;">${imgHTML}</div>
                 ${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Montserrat\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
@@ -4907,9 +4912,63 @@
       var m = document.getElementById('mh-loc-menu'), b = document.getElementById('mh-loc-btn');
       if (!m) return;
       var on = open === undefined ? !m.classList.contains('on') : !!open;
+      if (on === m.classList.contains('on')) return;
       m.classList.toggle('on', on);
       if (b) b.setAttribute('aria-expanded', String(on));
       if (on) { try { Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {} }
+      _locLiquid(m, b, on);
+    }
+    // «Жидкое стекло»: плашка отрывается каплей и растекается в меню; при закрытии меню
+    // стягивается в каплю и вливается обратно в плашку. Только transform/border-radius/opacity.
+    function _locLiquid(m, b, on) {
+      if (_rnReduce || !b || !m.animate) return;
+      m.getAnimations().forEach(function (a) { a.cancel(); });
+      b.getAnimations().forEach(function (a) { a.cancel(); });
+      Array.prototype.forEach.call(m.children, function (c) { c.getAnimations().forEach(function (a) { a.cancel(); }); });
+      m.classList.add('lq');
+      // замер меню в итоговом виде (у закрытого меню CSS задаёт scale(.35) — без него координаты капли уехали бы)
+      m.style.transform = 'none';
+      var mr = m.getBoundingClientRect(), br = b.getBoundingClientRect();
+      m.style.transform = '';
+      if (!mr.width || !br.width) { m.classList.remove('lq'); return; }
+      // прямоугольник в координатах меню → transform + скругление (радиусы делим на масштаб, чтобы угол был круглым)
+      var box = function (x, y, w, h, r) {
+        var sx = w / mr.width, sy = h / mr.height;
+        return { transform: 'translate(' + (x - mr.left) + 'px,' + (y - mr.top) + 'px) scale(' + sx + ',' + sy + ')',
+                 borderRadius: (r / sx) + 'px / ' + (r / sy) + 'px' };
+      };
+      var bx = br.left, by = br.top, bw = br.width, bh = br.height;
+      var dw = Math.min(bw, 86), dh = 70;                       // капля
+      var dx = bx + bw / 2 - dw / 2, dy = by + bh * 0.62;
+      var kBtn = box(bx, by, bw, bh, 20);
+      var kDrop = box(dx, dy, dw, dh, 0); kDrop.borderRadius = '46% 54% 50% 50% / 42% 44% 56% 58%';
+      var kOver = box(mr.left - 3, mr.top - 2, mr.width + 6, mr.height + 8, 30);
+      var kEnd = { transform: 'none', borderRadius: '28px' };
+      var vis = function (k, o) { k.opacity = o; k.visibility = 'visible'; return k; };
+      var kids = Array.prototype.slice.call(m.children);
+      if (on) {
+        // плашка «вспухает» и отдаёт себя капле
+        b.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.07)', opacity: 1, offset: .22 }, { transform: 'scale(.9)', opacity: 0, offset: .5 }, { transform: 'scale(.9)', opacity: 0 }],
+          { duration: 600, easing: 'ease-out', fill: 'forwards' });
+        // у каждой фазы своя кривая: отрыв капли → растекание с перелётом → оседание
+        m.animate([vis(Object.assign({ easing: 'cubic-bezier(.3,.6,.4,1)' }, kBtn), .55),
+                   vis(Object.assign({ offset: .3, easing: 'cubic-bezier(.3,.8,.35,1)' }, kDrop), .85),
+                   vis(Object.assign({ offset: .68, easing: 'ease-in-out' }, kOver), 1), vis(kEnd, 1)],
+          { duration: 640, easing: 'linear' }).onfinish = function () { m.classList.remove('lq'); };
+        kids.forEach(function (c, i) {
+          c.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 0, transform: 'translateY(-6px)', offset: .45 }, { opacity: 1, transform: 'none' }],
+            { duration: 640 + i * 30, easing: 'ease-out' });
+        });
+      } else {
+        var fades = kids.map(function (c) { return c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }); });
+        var a = m.animate([vis(Object.assign({ easing: 'cubic-bezier(.5,0,.6,1)' }, kEnd), 1),
+                           vis(Object.assign({ offset: .52, easing: 'cubic-bezier(.4,0,.2,1)' }, kDrop), .9), vis(kBtn, .4)],
+          { duration: 480, easing: 'linear' });
+        a.onfinish = function () { m.classList.remove('lq'); fades.forEach(function (f) { f.cancel(); }); };
+        // капля вливается — плашка возвращается с лёгкой пружиной
+        b.animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'scale(.9)', opacity: 0, offset: .62 }, { transform: 'scale(1.08)', opacity: 1, offset: .84 }, { transform: 'scale(1)', opacity: 1 }],
+          { duration: 600, easing: 'ease-out' });
+      }
     }
     // Нажатие мимо открытого меню только закрывает его (как в iOS) — товар под пальцем не открывается
     document.addEventListener('click', function (e) {
