@@ -1328,10 +1328,10 @@
    /* фон главной — «матовое стекло»: размытое фото шапки под кремовой дымкой.
       Картинка заранее размыта (hero-blur.webp, 1 КБ) — без живого blur, не тормозит при прокрутке.
       У прокручиваемого блока фон привязан к самому блоку и стоит на месте, пока листается содержимое. */
-   /* Общий фон экранов — «карамельное стекло»: тёплая карамельная вуаль и лёгкое затемнение
+   /* Общий фон экранов — тёплое матовое стекло: кремово-карамельная вуаль и лёгкое затемнение
       поверх размытого фото шапки. У экранов фон в разметке задан строкой — отсюда !important.
       Корзина остаётся со своим фоном. */
-   :root{--app-bg:linear-gradient(180deg,rgba(232,206,178,.62),rgba(226,198,168,.72)),linear-gradient(rgba(70,38,14,.24),rgba(70,38,14,.24)),url(/images/hero-blur.webp) center/cover no-repeat,#CFAE8A}
+   :root{--app-bg:linear-gradient(180deg,rgba(247,229,211,.70),rgba(244,224,204,.79)),linear-gradient(rgba(70,38,14,.14),rgba(70,38,14,.14)),url(/images/hero-blur.webp) center/cover no-repeat,#E3C9AE}
    #screen-main,#screen-profile,#screen-preorder,#screen-bestsellers,#screen-referral{background:var(--app-bg)!important}
    .mh-obw .sbx{margin-bottom:8px}
    .ob{position:relative;display:block;width:calc(100% + 16px);margin:0 -8px;aspect-ratio:2095/540;padding:0;border:none;background:url(/images/order-tag.webp) center/100% 100% no-repeat;container-type:inline-size;font-family:'Nunito',sans-serif;color:#2d1505;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
