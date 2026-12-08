@@ -1775,6 +1775,18 @@
    .pq:has(.cf-pq)::before{display:none}
    .pq .preorder-btn-zone{position:absolute!important;right:-10px;bottom:-10px;margin:0!important}
    .pq .preorder-btn-zone>button{width:36px!important;height:36px!important}
+   /* сердечко в правом верхнем углу, рамка огибает его */
+   .pq>.cd-fav{top:4px!important;right:4px!important;width:34px;height:34px}
+   /* крупнее карточки выпечки */
+   .pq{width:290px!important;height:192px!important}
+   /* «Все»: сетка всех товаров */
+   .po-all{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 16px 18px}
+   .po-all[hidden]{display:none}
+   .po-all .pq{width:auto!important;height:190px!important}
+   .po-all .pq-n em{font-size:17px} .po-all .pq-n b{font-size:12px} .po-all .pq-p{font-size:16px}
+   .po-all .pq-tx{left:12px;right:10px;bottom:12px}
+   .pr-all svg{transition:transform .25s}
+   .pr-all[aria-expanded="true"] svg{transform:rotate(180deg)}
    #preorder-bakery-carousel{padding-bottom:18px!important}
    .pq-k{color:#F3C766} .pq-n em{color:#F3C766} .pq-n b{color:#FFF7EA} .pq-ln{background:#F3C766}
    .pq-p{color:#FFF7EA;text-shadow:0 1px 6px rgba(0,0,0,.25)} .pq-p .icon-rub{color:#F3C766}
@@ -1788,8 +1800,8 @@
    .mh-top{justify-content:flex-end}
    .mh-logo .mh-hi{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .3em;font-size:16px;line-height:1.3;color:rgba(255,255,255,.9);text-shadow:0 2px 10px rgba(0,0,0,.45)}
    .mh-logo .mh-hi b{display:inline;font-size:16px;font-weight:700}
-   .mh-n1{font:400 62px/1.05 'Great Vibes',cursive;color:#fff;text-shadow:0 4px 22px rgba(0,0,0,.4);padding:0 6px}
-   .mh-n2{font:500 13px/1 'Montserrat',sans-serif;letter-spacing:.6em;margin:2px 0 0 .6em;text-transform:uppercase;color:#F3C766}
+   .mh-n1{font:400 76px/1.05 'Great Vibes',cursive;color:#fff;text-shadow:0 4px 22px rgba(0,0,0,.4);padding:0 6px}
+   .mh-n2{font:500 15px/1 'Montserrat',sans-serif;letter-spacing:.6em;margin:2px 0 0 .6em;text-transform:uppercase;color:#F3C766}
    /* плашка под шапкой: фон без черточек, текст и кнопка по центру */
    .ob{background-image:url(/images/order-tag-clean.webp)}
    .ob-txt{left:28%;width:60%;top:13%;height:40%;align-items:center;text-align:center}
@@ -1801,6 +1813,7 @@
    /* «К утру»: вместо солнца — круассан с кофе */
    .ob-av{display:block;width:18cqw;margin:.9cqw 0 0}
    .ob-av img{display:block;width:100%;height:auto;filter:drop-shadow(0 .6cqw .8cqw rgba(61,31,10,.25))}
+   .ob-gift{width:10.5cqw;margin:0}
    /* редизайн предзаказа: заголовки разделов как в журнале */
    .pr-hero{position:relative;flex-shrink:0;overflow:hidden}
    .pr-ht{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start}
@@ -1824,7 +1837,7 @@
    #preorder-coffee>div>div:last-child{padding-top:50px!important}
    #screen-preorder{background:var(--app-bg)!important}
    /* PR-C: фото в шапке и шаги предзаказа прямо в ней */
-   .pr-hc{height:calc(max(var(--safe-top,16px),16px) + 184px);padding:calc(max(var(--safe-top,16px),16px) + 12px) 16px 0;border-radius:0 0 34px 34px;box-sizing:border-box;background:url(/images/preorder-hero.webp) 62% 55%/cover no-repeat,#3a2210}
+   .pr-hc{height:calc(max(var(--safe-top,16px),16px) + 222px);padding:calc(max(var(--safe-top,16px),16px) + 12px) 16px 0;border-radius:0 0 34px 34px;box-sizing:border-box;background:url(/images/preorder-hero.webp) 62% 55%/cover no-repeat,#3a2210}
    .pr-hc::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(40,22,9,.78),rgba(40,22,9,.35) 60%,rgba(40,22,9,.1)),linear-gradient(0deg,rgba(40,22,9,.55),rgba(40,22,9,0) 50%)}
    .pr-hc .pr-ht{padding-left:4px}
    .pr-hc .pr-ttl em{color:#F3C766}.pr-hc .pr-ttl b{color:#FFF7EA}
@@ -1969,10 +1982,11 @@
     <div class="po-sheet" style="position:relative;z-index:2;flex-shrink:0;margin:-30px 0 0;background:#FBF3E8;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(60,40,20,0.10);border:1px solid rgba(255,255,255,0.7);">
     <!-- Section 1: Bakery -->
     <div style="padding-top:16px;flex-shrink:0;">
-     <div class="pr-sh"><i>01</i><div class="pr-sh-t"><h2>Выпечка</h2><p>Только свежая выпечка утром</p></div><button type="button" class="pr-all" data-action="showScreen" data-arg="main">Все<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg></button></div>
+     <div class="pr-sh"><i>01</i><div class="pr-sh-t"><h2>Выпечка</h2><p>Только свежая выпечка утром</p></div><button type="button" class="pr-all" id="po-all-btn" data-action="poAll" aria-expanded="false" aria-controls="preorder-bakery-all"><span>Все</span><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button></div>
      <div id="preorder-bakery-carousel" class="hide-scrollbar" style="overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 16px;" onscroll="onPreorderBakeryScroll(this)">
       <div id="preorder-bakery" class="flex" style="gap:12px;"></div>
      </div>
+     <div id="preorder-bakery-all" class="po-all" hidden></div>
     </div>
 
     <!-- Section 2: Coffee -->
@@ -5887,6 +5901,8 @@
         var cap = s.act === 'hh' ? '−' + pct + '%' : s.act === 'preorder' ? 'К УТРУ' : 'ДРУГУ';
         tag = s.act === 'preorder'
           ? '<span class="ob-av"><img src="/images/ob-morning.webp" alt="" decoding="async"></span>'
+          : s.act === 'referral'
+          ? '<span class="ob-av ob-gift"><img src="/images/ob-gift.webp" alt="" decoding="async"></span>'
           : '<span class="ob-ic">' + SB_ICONS[s.icon] + '</span><small>' + cap + '</small>';
       }
       if (s.steps) {
@@ -6444,7 +6460,17 @@
       if (!w || !h) return;
       var old = c.querySelector('svg.cf-fr'); if (old) old.remove();
       var xr = w - P, yb = h - P, tail = null;
-      var d = 'M' + P + ',' + (P + r) + 'Q' + P + ',' + P + ' ' + (P + r) + ',' + P + 'H' + (xr - r) + 'Q' + xr + ',' + P + ' ' + xr + ',' + (P + r);
+      var d = 'M' + P + ',' + (P + r) + 'Q' + P + ',' + P + ' ' + (P + r) + ',' + P, hd = false;
+      // сердечко «в избранное» на правом верхнем углу: рамка огибает и его
+      var hf = c.querySelector(':scope>.cd-fav'), ho = hf && _offIn(hf, c);
+      if (ho && hf.offsetWidth) {
+        var hg = 4, hR = hf.offsetWidth / 2 + hg, hx = ho.x + hf.offsetWidth / 2, hy = ho.y + hf.offsetHeight / 2;
+        if (hy - hR < P && hx + hR > xr) {
+          var xT = hx - Math.sqrt(Math.max(0, hR * hR - (P - hy) * (P - hy))), yT = hy + Math.sqrt(Math.max(0, hR * hR - (xr - hx) * (xr - hx)));
+          d += 'H' + xT.toFixed(1) + 'A' + hR + ' ' + hR + ' 0 0 0 ' + xr + ',' + yT.toFixed(1); hd = true;
+        }
+      }
+      if (!hd) d += 'H' + (xr - r) + 'Q' + xr + ',' + P + ' ' + xr + ',' + (P + r);
       var z = c.querySelector(zs || '.preorder-btn-zone'), b = z && z.firstElementChild, o = b && _offIn(b, c);
       if (o && b.offsetWidth) {
         var g = 4, X0 = o.x - g, Y0 = o.y - g, X1 = o.x + b.offsetWidth + g, Y1 = o.y + b.offsetHeight + g, R = (Y1 - Y0) / 2;
@@ -6464,9 +6490,22 @@
       d += 'H' + (P + r) + 'Q' + P + ',' + yb + ' ' + P + ',' + (yb - r) + 'Z';
       c.insertAdjacentHTML('afterbegin', '<svg class="cf-fr ' + cls + '" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="' + stroke + '"/></svg>');
     }
+    // «Все» в разделе выпечки: вместо карусели — все товары сеткой вниз, повторное нажатие сворачивает
+    function poToggleAll(force) {
+      var box = document.getElementById('preorder-bakery-all'), car = document.getElementById('preorder-bakery-carousel'), btn = document.getElementById('po-all-btn');
+      if (!box || !car) return;
+      var open = typeof force === 'boolean' ? force : box.hidden;
+      if (open) {
+        var allowed = ['pastries', 'pizza', 'bread', 'pies'];
+        box.innerHTML = products.filter(function (p) { return allowed.includes(p.category); }).map(function (p) { return preorderCardHTML(p, true); }).join('');
+      } else box.innerHTML = '';
+      box.hidden = !open; car.hidden = open;
+      if (btn) { btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.firstElementChild.textContent = open ? 'Свернуть' : 'Все'; }
+      updatePreorderCartUI();
+    }
     function _cfFrames() {
       document.querySelectorAll('#preorder-coffee>div>div:last-child').forEach(function (c) { _wrapFrame(c, 5, 12, 'cf-cof', 'rgba(192,137,47,.55)'); });
-      document.querySelectorAll('#preorder-bakery .pq').forEach(function (c) { _wrapFrame(c, 6, 19, 'cf-pq', 'rgba(255,240,214,.6)'); });
+      document.querySelectorAll('#preorder-bakery .pq, #preorder-bakery-all .pq').forEach(function (c) { _wrapFrame(c, 6, 19, 'cf-pq', 'rgba(255,240,214,.6)'); });
       document.querySelectorAll('#bestsellers-items .bz').forEach(function (c) { _wrapFrame(c, 5, 17, 'cf-bz', 'rgba(255,240,214,.6)', '.card-btn-zone'); });
     }
     window.addEventListener('resize', function () { _cfFrames(); });
@@ -7186,6 +7225,7 @@
         lkNotifyTgl:            function ()      { lkNotifyTgl(); },
         lkToMenu:               function ()      { lkClose(); showScreen('main'); },
         lkFavOpen:              function (el)    { pdOpen(el.dataset.arg, lkFavs(), 'main'); },
+        poAll:                  function ()      { poToggleAll(); },
         lkFavDel:               function (el, e) { e.stopPropagation(); lkToggleFav(el.dataset.arg); },
         pdFav:                  function (el)    { lkToggleFav(el.dataset.fav); },
       };
