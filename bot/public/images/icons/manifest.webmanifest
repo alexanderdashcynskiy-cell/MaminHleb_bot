@@ -1,6 +1,6 @@
 {
-  "name": "Мамин хлеб",
-  "short_name": "Мамин хлеб",
+  "name": "Alexandroff bakery",
+  "short_name": "Alexandroff",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

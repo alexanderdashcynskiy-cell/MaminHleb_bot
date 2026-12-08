@@ -1,0 +1,56 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1582,6 +1582,13 @@
+    .bz-no{margin-top:10px}
+    /* «Хит продаж»: крупные номера в углу карточек убраны */
+    .bz-no{display:none!important}
++   .bz:has(.cf-bz)::before{display:none}
++   .bz .cf-bz{z-index:3}
++   .bz .card-btn-zone{position:absolute!important;z-index:5}
++   .bz{overflow:visible!important}
++   .bz-in{border-radius:22px;overflow:hidden}
++   .bz::after{border-radius:22px}
++   .bz .card-btn-zone{right:-19px;bottom:-21px}
+    .bz-top [data-hurrybadge]{position:absolute!important;top:0!important;right:8px!important;margin:0!important;width:44px;padding:9px 0 14px!important;text-align:center;white-space:normal!important;background:linear-gradient(180deg,#5a3418,#7a4a26)!important;color:#F3C766!important;font:800 7px/1.25 'Nunito',sans-serif!important;border-radius:0!important;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:none!important}
+ 
+    /* Карточки товаров — «журнал с золотой рамкой» (design/README.md, вариант Z3).
+@@ -3365,6 +3372,7 @@
+         const compact = zone.dataset.compact;
+         rollHTML(zone, compact === '3' ? bsFloatBtnHTML(productId, qty) : cardBtnHTML(productId, qty, compact));
+       });
++      requestAnimationFrame(_cfFrames); setTimeout(_cfFrames, 380);
+     }
+ 
+     var BS_CARD_W = 150, BS_GAP = 14;
+@@ -3458,6 +3466,7 @@
+         card.style.opacity = '0.72';
+       });
+ 
++      requestAnimationFrame(_cfFrames);
+       var startIdx = _bsCloneCount; // first real card (after left clone set)
+       var SPRING = 'transform 0.38s cubic-bezier(0.34,1.56,0.64,1), opacity 0.26s ease';
+       var SHADOW_ACTIVE = '0 6px 16px rgba(0,0,0,0.09)';
+@@ -6443,13 +6452,13 @@
+       while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+       return el === root ? { x: x, y: y } : null;
+     }
+-    function _wrapFrame(c, P, r, cls, stroke) {
++    function _wrapFrame(c, P, r, cls, stroke, zs) {
+       var w = c.offsetWidth, h = c.offsetHeight;
+       if (!w || !h) return;
+       var old = c.querySelector('svg.cf-fr'); if (old) old.remove();
+       var xr = w - P, yb = h - P, tail = null;
+       var d = 'M' + P + ',' + (P + r) + 'Q' + P + ',' + P + ' ' + (P + r) + ',' + P + 'H' + (xr - r) + 'Q' + xr + ',' + P + ' ' + xr + ',' + (P + r);
+-      var z = c.querySelector('.preorder-btn-zone'), b = z && z.firstElementChild, o = b && _offIn(b, c);
++      var z = c.querySelector(zs || '.preorder-btn-zone'), b = z && z.firstElementChild, o = b && _offIn(b, c);
+       if (o && b.offsetWidth) {
+         var g = 4, X0 = o.x - g, Y0 = o.y - g, X1 = o.x + b.offsetWidth + g, Y1 = o.y + b.offsetHeight + g, R = (Y1 - Y0) / 2;
+         var cy = Y0 + R, xA = X1 - R, xB = X0 + R, dy = Math.sqrt(Math.max(0, R * R - (yb - cy) * (yb - cy)));
+@@ -6471,6 +6480,7 @@
+     function _cfFrames() {
+       document.querySelectorAll('#preorder-coffee>div>div:last-child').forEach(function (c) { _wrapFrame(c, 5, 12, 'cf-cof', 'rgba(192,137,47,.55)'); });
+       document.querySelectorAll('#preorder-bakery .pq').forEach(function (c) { _wrapFrame(c, 6, 19, 'cf-pq', 'rgba(255,240,214,.6)'); });
++      document.querySelectorAll('#bestsellers-items .bz').forEach(function (c) { _wrapFrame(c, 5, 17, 'cf-bz', 'rgba(255,240,214,.6)', '.card-btn-zone'); });
+     }
+     window.addEventListener('resize', function () { _cfFrames(); });
+ 
