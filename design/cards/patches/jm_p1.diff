@@ -1,0 +1,68 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -228,7 +228,31 @@
+         height:calc(var(--pwa-sat, env(safe-area-inset-top, 0px)) + 14px);
+         background:linear-gradient(180deg,rgba(34,21,11,.55) 0%,rgba(34,21,11,.38) 60%,rgba(34,21,11,0) 100%)}
+     }
+-  </style>
++#products-grid{counter-reset:jm} #products-grid > div{counter-increment:jm} #products-grid > div:nth-child(5n+1){grid-column:span 2}#products-grid{grid-auto-flow:dense} #products-grid > div:nth-child(5n+2){grid-row:span 2}
++   .jp{position:relative;display:flex;flex-direction:column;height:100%}
++   .jp-ph{position:relative;aspect-ratio:4/5;border-radius:22px;overflow:hidden;box-shadow:0 0 0 5px #FFF9F0,0 12px 24px rgba(61,31,10,.2)}
++   .jp-h{display:flex;align-items:center;gap:8px;margin:13px 2px 0}
++   .jp-h i{font:700 22px/1 'Playfair Display',serif;font-style:italic;color:#C0892F}
++   .jp-h i::before{content:counter(jm,decimal-leading-zero)}
++   .jp-h span{flex:1;height:1px;background:linear-gradient(90deg,rgba(90,55,25,.45),rgba(90,55,25,0))}
++   .jp-h em{font:800 8.5px/1 'Nunito',sans-serif;font-style:normal;letter-spacing:.22em;text-transform:uppercase;color:#8a6c4e}
++   .jp-n{margin:6px 2px 0;line-height:.95}
++   .jp-n em{display:block;font:italic 400 17px/1.1 'Playfair Display',serif;color:#B07A2A}
++   .jp-n b{display:block;font:900 15px/1.08 'Nunito',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#2a1a0e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++   .jp-n b:empty{display:none}
++   .jp .jm-d{display:none}
++   .jp-r{display:flex;align-items:center;justify-content:space-between;margin:9px 2px 0}
++
++   #products-grid > div:nth-child(5n+1) .jp-ph{aspect-ratio:16/10}
++   #products-grid > div:nth-child(5n+1) .jp-n em{font-size:26px} #products-grid > div:nth-child(5n+1) .jp-n b{font-size:30px}
++   #products-grid > div:nth-child(5n+1) .jp .jm-d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:500 12.5px/1.4 'Nunito',sans-serif;color:#6e5a46;margin:7px 2px 0}
++   #products-grid > div:nth-child(5n+2) .jp-ph{flex:1;aspect-ratio:auto;min-height:220px}
++   #products-grid > div:nth-child(5n+3) .jp-ph,#products-grid > div:nth-child(5n+4) .jp-ph,#products-grid > div:nth-child(5n) .jp-ph{aspect-ratio:4/3}
++   #products-grid > div:nth-child(5n+3) .jp-h,#products-grid > div:nth-child(5n+4) .jp-h,#products-grid > div:nth-child(5n) .jp-h{margin-top:10px} #products-grid > div:nth-child(5n+3) .jp-h i,#products-grid > div:nth-child(5n+4) .jp-h i,#products-grid > div:nth-child(5n) .jp-h i{font-size:17px} #products-grid > div:nth-child(5n+3) .jp-h em,#products-grid > div:nth-child(5n+4) .jp-h em,#products-grid > div:nth-child(5n) .jp-h em{display:none}
++   #products-grid > div:nth-child(5n+3) .jp-n em,#products-grid > div:nth-child(5n+4) .jp-n em,#products-grid > div:nth-child(5n) .jp-n em{font-size:14px} #products-grid > div:nth-child(5n+3) .jp-n b,#products-grid > div:nth-child(5n+4) .jp-n b,#products-grid > div:nth-child(5n) .jp-n b{font-size:12.5px}
++   #products-grid > div:nth-child(5n+3) .jp-r,#products-grid > div:nth-child(5n+4) .jp-r,#products-grid > div:nth-child(5n) .jp-r{margin-top:6px}
++   #products-grid{row-gap:18px!important}
++.jm{display:none}  </style>
+   <style>body { box-sizing: border-box; }</style>
+  <style>
+   @font-face {
+@@ -3010,31 +3034,7 @@
+           : `<span style="font-size:13px;font-weight:800;color:#2d1505;font-family:'Nunito',sans-serif;white-space:nowrap;">${p.price.toFixed(2)}${BYN}</span>`;
+ 
+       return `
+-        <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}">
+-          <div style="background:#FBF1E4;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.07);isolation:isolate;">
+-            <div style="overflow:hidden;aspect-ratio:5/4;margin:6px 6px 0;border-radius:17px;position:relative;">
+-              <button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:relative;width:100%;height:100%;overflow:hidden;display:block;border:none;padding:0;${available?'cursor:pointer;':'cursor:default;'}background:#F5E6D3;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
+-                <div style="width:100%;height:100%;">${imgHTML}</div>
+-                ${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
+-                ${hurryBadge}
+-                ${oosOverlay}
+-              </button>
+-              ${noFav ? '' : _cdFavBtn(p.id)}
+-            </div>
+-            <div style="padding:9px 10px 8px;display:flex;flex-direction:column;gap:2px;">
+-              <div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="${available?'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;':''}">
+-                <h3 style="font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:#2d1505;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(p.name)}</h3>
+-                <p style="font-family:'Nunito',sans-serif;font-size:11px;color:#A08060;margin:1px 0 0;line-height:1;">${escHtml(weightInfo)}</p>
+-                ${stockBadge}
+-              </div>
+-              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+-                ${priceHTML}
+-                <div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;">
+-                  ${available ? cardBtnHTML(p.id, quantity, false) : ''}
+-                </div>
+-              </div>
+-            </div>
+-          </div>
++        <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}"><div class="jm"><button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:absolute;inset:0;display:block;width:100%;height:100%;border:none;padding:0;background:#3a2618;cursor:pointer;"><div style="width:100%;height:100%;">${imgHTML}</div>${p.isNew && available ? '<div style="position:absolute;top:12px;left:12px;z-index:4;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''} ${hurryBadge} ${oosOverlay}</button>${noFav ? '' : _cdFavBtn(p.id)}<span class="jm-no" aria-hidden="true"></span><div class="jm-tx"><div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="cursor:pointer"><div class="jm-k">${escHtml(weightInfo)}</div><h3 class="jm-n"><em>${escHtml(p.name.split(' ')[0])}</em> <b>${escHtml(p.name.split(' ').slice(1).join(' '))}</b></h3><i class="jm-ln"></i>${p.description ? `<p class="jm-d">${escHtml(p.description)}</p>` : ''}</div><div class="jm-r">${priceHTML}<div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;align-items:center;">${available ? cardBtnHTML(p.id, quantity, false) : ''}</div></div></div></div><div class="jp"><div class="jp-ph"><button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:absolute;inset:0;display:block;width:100%;height:100%;border:none;padding:0;background:#3a2618;cursor:pointer;"><div style="width:100%;height:100%;">${imgHTML}</div>${p.isNew && available ? '<div style="position:absolute;top:12px;left:12px;z-index:4;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''} ${hurryBadge} ${oosOverlay}</button>${noFav ? '' : _cdFavBtn(p.id)}</div><div class="jp-tx"><div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="cursor:pointer"><div class="jp-h"><i></i><span></span><em>${escHtml(weightInfo)}</em></div><h3 class="jp-n"><em>${escHtml(p.name.split(' ')[0])}</em> <b>${escHtml(p.name.split(' ').slice(1).join(' '))}</b></h3>${p.description ? `<p class="jm-d">${escHtml(p.description)}</p>` : ''}</div><div class="jp-r">${priceHTML}<div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;align-items:center;">${available ? cardBtnHTML(p.id, quantity, false) : ''}</div></div></div></div>
+         </div>`;
+     }
+ 

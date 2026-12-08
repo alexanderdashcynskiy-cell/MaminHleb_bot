@@ -1381,103 +1381,254 @@
    body.tabbar-on #cart-footer{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 64px + var(--tbx))!important;padding-bottom:12px!important}
    #floating-cart-btn,#floating-cart,#floating-cart-overlay{display:none!important}
   </style>
-  <!-- ЛК: профиль, заказы, бонусы, приглашение, пекарня, предложение -->
+  <!-- ЛК: профиль, бонусы, заказы, избранное, друзья, личные данные, уведомления, пекарня -->
   <style>
-   #screen-profile{--lk-ink:#2a1a0e;--lk-muted:#8a7660;--lk-gold:#C9A227;--lk-gold2:#E8B430;--lk-gold-ink:#9A7A16;--lk-card:#FFFBF5;--lk-bg:#F6EFE5;
-     font-family:'Nunito',sans-serif;color:var(--lk-ink);background:var(--lk-bg)}
-   #screen-profile .lk-card{background:var(--lk-card);border-radius:28px;box-shadow:0 10px 26px rgba(61,31,10,.07),0 1px 2px rgba(61,31,10,.04)}
+   #screen-profile{--lk-ink:#2a1a0e;--lk-muted:#7d6a56;--lk-green:#4E5B34;--lk-green2:#3E4A28;--lk-card:rgba(255,250,243,.86);
+     font-family:'Nunito',sans-serif;color:var(--lk-ink)}
+   #screen-profile .lk-wrap{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;gap:12px;
+     padding:max(var(--safe-top,14px),18px) 16px calc(max(env(safe-area-inset-bottom,0px),10px) + 104px)}
    #screen-profile .lk-tap{border:none;text-align:left;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
    #screen-profile .lk-tap:active{transform:scale(.98)}
-   #screen-profile .lk-arrow{width:52px;height:44px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-   #screen-profile .lk-chip{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;padding:11px 14px;border-radius:16px;background:#F3EBDF;font-size:13px;font-weight:500}
-   #screen-profile .lk-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-   /* На весь экран: блоки делят высоту, всё по центральной оси */
-   #screen-profile .lk-wrap{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;gap:14px;
-     padding:max(var(--safe-top,14px),18px) 16px calc(max(env(safe-area-inset-bottom,0px),10px) + 104px)}
-   #screen-profile .lk-wrap > *{margin-top:0!important}
-   #screen-profile .lk-grow{flex:1 1 0;min-height:max-content}
-   #screen-profile .lk-center{display:flex;flex-direction:column;justify-content:center}
+   #screen-profile .lk-card{background:var(--lk-card);border-radius:26px;box-shadow:0 10px 24px rgba(61,31,10,.08),0 1px 2px rgba(61,31,10,.05),inset 0 1px 0 rgba(255,255,255,.7)}
+   #screen-profile .lk-ic{color:#5a3a1e;flex-shrink:0}
+   #screen-profile .lk-serif{font-family:'Playfair Display',serif;font-weight:700}
+   #screen-profile .lk-cap{font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase}
+   #screen-profile .lk-hero{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(135deg,var(--lk-green),var(--lk-green2));color:#FBF5EA;padding:24px 22px 22px;min-height:206px;box-shadow:0 14px 30px rgba(46,54,24,.28)}
+   #screen-profile .lk-hero-img{position:absolute;right:0;top:0;bottom:0;width:58%;background:url(/images/about-bread.webp) 92% 55%/auto 100% no-repeat;
+     -webkit-mask:linear-gradient(90deg,transparent,#000 42%);mask:linear-gradient(90deg,transparent,#000 42%)}
+   #screen-profile .lk-pill{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:11px 18px;border-radius:99px;background:#FBF3E6;color:var(--lk-ink);font-size:15px;font-weight:700}
+   #screen-profile .lk-tile{position:relative;overflow:hidden;min-height:150px;padding:18px 16px;display:flex;flex-direction:column}
+   #screen-profile .lk-tile-img{position:absolute;right:-4px;bottom:-6px;width:58%;height:70%;background:url(/images/cart-empty.webp) no-repeat;mix-blend-mode:multiply;
+     -webkit-mask:radial-gradient(ellipse 60% 62% at 62% 62%,#000 58%,transparent 100%);mask:radial-gradient(ellipse 60% 62% at 62% 62%,#000 58%,transparent 100%)}
+   #screen-profile .lk-tile-t{font-size:20px;font-weight:800;margin-top:auto;position:relative;line-height:1.15}
+   #screen-profile .lk-tile-s{font-size:13px;font-weight:500;color:var(--lk-muted);margin-top:4px;position:relative;max-width:52%}
+   #screen-profile .lk-mini{display:flex;align-items:center;gap:8px;padding:12px 10px;min-height:72px;border-radius:22px}
+   #screen-profile .lk-mini b{white-space:normal!important}
+   #screen-profile .lk-mini b{display:block;white-space:nowrap;font-size:14.5px;font-weight:800;line-height:1.15}
+   #screen-profile .lk-mini small{display:block;font-size:12px;font-weight:500;color:var(--lk-muted);line-height:1.2;margin-top:2px}
+   #screen-profile .lk-banner{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:20px 18px;min-height:110px}
+   #screen-profile .lk-banner-img{position:absolute;right:58px;top:50%;transform:translateY(-50%) rotate(-8deg);width:150px;height:110px;opacity:.3}
+   #screen-profile .lk-go{width:46px;height:46px;border-radius:50%;background:#4a2a12;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;box-shadow:0 6px 14px rgba(74,42,18,.3)}
+   #lk-contacts{display:block;font-size:15px;font-weight:600;color:#6b5540;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   </style>
   <div id="screen-profile" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch;">
    <div class="lk-wrap">
-   <!-- Шапка -->
-   <div style="padding:6px 0 4px;text-align:center;">
-    <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:30px;line-height:1;">Мамин хлеб</div>
-    <div style="font-size:10px;font-weight:600;letter-spacing:.5em;padding-left:.5em;margin-top:6px;">ПЕКАРНЯ</div>
-   </div>
-   <!-- Профиль -->
-   <div class="lk-card lk-grow lk-center" style="padding:20px 18px 18px;text-align:center;">
-    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
-     <div style="width:64px;height:64px;border-radius:50%;background:#F1E5CF;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;">
-      <img id="lk-avatar-img" alt="" style="display:none;width:100%;height:100%;object-fit:cover;">
-      <span id="lk-avatar" style="font-size:28px;font-weight:700;color:#B08A2E;">М</span>
-     </div>
-     <div id="lk-name" style="font-size:22px;font-weight:800;line-height:1.15;">Гость</div>
+   <button type="button" class="lk-tap lk-card" data-action="lkOpen" data-arg="me" style="display:flex;align-items:center;gap:14px;padding:16px;width:100%;">
+    <span style="width:60px;height:60px;border-radius:50%;background:#F1E5CF;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(61,31,10,.14);">
+     <img id="lk-avatar-img" alt="" style="display:none;width:100%;height:100%;object-fit:cover;">
+     <span id="lk-avatar" class="lk-serif" style="font-size:26px;color:#B08A2E;">М</span>
+    </span>
+    <span style="min-width:0;flex:1;">
+     <span style="display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--lk-muted);">Мой кабинет</span>
+     <span id="lk-name" style="display:block;font-size:22px;font-weight:800;line-height:1.15;margin-top:2px;">Гость</span>
+     <span id="lk-contacts"></span>
+    </span>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5a3a1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="m9 6 6 6-6 6"/></svg>
+   </button>
+   <div class="lk-hero" style="flex:1.3 1 auto;display:flex;align-items:center;">
+    <span class="lk-hero-img" aria-hidden="true"></span>
+    <div style="position:relative;max-width:62%;">
+     <div class="lk-cap" style="opacity:.85;">Бонусный счёт</div>
+     <div class="lk-serif" style="font-size:50px;line-height:1.05;margin-top:12px;">Скоро</div>
+     <div style="font-size:15px;font-weight:500;line-height:1.35;margin-top:8px;opacity:.92;">Копите баллы за каждый заказ</div>
+     <button type="button" class="lk-tap lk-pill" data-action="showScreen" data-arg="referral">Пригласить друга <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
-    <div id="lk-contacts" style="display:none;grid-template-columns:1fr;gap:8px;margin-top:16px;"></div>
    </div>
-   <!-- Мои заказы -->
-   <button type="button" class="lk-tap lk-grow" data-action="showOrderHistory" style="position:relative;overflow:hidden;width:100%;padding:22px 20px;border-radius:28px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;display:flex;align-items:center;gap:12px;box-shadow:0 12px 26px rgba(236,159,26,.32);">
-    <span aria-hidden="true" style="position:absolute;right:-40px;top:-30px;width:200px;height:200px;border-radius:50%;background:#fff;opacity:.16;"></span>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1 1 auto;">
+    <button type="button" class="lk-tap lk-card lk-tile" data-action="showOrderHistory">
+     <span class="lk-tile-img" aria-hidden="true" style="background-position:40% 30%;background-size:auto 135%;"></span>
+     <svg class="lk-ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12.5a1 1 0 0 1-1 .9H7a1 1 0 0 1-1-.9z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="lk-tile-t">Мои заказы</span><span class="lk-tile-s">История и статус</span>
+    </button>
+    <button type="button" class="lk-tap lk-card lk-tile" data-action="lkOpen" data-arg="fav">
+     <span class="lk-tile-img" aria-hidden="true" style="background-position:98% 92%;background-size:auto 210%;"></span>
+     <svg class="lk-ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg><span class="lk-tile-t">Избранное</span><span class="lk-tile-s" id="lk-fav-sub">Любимые позиции</span>
+    </button>
+   </div>
+   <div class="lk-g3" style="flex:.4 1 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"><button type="button" class="lk-tap lk-card lk-mini" data-action="showScreen" data-arg="referral"><svg class="lk-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7.5h14V13M12 9v11.5M12 9C10.5 5.5 6.5 5 6.5 7.3 6.5 9 12 9 12 9zM12 9c1.5-3.5 5.5-4 5.5-1.7C17.5 9 12 9 12 9z"/></svg><b>Друзья</b></button><button type="button" class="lk-tap lk-card lk-mini" data-action="lkOpen" data-arg="me"><svg class="lk-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.9-3.9 3.9-6.2 7.5-6.2s6.6 2.3 7.5 6.2"/></svg><b>Личные<br>данные</b></button><button type="button" class="lk-tap lk-card lk-mini" data-action="lkOpen" data-arg="notify"><svg class="lk-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><b>Уведомления</b></button></div>
+   <button type="button" class="lk-tap lk-card lk-banner" style="flex:.5 1 auto;" data-action="openReceiptRoute">
+    <span class="lk-banner-img" aria-hidden="true"><svg width="150" height="110" viewBox="0 0 30 22" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 20C10 15 18 9 28 2"/><path d="M8 16.5c-1-3 0-5.5 2-7 .6 2.8-.3 5.3-2 7zM8 16.5c3 .8 5.6 0 7.2-1.8-2.8-.8-5.3 0-7.2 1.8zM13.5 12.8c-1-3 0-5.5 2-7 .6 2.8-.3 5.3-2 7zM13.5 12.8c3 .8 5.6 0 7.2-1.8-2.8-.8-5.3 0-7.2 1.8zM19 9c-1-3 0-5.5 2-7 .6 2.8-.3 5.3-2 7zM19 9c3 .8 5.6 0 7.2-1.8C23.4 6.4 21 7.2 19 9z" fill="#C9A227" fill-opacity=".25"/></svg></span>
     <span style="position:relative;flex:1;min-width:0;">
-     <span style="display:block;font-size:26px;font-weight:800;line-height:1.1;">Мои заказы</span>
-     <span style="display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:6px;">История и статус заказов</span>
+     <span class="lk-serif" style="display:block;font-size:24px;line-height:1.15;">Моя пекарня</span>
+     <span style="display:block;font-size:14px;font-weight:500;color:var(--lk-muted);margin-top:6px;line-height:1.35;">г. Витебск, ул. Ленина, 74<br>Как добраться</span>
     </span>
-    <span class="lk-arrow" style="position:relative;background:rgba(255,255,255,.55);color:var(--lk-ink);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    <span class="lk-go"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
    </button>
-   <!-- Бонусы | Пригласить -->
-   <div class="lk-grow" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex-grow:1.3;">
-    <div class="lk-card" style="padding:18px;display:flex;flex-direction:column;min-height:140px;">
-     <div style="display:flex;align-items:center;justify-content:space-between;">
-      <span style="font-size:17px;font-weight:800;">Бонусы</span>
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A2E" stroke-width="1.6" aria-hidden="true"><ellipse cx="9" cy="17" rx="6" ry="2.5"/><path d="M3 17v-3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v3"/><ellipse cx="15" cy="7" rx="6" ry="2.5"/><path d="M9 7v3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7M9 10v3"/></svg>
-     </div>
-     <div style="margin-top:auto;">
-      <div style="font-size:24px;font-weight:800;color:var(--lk-gold-ink);line-height:1.1;">Скоро</div>
-      <div style="font-size:13px;font-weight:500;color:var(--lk-muted);margin-top:4px;">копите баллы за заказы</div>
-     </div>
-    </div>
-    <button type="button" class="lk-tap lk-card" data-action="showScreen" data-arg="referral" style="padding:18px;display:flex;flex-direction:column;min-height:140px;">
-     <span style="display:flex;align-items:center;justify-content:space-between;">
-      <span style="font-size:17px;font-weight:800;">Друзья</span>
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A2E" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5.5 6.5-5.5 1.6 0 3 .5 4.1 1.4M18 13v6M15 16h6"/></svg>
-     </span>
-     <span style="margin-top:auto;">
-      <span style="display:block;font-size:24px;font-weight:800;color:var(--lk-gold-ink);line-height:1.1;">Пригласить</span>
-      <span style="display:block;font-size:13px;font-weight:500;color:var(--lk-muted);margin-top:4px;">подарок вам обоим</span>
-     </span>
-    </button>
+   
    </div>
-   <!-- Моя пекарня -->
-   <div class="lk-card lk-grow lk-center" style="padding:18px 18px 16px;">
-    <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding-bottom:14px;border-bottom:1px solid #EDE3D5;">
-     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A2E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-7.75 7-13a7 7 0 10-14 0c0 5.25 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
-     <span style="font-size:18px;font-weight:800;">Моя пекарня</span>
-    </div>
-    <button type="button" class="lk-tap" data-action="openReceiptRoute" style="width:100%;display:flex;align-items:center;gap:12px;padding-top:14px;background:none;">
-     <span style="flex:1;min-width:0;">
-      <span style="display:block;font-size:16px;font-weight:700;">Мамин Хлеб на Ленина</span>
-      <span style="display:block;font-size:14px;font-weight:500;color:var(--lk-muted);margin-top:3px;">г. Витебск, ул. Ленина, 74</span>
-     </span>
-     <span class="lk-arrow" style="background:#F3EBDF;color:var(--lk-ink);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    </button>
+  </div>
+
+  <!-- ЛК: экран раздела (избранное, личные данные, уведомления) поверх кабинета -->
+  <style>
+   #lk-sheet{position:fixed;inset:0;z-index:54;display:none;flex-direction:column;background:var(--app-bg);font-family:'Nunito',sans-serif;color:#2a1a0e}
+   #lk-sheet.on{display:flex;animation:lkIn .26s cubic-bezier(.2,.8,.2,1) both}
+   @keyframes lkIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+   @media (prefers-reduced-motion:reduce){#lk-sheet.on{animation:none}}
+   .lk-sh-top{display:flex;align-items:center;gap:12px;padding:max(var(--safe-top,14px),16px) 16px 10px;flex-shrink:0}
+   .lk-sh-top button{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,250,243,.9);color:#2a1a0e;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(61,31,10,.1);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .lk-sh-top h2{margin:0;font:700 28px/1.1 'Playfair Display',serif}
+   .lk-sh-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px calc(max(env(safe-area-inset-bottom,0px),10px) + 104px)}
+   .lk-sh-card{background:rgba(255,250,243,.9);border-radius:24px;box-shadow:0 10px 24px rgba(61,31,10,.08);padding:18px}
+   .lk-sh-note{font-size:13px;line-height:1.45;color:#7d6a56;margin:12px 4px 0}
+   .lk-empty{text-align:center;padding:40px 20px}
+   .lk-empty b{display:block;font:700 22px 'Playfair Display',serif;margin-top:12px}
+   .lk-empty p{font-size:14px;line-height:1.45;color:#7d6a56;margin:8px 0 18px}
+   .lk-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 24px;border:none;border-radius:999px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;font:800 16px 'Nunito',sans-serif;box-shadow:0 8px 20px rgba(236,159,26,.35);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .lk-btn:disabled{opacity:.5}
+   .lk-fav-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+   .lk-fav{position:relative;background:rgba(255,250,243,.92);border-radius:18px;overflow:hidden;box-shadow:0 8px 20px rgba(61,31,10,.08);cursor:pointer;-webkit-tap-highlight-color:transparent}
+   .lk-fav-ph{aspect-ratio:4/3;background:#F2E8D8;display:flex;align-items:center;justify-content:center;font-size:3rem}
+   .lk-fav-ph img{width:100%;height:100%;object-fit:cover}
+   .lk-fav-tx{padding:8px 10px 10px}
+   .lk-fav-tx b{display:block;font-size:14px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+   .lk-fav-tx span{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:15px;font-weight:800;margin-top:2px}
+   .lk-fav-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,251,246,.92);color:#D9534F;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(45,21,5,.15);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .lk-f{display:block;margin-bottom:14px}
+   .lk-f span{display:block;font-size:13px;font-weight:700;color:#7d6a56;margin:0 0 6px 4px}
+   .lk-f input{width:100%;box-sizing:border-box;height:52px;border:1.5px solid #E9DCCB;border-radius:16px;background:#fff;padding:0 16px;font:600 17px 'Nunito',sans-serif;color:#2a1a0e;outline:none}
+   .lk-f input:focus{border-color:#E8B430}
+   .lk-f4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+   .lk-f4 .lk-f{margin-bottom:4px}
+   .lk-f4 .lk-f input{padding:0 10px;text-align:center}
+   .lk-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:18px;background:rgba(255,250,243,.9);box-shadow:0 10px 24px rgba(61,31,10,.08)}
+   .lk-seg button{height:46px;border:none;border-radius:14px;background:transparent;font:700 16px 'Nunito',sans-serif;color:#7d6a56;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+   .lk-seg button[aria-checked="true"]{background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;box-shadow:0 4px 12px rgba(236,159,26,.3)}
+   .lk-sh-h{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7d6a56;margin:20px 4px 8px}
+   .lk-sw-row{display:flex;align-items:center;gap:14px}
+   .lk-sw-row b{display:block;font-size:16px;font-weight:800}
+   .lk-sw-row small{display:block;font-size:13px;line-height:1.4;color:#7d6a56;margin-top:3px}
+   .lk-sw{position:relative;flex-shrink:0;width:54px;height:32px;border-radius:999px;border:none;background:#DCCFBF;cursor:pointer;transition:background .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .lk-sw::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .22s cubic-bezier(.3,.7,.3,1.2)}
+   .lk-sw[aria-checked="true"]{background:#7FA866}
+   .lk-sw[aria-checked="true"]::after{transform:translateX(22px)}
+   .lk-sw:disabled{opacity:.5}
+   /* сердечко «в избранное» на карточке товара */
+   .pd-fav{position:absolute;top:14px;right:14px;z-index:3;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,251,246,.88);color:#6B4423;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(45,21,5,.16);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+   .pd-fav.on{color:#D9534F}
+   .pd-fav.on svg{fill:currentColor}
+   .pd-fav:active{transform:scale(.9)}
+   .cd-fav{position:absolute;top:7px;right:7px;z-index:5;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.5);
+     background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.12));-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);
+     box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 10px rgba(30,15,4,.22);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;
+     touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+   .cd-fav svg{width:17px;height:17px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3))}
+   .cd-fav.on{color:#FF5A5A}
+   .cd-fav.on svg{fill:currentColor}
+   .cd-fav:active{transform:scale(.88)}
+
+   /* А — выбранная капсула тёмная карамель с кремовой рамкой, как карточки; название золотым курсивом */
+   .cat-row .cat-pill{background:rgba(255,250,243,.8)!important;border:1px solid rgba(192,137,47,.35)!important;box-shadow:0 3px 8px rgba(61,31,10,.08)!important}
+   .cat-row .cat-pill.active{background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418)!important;border-color:transparent!important;box-shadow:0 8px 18px rgba(61,31,10,.28)!important}
+   .cat-row .cat-pill.active .cat-inner-border{inset:3px;border:1px solid rgba(255,240,214,.6)}
+   .cat-row .cat-pill.active .cat-label{font:italic 700 16px/1 'Playfair Display',serif!important;color:#F3C766!important}
+   .cat-row .cat-pill.active .cat-pill-glow,.cat-row .cat-pill.active .cat-pill-shimmer{opacity:.35}
+
+   .bz{border-radius:22px;overflow:hidden;isolation:isolate;background:#6e4020;box-shadow:0 10px 22px rgba(61,31,10,.22)}
+   .bz-in{position:absolute;inset:0;cursor:pointer}
+   .bz::before{content:'';position:absolute;inset:5px;z-index:3;pointer-events:none;border:1px solid rgba(255,240,214,.6);border-radius:17px}
+   .bz-top{position:absolute;left:12px;top:10px;right:10px;z-index:4;display:flex;align-items:flex-start;gap:6px;pointer-events:none}
+   .bz-top{flex-direction:column;align-items:flex-start} /* «Успей забрать» под номером — рядом не помещается */
+   .bz-top [data-hurrybadge]{position:static!important;margin-top:5px;white-space:nowrap}
+   .bz-no{font:italic 700 22px/1 'Playfair Display',serif;color:#F3C766;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+   .bz-no::after{content:'';display:block;width:16px;height:1px;background:#F3C766;margin-top:4px}
+   .bz-tx{position:absolute;left:12px;right:9px;bottom:11px;z-index:4}
+   .bz-n{margin:0;line-height:.95}
+   .bz-n em{display:block;font:italic 400 14px/1.1 'Playfair Display',serif;color:#F3C766;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+   .bz-n b{display:block;font:900 11.5px/1.1 'Nunito',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#FFF7EA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+   .bz-n b:empty{display:none}
+   .bz-r{display:flex;align-items:center;gap:6px;margin-top:7px}
+   .bz-p{display:inline-flex;align-items:baseline;gap:5px;font:900 15px/1 'Nunito',sans-serif;color:#FFF7EA;white-space:nowrap}
+   .bz-p .icon-rub{color:#F3C766;font-size:1.3em;margin-left:-3px;-webkit-text-stroke:.7px currentColor}
+   .bz-p s{font:700 10px/1 'Nunito',sans-serif;color:rgba(255,247,234,.6)}
+   .bz-p.disc{color:#F3C766}
+   .bz-na{font:700 8px/1.3 'Nunito',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#F3C766} /* как в сетке: «Ждём следующую партию» */
+   .bz-oos .bz-in img{filter:grayscale(.85) brightness(.8)}
+   .bz-o{position:absolute;left:0;right:0;top:34px;bottom:64px;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none}
+   .bz-o b{transform:rotate(-12deg);padding:4px 9px 3px;border:1.5px solid #F3C766;border-radius:8px;color:#F3C766;font:italic 700 15px/1 'Playfair Display',serif;background:rgba(60,32,12,.35)}
+
+   .bz-tx .bz-n em{font-size:13px} .bz-tx .bz-n b{font-size:11px}
+   /* Б — рейтинг: огромный контурный номер, «Хит» золотом */
+   .bz::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(92,52,22,.94) 0%,rgba(110,64,28,.5) 42%,rgba(110,64,28,0) 68%),linear-gradient(180deg,rgba(40,20,6,.45),rgba(40,20,6,0) 35%)}
+   .bz-no{font:700 38px/.9 'Playfair Display',serif;font-style:normal;color:transparent;-webkit-text-stroke:1.3px #F3C766;text-shadow:none;margin-left:-2px}
+   .bz-no::after{display:none}
+
+   /* Карточки товаров — «журнал с золотой рамкой» (design/README.md, вариант Z3).
+      Раскладка в #products-grid задаётся классом из _jmLayout(): jm-w — широкая, jm-t — высокая (2 ряда),
+      jm-s — маленькая, без класса — обычная половинка. Номер карточки — CSS-счётчик. */
+   #products-grid,#bestsellers-grid{counter-reset:jm}
+   #products-grid{grid-auto-flow:dense}
+   .jmc{counter-increment:jm;min-width:0}
+   .jmc.jm-w{grid-column:span 2}
+   .jmc.jm-t{grid-row:span 2}
+   .jm{position:relative;height:100%;aspect-ratio:3/4.2;border-radius:24px;overflow:hidden;isolation:isolate;background:#6e4020;box-shadow:0 12px 24px rgba(61,31,10,.2)}
+   .jm-w .jm{height:auto;aspect-ratio:16/11}
+   .jm-t .jm,.jm-s .jm{aspect-ratio:auto}
+   .jm-t .jm{min-height:330px}
+   .jm-s .jm{min-height:156px}
+   .jm-ph{position:absolute;inset:0;display:block;width:100%;height:100%;border:none;padding:0;background:#6e4020;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .jm-ph>div{width:100%;height:100%}
+   .jm::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(92,52,22,.94) 0%,rgba(110,64,28,.5) 40%,rgba(110,64,28,0) 66%)}
+   .jm::before{content:'';position:absolute;inset:6px;z-index:3;pointer-events:none;border:1px solid rgba(255,240,214,.6);border-radius:19px}
+   .jm .cd-fav{top:12px;right:12px}
+   .jm-top{position:absolute;left:14px;top:12px;right:52px;z-index:4;display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+   .jm-no{font:italic 700 28px/1 'Playfair Display',serif;color:#F3C766;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+   .jm-no::before{content:counter(jm,decimal-leading-zero)}
+   .jm-no::after{content:'';display:block;width:20px;height:1px;background:#F3C766;margin-top:5px}
+   .jm-w .jm-no{font-size:38px}
+   .jm-s .jm-no{font-size:21px}
+   .jm-top [data-hurrybadge],#products-grid .jm-top [data-hurrybadge]{position:static!important;margin-top:4px}
+   .jm-top [data-hurrybadge]{white-space:nowrap}
+   .jm-s .jm-top [data-hurrybadge]{display:none!important} /* в маленькой карточке остаток и так видно строкой «Осталось: N шт.» */
+   .jm-new{margin-top:4px;background:#E05252;color:#fff;font:700 7px/1 'Nunito',sans-serif;padding:3px 6px;border-radius:99px;letter-spacing:.04em}
+   .jm-tx{position:absolute;left:15px;right:13px;bottom:14px;z-index:4;color:#FFF7EA}
+   .jm-k{font:800 9px/1 'Nunito',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#F3C766}
+   .jm-n{margin:6px 0 0;line-height:.95}
+   .jm-n em{display:block;font:italic 400 17px/1.1 'Playfair Display',serif;color:#F3C766;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+   .jm-n b{display:block;font:900 14px/1.08 'Nunito',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#FFF7EA;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+   .jm-n b:empty{display:none}
+   .jm-w .jm-n em{font-size:26px} .jm-w .jm-n b{font-size:28px;letter-spacing:.04em}
+   .jm-t .jm-n em{font-size:20px} .jm-t .jm-n b{font-size:16px}
+   .jm-s .jm-n em{font-size:14px} .jm-s .jm-n b{font-size:12px}
+   .jm-ln{display:block;width:24px;height:2px;background:#F3C766;margin:8px 0 0;border-radius:2px}
+   .jm-s .jm-k,.jm-s .jm-ln{display:none}
+   .jm-d{display:none}
+   .jm-w .jm-d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:80%;font:500 12px/1.35 'Nunito',sans-serif;color:rgba(255,247,234,.85);margin:6px 0 0}
+   .jm-st{font:700 9px/1 'Nunito',sans-serif;color:#FFB27A;margin:5px 0 0}
+   .jm-r{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px}
+   .jm-s .jm-r{margin-top:7px}
+   /* Цена — без подложки, крупно; при скидке старая цена зачёркнута слева, новая золотом справа */
+   .jm-r{justify-content:flex-start;gap:0}
+   .jm-r .card-btn-zone{margin-left:auto}
+   .jm-p{display:inline-flex;align-items:baseline;gap:7px;font:900 17px/1 'Nunito',sans-serif;color:#FFF7EA;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+   .jm-p .icon-rub{color:#F3C766;font-size:1.3em;margin-left:-3px;-webkit-text-stroke:.7px currentColor} /* значок того же роста, что цифры */
+   .jm-s .jm-p .icon-rub{margin-left:-2px}
+   .jm-w .jm-p{font-size:20px} .jm-s .jm-p{font-size:15px;gap:5px}
+   .jm-p s{font:700 11px/1 'Nunito',sans-serif;color:rgba(255,247,234,.6)}
+   .jm-p s .icon-rub{display:none}
+   .jm-p.disc{color:#F3C766}
+   .jm-na{font:700 11px/1 'Nunito',sans-serif;color:rgba(255,247,234,.7)}
+   /* Нет в наличии — штамп «Разобрали»: фото обесцвечено, цена и «+» скрыты, сердечко остаётся */
+   .jm-oos .jm-ph{cursor:default}
+   .jm-oos .jm-ph img{filter:grayscale(.85) brightness(.8) contrast(.95)}
+   .jm-oos .jm-k,.jm-oos .jm-ln,.jm-oos .jm-d,.jm-oos .jm-new,.jm-oos .jm-r{display:none}
+   .jm-oos .jm-n em{color:rgba(243,199,102,.7)} .jm-oos .jm-n b{color:rgba(255,247,234,.75)}
+   .jm-oos .jm-tx::after{content:'Ждём следующую партию';display:block;margin-top:7px;font:700 10px/1 'Nunito',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#F3C766}
+   .jm-oos:not(.jm-w) .jm-tx::after{font-size:9px;letter-spacing:.07em;white-space:nowrap} /* в узких карточках — в одну строку */
+   /* штамп по центру свободной части фото: между номером сверху и названием снизу — одинаково в любой карточке */
+   .jm-o{position:absolute;left:0;right:0;top:44px;bottom:74px;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none}
+   .jm-s .jm-o{top:36px;bottom:58px}
+   .jm-o b{transform:rotate(-12deg);padding:7px 14px 6px;border:2px solid #F3C766;border-radius:10px;color:#F3C766;font:italic 700 22px/1 'Playfair Display',serif;
+     box-shadow:0 0 0 1px rgba(243,199,102,.35);background:rgba(60,32,12,.35)}
+   .jm-w .jm-o b{font-size:32px}
+   .jm-s .jm-o b{font-size:16px;padding:5px 10px 4px}
+   /* Узкие телефоны: широкой карточке нужно больше высоты, иначе текст доходит до номера */
+   @media (max-width:419px){.jm-w .jm{aspect-ratio:16/12.5} .jm-w .jm-d{-webkit-line-clamp:1}}
+  </style>
+  <div id="lk-sheet" role="dialog" aria-modal="true" aria-labelledby="lk-sh-t">
+   <div class="lk-sh-top">
+    <button type="button" data-action="lkClose" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button>
+    <h2 id="lk-sh-t"></h2>
    </div>
-   <!-- Предложение (настоящее: счастливый час) -->
-   <button type="button" id="lk-offer" class="lk-tap lk-card lk-grow lk-center" data-action="smartBarTap" style="position:relative;overflow:hidden;width:100%;padding:18px;display:flex;">
-    <span aria-hidden="true" style="position:absolute;right:-60px;bottom:-80px;width:220px;height:220px;border-radius:50%;background:#F6EAD0;"></span>
-    <span style="position:relative;display:flex;align-items:center;justify-content:center;gap:10px;">
-     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12.5V4a1 1 0 011-1h8.5l8.5 8.5-9.5 9.5z"/><circle cx="8" cy="8" r="1.6"/></svg>
-     <span style="font-size:18px;font-weight:800;">Предложение для вас</span>
-    </span>
-    <span style="position:relative;display:flex;align-items:flex-end;gap:12px;margin-top:16px;">
-     <span style="flex:1;min-width:0;text-align:left;">
-      <span id="lk-offer-title" style="display:block;font-size:24px;font-weight:800;color:var(--lk-gold-ink);line-height:1.1;">Скидка 30%</span>
-      <span id="lk-offer-sub" style="display:block;font-size:14px;font-weight:500;color:var(--lk-muted);margin-top:4px;">на выпечку в «Счастливый час»</span>
-     </span>
-     <span class="lk-arrow" style="background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    </span>
-   </button>
-   </div>
+   <div class="lk-sh-body" id="lk-sh-body"></div>
   </div>
 
   <!-- Нижняя панель -->
@@ -1599,18 +1750,18 @@
    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-x:clip;">
    <div style="min-height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 130px);box-sizing:border-box;">
     <!-- Hero Header: тёплый фон + фото круассана с кофе справа -->
-    <div style="position:relative;flex-shrink:0;height:calc(max(var(--safe-top,16px),16px) + 320px);overflow:hidden;background:#3a2210 url(/images/preorder-hero.webp) 62% 55%/cover no-repeat;">
+    <div style="position:relative;flex-shrink:0;height:calc(max(var(--safe-top,16px),16px) + 270px);overflow:hidden;background:#3a2210 url(/images/preorder-hero.webp) 62% 55%/cover no-repeat;">
      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,22,9,0.72) 0%,rgba(40,22,9,0.35) 50%,rgba(40,22,9,0) 80%),linear-gradient(0deg,rgba(40,22,9,0.35) 0%,rgba(40,22,9,0) 45%);pointer-events:none;"></div>
      <div style="position:absolute;left:20px;right:20px;top:max(var(--safe-top,16px),16px);bottom:30px;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;">
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="#E3B23C"/><g stroke="#E3B23C" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></g></svg>
-      <h1 style="font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:#FBF1E4;line-height:1.05;margin:4px 0 0;text-shadow:0 2px 12px rgba(20,10,3,.35);">Утренний<br>предзаказ</h1>
-      <p style="font-family:'Playfair Display',serif;font-size:15px;color:#EADFCF;margin:8px 0 14px;position:relative;line-height:1.3;">Свежая выпечка и кофе к завтраку</p>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="#E3B23C"/><g stroke="#E3B23C" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></g></svg>
+      <h1 style="font-family:'Playfair Display',serif;font-size:33px;font-weight:700;color:#FBF1E4;line-height:1.05;margin:4px 0 0;text-shadow:0 2px 12px rgba(20,10,3,.35);">Утренний<br>предзаказ</h1>
+      <p style="font-family:'Playfair Display',serif;font-size:14px;color:#EADFCF;margin:6px 0 12px;position:relative;line-height:1.3;">Свежая выпечка и кофе к завтраку</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-       <div style="display:inline-flex;align-items:center;gap:7px;height:42px;border-radius:22px;padding:0 16px;background:#FBF1E4;box-shadow:0 4px 14px rgba(20,10,3,0.18);">
+       <div style="display:inline-flex;align-items:center;gap:7px;height:40px;border-radius:22px;padding:0 16px;background:#FBF1E4;box-shadow:0 4px 14px rgba(20,10,3,0.18);">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d1505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span style="font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:#2d1505;">07:00 — 11:00</span>
        </div>
-       <label style="display:inline-flex;align-items:center;gap:7px;height:42px;border-radius:22px;padding:0 16px;background:#FBF1E4;box-shadow:0 4px 14px rgba(20,10,3,0.18);position:relative;cursor:pointer;">
+       <label style="display:inline-flex;align-items:center;gap:7px;height:40px;border-radius:22px;padding:0 16px;background:#FBF1E4;box-shadow:0 4px 14px rgba(20,10,3,0.18);position:relative;cursor:pointer;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d1505" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
         <span id="po-hero-date-text" style="font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:#2d1505;">Выберите дату</span>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2d1505" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
@@ -2709,6 +2860,7 @@
         if (_bk)    { _bk.style.display = 'none'; _bk.style.opacity = ''; _bk.style.transition = ''; }
         _sheetClose('co-sheet', true);
         pdClose(true);
+        lkClose();
         var allScreens = document.querySelectorAll('[id^="screen-"]:not(#screen-product)');
         // экран, с которого уходим, — для анимации перехода
         if (_slideDone) _slideDone(); // прошлый переход ещё идёт — завершить сразу
@@ -2750,7 +2902,7 @@
             if (bGrid) {
               var defaultIds = ['pastry-cheese', 'pastry-sausage', 'pastry-khachapuri', 'piroshki-meat', 'coffee-cappuccino'];
               var bIds = _featuredBestsellers.length > 0 ? _featuredBestsellers : defaultIds;
-              bGrid.innerHTML = products.filter(function(p) { return bIds.includes(p.id); }).map(function(p) { return productCardHTML(p, false); }).join('');
+              bGrid.innerHTML = products.filter(function(p) { return bIds.includes(p.id); }).map(function(p) { return productCardHTML(p, false, true); }).join('');
             }
           }
           if (screenName === 'preorder') {
@@ -2867,7 +3019,8 @@
         filtered = products.filter(p => p.category === currentCategory);
       }
       const grid = document.getElementById('products-grid');
-      const html = filtered.map(p => productCardHTML(p, false)).join('');
+      const _lay = _jmLayout(filtered.length);
+      const html = filtered.map((p, i) => productCardHTML(p, false, false, _lay[i])).join('');
 
       // Обновления остатков/корзины — без анимации, чтобы карточки не мигали.
       if (!animate) {
@@ -2899,7 +3052,7 @@
       }, 160);
     }
 
-    function productCardHTML(p, compact = false) {
+    function productCardHTML(p, compact = false, noFav = false, lay = '') {
       let weightInfo = '';
       if (p.sizes && p.sizes.length > 0) weightInfo = p.sizes.map(s => s.size).join(' / ');
       else if (p.weight) weightInfo = p.weight;
@@ -2957,32 +3110,29 @@
 
       const disc = happyPrice(p);
       const priceHTML = !available
-        ? `<span style="font-size:11px;color:#aaa;font-family:'Nunito',sans-serif;">Нет в наличии</span>`
+        ? `<span class="jm-na">Нет в наличии</span>`
         : disc < p.price
-          ? `<div style="white-space:nowrap;line-height:1.2;">
-               <span style="font-size:9px;color:#aaa;text-decoration:line-through;font-family:'Nunito',sans-serif;">${p.price.toFixed(2)}${BYN}</span><br>
-               <span style="font-size:13px;font-weight:800;color:#E05252;font-family:'Nunito',sans-serif;">${disc.toFixed(2)}${BYN}</span>
-             </div>`
-          : `<span style="font-size:13px;font-weight:800;color:#2d1505;font-family:'Nunito',sans-serif;white-space:nowrap;">${p.price.toFixed(2)}${BYN}</span>`;
+          ? `<span class="jm-p disc"><s>${p.price.toFixed(2)}${BYN}</s>${disc.toFixed(2)}${BYN}</span>`
+          : `<span class="jm-p">${p.price.toFixed(2)}${BYN}</span>`;
+      const _nm = String(p.name || '').trim().split(/\s+/);
+      const _tap = available ? `onclick="showProductDetail(${_pidJ})"` : '';
+      const lowStock = stockQty !== undefined && stockQty > 0 && stockQty < 10;
 
       return `
-        <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}">
-          <div style="background:#FBF1E4;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.07);isolation:isolate;">
-            <div style="overflow:hidden;aspect-ratio:5/4;margin:6px 6px 0;border-radius:17px;">
-              <button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:relative;width:100%;height:100%;overflow:hidden;display:block;border:none;padding:0;${available?'cursor:pointer;':'cursor:default;'}background:#F5E6D3;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
-                <div style="width:100%;height:100%;">${imgHTML}</div>
-                ${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
-                ${hurryBadge}
-                ${oosOverlay}
-              </button>
-            </div>
-            <div style="padding:9px 10px 8px;display:flex;flex-direction:column;gap:2px;">
-              <div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="${available?'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;':''}">
-                <h3 style="font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:#2d1505;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(p.name)}</h3>
-                <p style="font-family:'Nunito',sans-serif;font-size:11px;color:#A08060;margin:1px 0 0;line-height:1;">${escHtml(weightInfo)}</p>
-                ${stockBadge}
+        <div data-pid="${_pidH}" class="jmc${lay ? ' jm-' + lay : ''}${!available ? ' jm-oos' : ''}">
+          <div class="jm">
+            <button ${_tap} class="jm-ph" aria-label="${escHtml(p.name)}" style="${available ? '' : 'cursor:default;'}"><div>${imgHTML}</div></button>${!available ? '<div class="jm-o" aria-hidden="true"><b>Разобрали</b></div>' : ''}
+            ${noFav ? '' : _cdFavBtn(p.id)}
+            <div class="jm-top"><span class="jm-no" aria-hidden="true"></span>${p.isNew && available ? '<span class="jm-new">НОВИНКА</span>' : ''}${hurryBadge}</div>
+            <div class="jm-tx">
+              <div ${_tap} style="${available ? 'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;' : ''}">
+                ${weightInfo ? `<div class="jm-k">${escHtml(weightInfo)}</div>` : ''}
+                <h3 class="jm-n"><em>${escHtml(_nm[0] || '')}</em><b>${escHtml(_nm.slice(1).join(' '))}</b></h3>
+                <i class="jm-ln"></i>
+                ${p.description ? `<p class="jm-d">${escHtml(p.description)}</p>` : ''}
+                <p data-stockbadge="${_pidH}" class="jm-st" style="${lowStock ? '' : 'display:none;'}">${lowStock ? `Осталось: ${stockQty} шт.` : ''}</p>
               </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+              <div class="jm-r">
                 ${priceHTML}
                 <div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;">
                   ${available ? cardBtnHTML(p.id, quantity, false) : ''}
@@ -2991,6 +3141,17 @@
             </div>
           </div>
         </div>`;
+    }
+
+    // Раскладка «журнала» для сетки категорий: группами по 4 — широкая, высокая, две маленькие.
+    // Хвост: 1 → широкая; 2 → две половинки; 3 → широкая + две половинки (без пустых ячеек).
+    function _jmLayout(n) {
+      var out = [], full = Math.floor(n / 4) * 4, r = n - full;
+      for (var i = 0; i < full; i++) out.push(['w', 't', 's', 's'][i % 4]);
+      if (r === 1) out.push('w');
+      else if (r === 2) out.push('', '');
+      else if (r === 3) out.push('w', '', '');
+      return out;
     }
 
     function cardBtnHTML(pid, quantity, compact = false) {
@@ -3071,7 +3232,7 @@
       return '<button class="qb" onclick="addToCartWithCoffeeCheck(' + escHtml(JSON.stringify(pid)) + ')" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 10px rgba(236,159,26,0.50);">+</button>';
     }
 
-    function bsCardHTML(p) {
+    function bsCardHTML(p, rank) {
       var cartItem = cart.find(function(i) { return !_isM(i) && i.product_id === p.id; });
       var quantity = cartItem ? cartItem.quantity : 0;
       var available = inStock(p.name);
@@ -3091,23 +3252,19 @@
         : '<div data-hurrybadge="' + escHtml(p.id) + '" style="display:none;position:absolute;top:8px;right:8px;pointer-events:none;z-index:4;"></div>';
       var priceStr = disc < p.price ? disc.toFixed(2) : p.price.toFixed(2);
       var priceColor = disc < p.price ? '#E05252' : '#2d1505';
-      return '<div style="flex-shrink:0;width:150px;height:185px;position:relative;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.10);' + (!available ? 'opacity:0.60;' : '') + '">'
-        + '<div class="bs-card-inner" style="position:absolute;inset:0;cursor:pointer;" onclick="showProductDetail(' + escHtml(JSON.stringify(p.id)) + ')">' + imgHTML + '</div>'
-        + hitBadge + hurryBadge + oosOverlay
-        + '<div style="position:absolute;bottom:0;left:0;right:0;height:94px;background:linear-gradient(to top,rgba(255,248,240,0.82) 0%,rgba(255,248,240,0.55) 55%,transparent 100%);pointer-events:none;"></div>'
-        + '<div style="position:absolute;bottom:9px;left:0;right:0;padding:0 10px;display:flex;flex-direction:column;gap:4px;">'
-        + '<h3 style="font-family:\'Nunito\',sans-serif;font-weight:700;font-size:12px;color:#2d1505;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(p.name) + '</h3>'
-        + (weightInfo ? '<p style="font-family:\'Nunito\',sans-serif;font-size:10px;color:#7A6050;margin:0;line-height:1;">' + escHtml(weightInfo) + '</p>' : '')
-        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;" onclick="event.stopPropagation()">'
-        + (available
-          ? '<p style="font-family:\'Nunito\',sans-serif;font-size:15px;font-weight:900;color:' + priceColor + ';margin:0;line-height:1;">' + priceStr + BYN + '</p>'
-          : '<p style="font-family:\'Nunito\',sans-serif;font-size:10px;color:#aaa;margin:0;">Нет в наличии</p>')
-        + '<div class="card-btn-zone" data-pid="' + escHtml(p.id) + '" data-compact="3" style="display:flex;align-items:center;">'
-        + (available ? bsFloatBtnHTML(p.id, quantity) : '')
-        + '</div>'
-        + '</div>'
-        + '</div>'
-        + '</div>';
+      var _nm = String(p.name || '').trim().split(/\s+/);
+      var _no = rank ? String(rank).padStart(2, '0') : '';
+      var _pr = !available ? '<span class="bz-na">Ждём следующую партию</span>'
+        : disc < p.price ? '<span class="bz-p disc"><s>' + p.price.toFixed(2) + '</s>' + disc.toFixed(2) + BYN + '</span>'
+        : '<span class="bz-p">' + p.price.toFixed(2) + BYN + '</span>';
+      return '<div class="bz' + (!available ? ' bz-oos' : '') + '" style="flex-shrink:0;width:150px;height:185px;position:relative;">'
+        + '<div class="bs-card-inner bz-in" onclick="showProductDetail(' + escHtml(JSON.stringify(p.id)) + ')">' + imgHTML + '</div>'
+        + (!available ? '<div class="bz-o"><b>Разобрали</b></div>' : '')
+        + '<div class="bz-top"><span class="bz-no">' + _no + '</span>' + hurryBadge + '</div>'
+        + '<div class="bz-tx"><h3 class="bz-n"><em>' + escHtml(_nm[0] || '') + '</em><b>' + escHtml(_nm.slice(1).join(' ')) + '</b></h3>'
+        + '<div class="bz-r" onclick="event.stopPropagation()">' + _pr
+        + '<div class="card-btn-zone" data-pid="' + escHtml(p.id) + '" data-compact="3" style="display:flex;align-items:center;margin-left:auto;">' + (available ? bsFloatBtnHTML(p.id, quantity) : '') + '</div>'
+        + '</div></div></div>';
     }
 
     function renderBestsellers() {
@@ -3125,7 +3282,7 @@
       _bsCloneCount = _bsTotalReal;
 
       // Layout: [clones of real][real cards][clones of real] — enables infinite loop
-      var realHTML = filtered.map(function(p) { return bsCardHTML(p); });
+      var realHTML = filtered.map(function(p, i) { return bsCardHTML(p, i + 1); });
       container.innerHTML = realHTML.concat(realHTML).concat(realHTML).join('');
 
       var cards = Array.from(container.querySelectorAll(':scope > div'));
@@ -3239,7 +3396,8 @@
             ? (_featuredNew.length > 0 ? products.filter(p => _featuredNew.includes(p.id)) : products.filter(p => p.isNew))
             : products.filter(p => p.category === currentCategory))
         : products.filter(p => p.name.toLowerCase().includes(query) || p.description.toLowerCase().includes(query));
-      document.getElementById('products-grid').innerHTML = filtered.map(p => productCardHTML(p, false)).join('');
+      const _lay = _jmLayout(filtered.length);
+      document.getElementById('products-grid').innerHTML = filtered.map((p, i) => productCardHTML(p, false, false, _lay[i])).join('');
     }
 
     // ── Product detail ─────────────────────────────────────────────────────────
@@ -3400,6 +3558,7 @@
         + '<p class="pd-alg-note">Указано по основным ингредиентам. Если у вас аллергия, уточните у нас: <a href="tel:+375297222022">+375 (29) 722-20-22</a></p>';
       var pic = img ? '<img src="' + escHtml(img) + '" alt="" decoding="async">' : '';
       return '<article class="pd-card' + (cof ? ' pd-cof' : '') + '" data-id="' + escHtml(p.id) + '">'
+        + _pdFavBtn(p.id)
         + '<div class="pd-ph">' + (img ? '<img src="' + escHtml(img) + '" alt="' + escHtml(p.name) + '" decoding="async" onload="_pdTint(this)">' : '<span class="pd-emo">' + escHtml(p.image) + '</span>') + '</div>'
         + (img ? '<div class="pd-fx">' + pic + '</div>' : '') + '<div class="pd-sh"></div>'
         + '<div class="pd-sc"><div class="pd-ct">'
@@ -4664,7 +4823,8 @@
       if (dd) dd.style.display = 'none';
       const chips = document.getElementById('pickup-time-chips');
       if (chips) chips.style.display = 'none';
-      selectPayment('');
+      // способ оплаты курьеру — из личных данных или прошлой доставки
+      selectPayment(c.pay === 'card' || c.pay === 'cash' ? c.pay : '');
       selectPickupTime('30 мин');
       // Прошлый выбор способа получения
       var lastMode = '';
@@ -5678,23 +5838,166 @@
         img.src = tgUser.photo_url; img.style.display = 'block';
         document.getElementById('lk-avatar').style.display = 'none';
       }
-      var chips = [];
-      var PHONE_IC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>';
-      var TG_IC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l9-7"/></svg>';
-      if (tgUser && tgUser.username) chips.push('<div class="lk-chip">' + TG_IC + '<span>@' + escHtml(tgUser.username) + '</span></div>');
-      if (contact.phone) chips.push('<div class="lk-chip">' + PHONE_IC + '<span>' + escHtml(contact.phone) + '</span></div>');
-      var box = document.getElementById('lk-contacts');
-      box.innerHTML = chips.join('');
-      box.style.display = chips.length ? 'grid' : 'none';
-      box.style.gridTemplateColumns = chips.length > 1 ? '1fr 1fr' : '1fr';
-      // Предложение: живой «Счастливый час»
-      var msk = new Date(Date.now() + 3 * 3600 * 1000);
-      var win = (msk.getUTCDay() === 0 || msk.getUTCDay() === 6) ? HAPPY_HOUR_SCHEDULE.weekend : HAPPY_HOUR_SCHEDULE.weekday;
-      var h = msk.getUTCHours(), pct = Math.round(_hhDiscount * 100);
-      document.getElementById('lk-offer-title').textContent = 'Скидка ' + pct + '%';
-      document.getElementById('lk-offer-sub').textContent = (h >= win.start && h < win.end)
-        ? 'на выпечку прямо сейчас — до ' + win.end + ':00'
-        : 'на выпечку сегодня с ' + win.start + ':00 до ' + win.end + ':00';
+      // под именем — телефон, а если его нет — ник в Telegram
+      var sub = contact.phone || (tgUser && tgUser.username ? '@' + tgUser.username : '');
+      document.getElementById('lk-contacts').textContent = sub;
+      document.getElementById('lk-contacts').style.display = sub ? 'block' : 'none';
+      _lkFavSub();
+    }
+
+    // ── ЛК: избранное, личные данные, уведомления ─────────────────────────────
+    // Избранное и личные данные хранятся только на этом устройстве (localStorage).
+    function lkFavs() {
+      var a = [];
+      try { a = JSON.parse(localStorage.getItem('mh_fav') || '[]'); } catch (e) {}
+      return Array.isArray(a) ? a.filter(function (id) { return typeof id === 'string' && productsById.has(id); }) : [];
+    }
+    function _lkFavWord(n) {
+      var m10 = n % 10, m100 = n % 100;
+      if (m100 >= 11 && m100 <= 19) return 'позиций';
+      if (m10 === 1) return 'позиция';
+      if (m10 >= 2 && m10 <= 4) return 'позиции';
+      return 'позиций';
+    }
+    function _lkFavSub() {
+      var el = document.getElementById('lk-fav-sub'); if (!el) return;
+      var n = lkFavs().length;
+      el.textContent = n ? n + ' ' + _lkFavWord(n) : 'Любимые позиции';
+    }
+    var _HEART = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>';
+    function lkToggleFav(id) {
+      if (!productsById.has(id)) return;
+      var a = lkFavs(), i = a.indexOf(id), on = i === -1;
+      if (on) a.unshift(id); else a.splice(i, 1);
+      try { localStorage.setItem('mh_fav', JSON.stringify(a.slice(0, 200))); } catch (e) {}
+      try { Telegram.WebApp.HapticFeedback.impactOccurred(on ? 'medium' : 'light'); } catch (e) {}
+      document.querySelectorAll('[data-fav="' + CSS.escape(id) + '"]').forEach(function (b) {
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Убрать из избранного' : 'В избранное');
+      });
+      _lkFavSub();
+      if (_lk.kind === 'fav') _lkRender();
+    }
+    function _pdFavBtn(id) {
+      var on = lkFavs().indexOf(id) !== -1;
+      return '<button type="button" class="pd-fav' + (on ? ' on' : '') + '" data-action="pdFav" data-fav="' + escHtml(id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Убрать из избранного' : 'В избранное') + '">' + _HEART + '</button>';
+    }
+    // сердечко на карточках списка (кроме «Хит продаж»): стеклянный кружок на фото
+    function _cdFavBtn(id) {
+      var on = lkFavs().indexOf(id) !== -1;
+      return '<button type="button" class="cd-fav' + (on ? ' on' : '') + '" data-action="pdFav" data-fav="' + escHtml(id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Убрать из избранного' : 'В избранное') + '">' + _HEART + '</button>';
+    }
+    var _lk = { kind: null, notify: null, busy: false };
+    var LK_TITLES = { fav: 'Избранное', me: 'Личные данные', notify: 'Уведомления' };
+    function lkOpen(kind) {
+      if (!LK_TITLES[kind]) return;
+      _lk.kind = kind;
+      document.getElementById('lk-sh-t').textContent = LK_TITLES[kind];
+      _lkRender();
+      var sh = document.getElementById('lk-sheet');
+      sh.classList.remove('on'); void sh.offsetWidth; sh.classList.add('on');
+      document.getElementById('lk-sh-body').scrollTop = 0;
+      if (kind === 'notify') _lkNotify();
+    }
+    function lkClose() {
+      var sh = document.getElementById('lk-sheet');
+      if (sh) sh.classList.remove('on');
+      _lk.kind = null;
+    }
+    function _lkRender() {
+      var body = document.getElementById('lk-sh-body'), k = _lk.kind;
+      if (k === 'fav') {
+        var ids = lkFavs();
+        if (!ids.length) {
+          body.innerHTML = '<div class="lk-empty"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>'
+            + '<b>Пока пусто</b><p>Нажмите на сердечко в карточке товара — он появится здесь.</p>'
+            + '<button type="button" class="lk-btn" data-action="lkToMenu">Перейти в меню</button></div>';
+          return;
+        }
+        body.innerHTML = '<div class="lk-fav-g">' + ids.map(function (id) {
+          var p = productsById.get(id), img = productImages[id];
+          var price = p.sizes && p.sizes.length ? p.sizes[0].price : p.price;
+          return '<div class="lk-fav" data-action="lkFavOpen" data-arg="' + escHtml(id) + '" role="button" tabindex="0">'
+            + '<div class="lk-fav-ph">' + (img ? '<img src="' + escHtml(img) + '" alt="" loading="lazy">' : escHtml(p.image || '')) + '</div>'
+            + '<div class="lk-fav-tx"><b>' + escHtml(p.name) + '</b><span>' + (p.sizes && p.sizes.length ? 'от ' : '') + Number(price).toFixed(2) + BYN + '</span></div>'
+            + '<button type="button" class="lk-fav-x" data-action="lkFavDel" data-arg="' + escHtml(id) + '" aria-label="Убрать из избранного">' + _HEART.replace('fill="none"', 'fill="currentColor"').replace('width="22" height="22"', 'width="18" height="18"') + '</button>'
+            + '</div>';
+        }).join('') + '</div>';
+      } else if (k === 'me') {
+        var c = {};
+        try { c = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e) {}
+        var tgName = '';
+        try { tgName = (Telegram.WebApp.initDataUnsafe.user || {}).first_name || ''; } catch (e) {}
+        body.innerHTML = '<div class="lk-sh-card">'
+          + '<label class="lk-f"><span>Имя</span><input id="lk-me-name" type="text" maxlength="100" autocomplete="name" value="' + escHtml(c.name || tgName) + '"></label>'
+          + '<label class="lk-f" style="margin-bottom:4px"><span>Телефон</span><input id="lk-me-phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+375 (__) ___-__-__" value="' + escHtml(c.phone || '') + '"></label>'
+          + '</div>'
+          + '<div class="lk-sh-h">Адрес доставки</div>'
+          + '<div class="lk-sh-card">'
+          + '<label class="lk-f"><span>Улица и дом</span><input id="lk-me-addr" type="text" maxlength="200" autocomplete="street-address" placeholder="Например, ул. Ленина, 74" value="' + escHtml(c.address || '') + '"></label>'
+          + '<div class="lk-f4">' + [['apt', 'Кв.', 10, 'numeric'], ['ent', 'Подъезд', 10, 'numeric'], ['floor', 'Этаж', 10, 'numeric'], ['icom', 'Домофон', 20, 'text']].map(function (f) {
+              return '<label class="lk-f"><span>' + f[1] + '</span><input id="lk-me-' + f[0] + '" type="text" inputmode="' + f[3] + '" maxlength="' + f[2] + '" value="' + escHtml(c[f[0]] || '') + '"></label>';
+            }).join('') + '</div>'
+          + '</div>'
+          + '<div class="lk-sh-h">Оплата курьеру</div>'
+          + '<div class="lk-seg" role="radiogroup" aria-label="Оплата курьеру">' + [['card', 'Картой'], ['cash', 'Наличными']].map(function (o) {
+              return '<button type="button" role="radio" data-action="lkPay" data-arg="' + o[0] + '" aria-checked="' + (c.pay === o[0]) + '">' + o[1] + '</button>';
+            }).join('') + '</div>'
+          + '<p class="lk-sh-note">Подставим в заказ, чтобы не вводить заново. Хранится только на этом телефоне.</p>'
+          + '<div style="text-align:center;margin-top:18px"><button type="button" class="lk-btn" data-action="lkSaveMe" style="width:100%">Сохранить</button></div>';
+        document.getElementById('lk-me-phone').addEventListener('input', function () { formatPhone(this); });
+      } else if (k === 'notify') {
+        var st = _lk.notify, busy = _lk.busy || st === null;
+        body.innerHTML = '<div class="lk-sh-card"><div class="lk-sw-row"><span style="flex:1;min-width:0"><b>Акции и «Счастливый час»</b>'
+          + '<small>Сообщение от бота, когда начинается скидка на выпечку</small></span>'
+          + '<button type="button" class="lk-sw" role="switch" data-action="lkNotifyTgl" aria-checked="' + (st === true) + '" aria-label="Акции и «Счастливый час»"' + (busy || st === 'na' ? ' disabled' : '') + '></button></div></div>'
+          + '<p class="lk-sh-note">' + (st === 'na' ? 'Настройка доступна, когда приложение открыто из Telegram-бота.'
+            : st === 'err' ? 'Не удалось загрузить настройку. Попробуйте позже.'
+            : 'Сообщения о ваших заказах приходят всегда — их не отключить.') + '</p>';
+      }
+    }
+    function lkSaveMe() {
+      var n = document.getElementById('lk-me-name'), ph = document.getElementById('lk-me-phone');
+      var name = n.value.trim().slice(0, 100), phone = ph.value.trim().slice(0, 30);
+      if (phone && !validatePhone(phone)) { showToast('Проверьте номер телефона', '⚠️'); ph.focus(); return; }
+      var c = {};
+      try { c = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e) {}
+      c.name = name; c.phone = phone;
+      var pb = document.querySelector('#lk-sh-body .lk-seg [aria-checked="true"]');
+      c.pay = pb ? pb.dataset.arg : '';
+      // адрес — те же поля, что запоминает оформление доставки (address, apt, ent, floor, icom)
+      [['address', 'addr', 200], ['apt', 'apt', 10], ['ent', 'ent', 10], ['floor', 'floor', 10], ['icom', 'icom', 20]].forEach(function (f) {
+        c[f[0]] = document.getElementById('lk-me-' + f[1]).value.trim().slice(0, f[2]);
+      });
+      try { localStorage.setItem('mh_contact', JSON.stringify(c)); } catch (e) {}
+      _renderProfile();
+      showToast('Сохранено', 'ℹ️');
+      lkClose();
+    }
+    // Подписка на акции: сервер хранит отписавшихся (bot_state.hh_optout), личность — из подписанного initData
+    function _lkNotifyReq(on) {
+      var data = (typeof _tgInitData !== 'undefined' && _tgInitData) || '';
+      if (!data) { _lk.notify = 'na'; _lk.busy = false; _lkRender(); return; }
+      var payload = { tgInitData: data };
+      if (typeof on === 'boolean') payload.on = on;
+      _lk.busy = true; if (_lk.kind === 'notify') _lkRender();
+      fetch('/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.ok || typeof d.on !== 'boolean') throw new Error('bad');
+          _lk.notify = d.on;
+          if (typeof on === 'boolean') showToast(on ? 'Будем присылать акции' : 'Акции больше не пришлём', 'ℹ️');
+        })
+        .catch(function () {
+          if (typeof on === 'boolean') showToast('Не удалось сохранить. Попробуйте ещё раз', '⚠️');
+          else _lk.notify = 'err';
+        })
+        .then(function () { _lk.busy = false; if (_lk.kind === 'notify') _lkRender(); });
+    }
+    function _lkNotify() { _lk.notify = null; _lkNotifyReq(); }
+    function lkNotifyTgl() {
+      if (_lk.busy || typeof _lk.notify !== 'boolean') return;
+      try { Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {}
+      _lkNotifyReq(!_lk.notify);
     }
 
     function _setTabbarBadge(count) {
@@ -5790,7 +6093,7 @@
       var qty = _cartQtyOf(p.id);
       return '<div style="flex-shrink:0;width:300px;height:196px;position:relative;border-radius:24px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.10);">'
         + '<div style="position:absolute;inset:0;">' + imgHTML + '</div>'
-        + badge
+        + badge + _cdFavBtn(p.id)
         + '<div style="position:absolute;bottom:0;left:0;right:0;height:110px;background:linear-gradient(to top,rgba(255,248,240,0.58) 0%,rgba(255,248,240,0.28) 55%,transparent 100%);pointer-events:none;"></div>'
         + '<div style="position:absolute;bottom:12px;left:0;right:0;padding:0 12px;display:flex;flex-direction:column;gap:4px;">'
         + '<h3 style="font-family:\'Nunito\',sans-serif;font-weight:700;font-size:15px;color:#2d1505;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(p.name) + '</h3>'
@@ -6540,10 +6843,11 @@
         if (phone) {
           var prev = {}; try { prev = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e2) {}
           var v = function (id) { return (document.getElementById(id).value || '').trim(); };
-          var c = { name: name || '', phone: phone, address: prev.address || '', apt: prev.apt || '', ent: prev.ent || '', floor: prev.floor || '', icom: prev.icom || '' };
+          var c = { name: name || '', phone: phone, address: prev.address || '', apt: prev.apt || '', ent: prev.ent || '', floor: prev.floor || '', icom: prev.icom || '', pay: prev.pay || '' };
           // адрес запоминаем только из заказа с доставкой — вместе с квартирой, подъездом, этажом и домофоном
           if (type === 'delivery' && v('checkout-address')) {
             c.address = v('checkout-address'); c.apt = v('checkout-apartment'); c.ent = v('checkout-entrance'); c.floor = v('checkout-floor'); c.icom = v('checkout-intercom');
+            var pm = v('checkout-payment'); if (pm === 'card' || pm === 'cash') c.pay = pm;
           }
           localStorage.setItem('mh_contact', JSON.stringify(c));
         }
@@ -6660,6 +6964,15 @@
         smartBarTap:            function ()      { smartBarTap(); },
         closeQrSheet:           function ()      { closeQrSheet(); },
         closeOrderHistory:      function ()      { closeOrderHistory(); },
+        lkOpen:                 function (el)    { lkOpen(el.dataset.arg); },
+        lkClose:                function ()      { lkClose(); },
+        lkSaveMe:               function ()      { lkSaveMe(); },
+        lkPay:                  function (el)    { var on = el.getAttribute('aria-checked') !== 'true'; el.parentNode.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', b === el && on); }); },
+        lkNotifyTgl:            function ()      { lkNotifyTgl(); },
+        lkToMenu:               function ()      { lkClose(); showScreen('main'); },
+        lkFavOpen:              function (el)    { pdOpen(el.dataset.arg, lkFavs(), 'main'); },
+        lkFavDel:               function (el, e) { e.stopPropagation(); lkToggleFav(el.dataset.arg); },
+        pdFav:                  function (el)    { lkToggleFav(el.dataset.fav); },
       };
       document.addEventListener('click', function (e) {
         var el = e.target.closest('[data-action]');

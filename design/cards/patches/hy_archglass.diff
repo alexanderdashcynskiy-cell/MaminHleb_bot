@@ -1,0 +1,70 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -228,6 +228,34 @@
+         height:calc(var(--pwa-sat, env(safe-area-inset-top, 0px)) + 14px);
+         background:linear-gradient(180deg,rgba(34,21,11,.55) 0%,rgba(34,21,11,.38) 60%,rgba(34,21,11,0) 100%)}
+     }
++
++   #products-grid > div:nth-child(5n+1){grid-column:span 2}
++   .hy{position:relative}
++   .hy-ph{position:relative;overflow:hidden;isolation:isolate}
++   .hy-k{font:800 9px/1 'Nunito',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#9a7c5e}
++   .hy-n{font:700 16px/1.1 'Playfair Display',serif;color:#2a1a0e;margin:5px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++   .hy-r{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
++   /* широкая карточка — журнальная обложка: текст на фото */
++   #products-grid > div:nth-child(5n+1) .hy-ph{aspect-ratio:16/11!important;border-radius:28px!important}
++   #products-grid > div:nth-child(5n+1) .hy-ph::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(28,14,4,.84),rgba(28,14,4,.3) 38%,rgba(28,14,4,0) 60%)}
++   #products-grid > div:nth-child(5n+1) .hy-k{color:#F3C766}
++   #products-grid > div:nth-child(5n+1) .hy-n{font-size:30px;line-height:1.02;color:#FFF7EA;white-space:normal}
++   #products-grid > div:nth-child(5n+1) .hy-r [style*="color:#2d1505"]{color:#FFF7EA!important}
++   #products-grid > div:nth-child(5n+1) .hy-r .icon-rub{filter:invert(1)}
++
++   .hy{padding-bottom:0}
++   .hy-ph{aspect-ratio:3/4.1;border-radius:999px 999px 26px 26px;box-shadow:0 12px 24px rgba(61,31,10,.2),0 0 0 4px rgba(255,250,243,.75)}
++   .hy-ph .cd-fav{top:22%;right:8px}
++   .hy-tx{position:absolute;left:7px;right:7px;bottom:7px;z-index:6;padding:9px 8px 8px 12px;border-radius:19px;border:1px solid rgba(255,255,255,.55);
++     background:linear-gradient(160deg,rgba(255,252,246,.74),rgba(255,248,238,.52));-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
++     box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 16px rgba(30,15,4,.18)}
++   .hy-n{font-size:14.5px} .hy-r{margin-top:5px}
++   #products-grid > div:nth-child(5n+1) .hy-ph{box-shadow:0 14px 28px rgba(45,21,5,.22)}
++   #products-grid > div:nth-child(5n+1) .hy-ph .cd-fav{top:9px}
++   #products-grid > div:nth-child(5n+1) .hy-tx{left:10px;right:auto;bottom:10px;width:62%;padding:12px 10px 10px 14px}
++   #products-grid > div:nth-child(5n+1) .hy-ph::after{display:none}
++   #products-grid > div:nth-child(5n+1) .hy-k{color:#9a7c5e} #products-grid > div:nth-child(5n+1) .hy-n{font-size:24px;color:#2a1a0e}
++   #products-grid > div:nth-child(5n+1) .hy-r [style*="color:#2d1505"]{color:#2d1505!important} #products-grid > div:nth-child(5n+1) .hy-r .icon-rub{filter:none}
+   </style>
+   <style>body { box-sizing: border-box; }</style>
+  <style>
+@@ -3010,31 +3038,7 @@
+           : `<span style="font-size:13px;font-weight:800;color:#2d1505;font-family:'Nunito',sans-serif;white-space:nowrap;">${p.price.toFixed(2)}${BYN}</span>`;
+ 
+       return `
+-        <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}">
+-          <div style="background:#FBF1E4;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.07);isolation:isolate;">
+-            <div style="overflow:hidden;aspect-ratio:5/4;margin:6px 6px 0;border-radius:17px;position:relative;">
+-              <button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:relative;width:100%;height:100%;overflow:hidden;display:block;border:none;padding:0;${available?'cursor:pointer;':'cursor:default;'}background:#F5E6D3;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
+-                <div style="width:100%;height:100%;">${imgHTML}</div>
+-                ${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
+-                ${hurryBadge}
+-                ${oosOverlay}
+-              </button>
+-              ${noFav ? '' : _cdFavBtn(p.id)}
+-            </div>
+-            <div style="padding:9px 10px 8px;display:flex;flex-direction:column;gap:2px;">
+-              <div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="${available?'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;':''}">
+-                <h3 style="font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:#2d1505;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(p.name)}</h3>
+-                <p style="font-family:'Nunito',sans-serif;font-size:11px;color:#A08060;margin:1px 0 0;line-height:1;">${escHtml(weightInfo)}</p>
+-                ${stockBadge}
+-              </div>
+-              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+-                ${priceHTML}
+-                <div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;">
+-                  ${available ? cardBtnHTML(p.id, quantity, false) : ''}
+-                </div>
+-              </div>
+-            </div>
+-          </div>
++        <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}"><div class="hy"><div class="hy-ph"><button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:absolute;inset:0;display:block;width:100%;height:100%;border:none;padding:0;background:#3a2618;cursor:pointer;"><div style="width:100%;height:100%;">${imgHTML}</div>${p.isNew && available ? '<div style="position:absolute;top:12px;left:12px;z-index:4;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''} ${hurryBadge} ${oosOverlay}</button>${noFav ? '' : _cdFavBtn(p.id)}<div class="hy-tx"><div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="cursor:pointer"><div class="hy-k">${escHtml(weightInfo)}</div><h3 class="hy-n">${escHtml(p.name)}</h3></div><div class="hy-r">${priceHTML}<div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;align-items:center;">${available ? cardBtnHTML(p.id, quantity, false) : ''}</div></div></div></div></div>
+         </div>`;
+     }
+ 

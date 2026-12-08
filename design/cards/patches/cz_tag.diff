@@ -1,0 +1,56 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -228,6 +228,21 @@
+         height:calc(var(--pwa-sat, env(safe-area-inset-top, 0px)) + 14px);
+         background:linear-gradient(180deg,rgba(34,21,11,.55) 0%,rgba(34,21,11,.38) 60%,rgba(34,21,11,0) 100%)}
+     }
++
++   /* Ценник на бечёвке: крафтовая бирка висит на фото и покачивается; название крупно под фото */
++   .xh{position:relative}
++   .xh-ph{position:relative;aspect-ratio:1/1;border-radius:24px;overflow:hidden;box-shadow:0 12px 24px rgba(45,21,5,.2)}
++   .xh-tag{position:absolute;left:14px;top:-4px;z-index:6;transform-origin:50% 0;animation:xhSw 3.2s ease-in-out infinite;pointer-events:none}
++   .xh-tag i{display:block;width:1.5px;height:34px;margin:0 auto;background:#8a6a4a}
++   .xh-tag b{position:relative;display:block;padding:10px 9px 7px;min-width:52px;text-align:center;background:linear-gradient(180deg,#E2C79C,#D2B07F);color:#3b2412;font:900 14px/1 'Nunito',sans-serif;
++     clip-path:polygon(50% 0,100% 18%,100% 100%,0 100%,0 18%);box-shadow:0 3px 6px rgba(0,0,0,.2)}
++   .xh-tag b::before{content:'';position:absolute;left:50%;top:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#7a5a3a}
++   @keyframes xhSw{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
++   @media (prefers-reduced-motion:reduce){.xh-tag{animation:none}}
++   .xh-n{font:700 18px/1.08 'Playfair Display',serif;color:#2a1a0e;margin:11px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++   .xh-r{display:flex;align-items:center;justify-content:space-between;margin:5px 2px 0}
++   .xh-w{font:700 9.5px/1 'Nunito',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a6c4e}
++   .xh-ph .card-btn-zone{position:absolute!important;right:9px;bottom:9px;z-index:5}
+   </style>
+   <style>body { box-sizing: border-box; }</style>
+  <style>
+@@ -3011,30 +3026,7 @@
+ 
+       return `
+         <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}">
+-          <div style="background:#FBF1E4;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.07);isolation:isolate;">
+-            <div style="overflow:hidden;aspect-ratio:5/4;margin:6px 6px 0;border-radius:17px;position:relative;">
+-              <button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:relative;width:100%;height:100%;overflow:hidden;display:block;border:none;padding:0;${available?'cursor:pointer;':'cursor:default;'}background:#F5E6D3;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
+-                <div style="width:100%;height:100%;">${imgHTML}</div>
+-                ${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
+-                ${hurryBadge}
+-                ${oosOverlay}
+-              </button>
+-              ${noFav ? '' : _cdFavBtn(p.id)}
+-            </div>
+-            <div style="padding:9px 10px 8px;display:flex;flex-direction:column;gap:2px;">
+-              <div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="${available?'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;':''}">
+-                <h3 style="font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:#2d1505;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(p.name)}</h3>
+-                <p style="font-family:'Nunito',sans-serif;font-size:11px;color:#A08060;margin:1px 0 0;line-height:1;">${escHtml(weightInfo)}</p>
+-                ${stockBadge}
+-              </div>
+-              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+-                ${priceHTML}
+-                <div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;">
+-                  ${available ? cardBtnHTML(p.id, quantity, false) : ''}
+-                </div>
+-              </div>
+-            </div>
+-          </div>
++          <div class="xh"><div class="xh-ph"><button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} class="xph" style="position:absolute;inset:0;display:block;width:100%;height:100%;border:none;padding:0;background:#3a2618;cursor:pointer;"><div style="width:100%;height:100%;">${imgHTML}</div>${p.isNew && available ? '<div style="position:absolute;top:10px;left:10px;z-index:4;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''} ${hurryBadge} ${oosOverlay}</button>${noFav ? '' : _cdFavBtn(p.id)}<div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;align-items:center;">${available ? cardBtnHTML(p.id, quantity, false) : ''}</div></div><span class="xh-tag" aria-hidden="true"><i></i><b>${(happyPrice(p) < p.price ? happyPrice(p) : p.price).toFixed(2)}</b></span><div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''}><h3 class="xh-n">${escHtml(p.name)}</h3><div class="xh-r"><span class="xh-w">${escHtml(weightInfo)}</span></div></div></div>
+         </div>`;
+     }
+ 

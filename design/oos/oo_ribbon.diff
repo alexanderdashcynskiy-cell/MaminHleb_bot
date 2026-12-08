@@ -1,0 +1,34 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1515,6 +1515,19 @@
+    .cd-fav.on svg{fill:currentColor}
+    .cd-fav:active{transform:scale(.88)}
+ 
++   .jm-oos .jm-ph img{filter:grayscale(.85) brightness(.8) contrast(.95)}
++   .jm-oos .jm-k,.jm-oos .jm-ln,.jm-oos .jm-d,.jm-oos .jm-new{display:none}
++   .jm-oos .jm-n em{color:rgba(243,199,102,.7)} .jm-oos .jm-n b{color:rgba(255,247,234,.75)}
++   .jm-oos .jm-r{display:none}
++
++   /* Б — лента через угол */
++   .jm-o{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none;border-radius:24px}
++   .jm-o b{position:absolute;top:58px;right:-44px;width:200px;transform:rotate(38deg);text-align:center;padding:6px 0;background:linear-gradient(180deg,#F7E3BC,#E9C98E);color:#5a3418;
++     font:900 9.5px/1 'Nunito',sans-serif;letter-spacing:.18em;text-transform:uppercase;box-shadow:0 4px 10px rgba(0,0,0,.3)}
++   .jm-s .jm-o b{top:52px;right:-52px;font-size:8px}
++   .jm-o i{display:none}
++   .jm-oos .jm-tx::after{content:'Испечём завтра утром';display:block;margin-top:7px;font:600 11px/1.2 'Nunito',sans-serif;color:rgba(255,247,234,.8)}
++
+    /* Карточки товаров — «журнал с золотой рамкой» (design/README.md, вариант Z3).
+       Раскладка в #products-grid задаётся классом из _jmLayout(): jm-w — широкая, jm-t — высокая (2 ряда),
+       jm-s — маленькая, без класса — обычная половинка. Номер карточки — CSS-счётчик. */
+@@ -3063,9 +3076,9 @@
+       const lowStock = stockQty !== undefined && stockQty > 0 && stockQty < 10;
+ 
+       return `
+-        <div data-pid="${_pidH}" class="jmc${lay ? ' jm-' + lay : ''}" style="${!available ? 'opacity:0.55;' : ''}">
++        <div data-pid="${_pidH}" class="jmc${lay ? ' jm-' + lay : ''}${!available ? ' jm-oos' : ''}">
+           <div class="jm">
+-            <button ${_tap} class="jm-ph" aria-label="${escHtml(p.name)}" style="${available ? '' : 'cursor:default;'}"><div>${imgHTML}</div>${oosOverlay}</button>
++            <button ${_tap} class="jm-ph" aria-label="${escHtml(p.name)}" style="${available ? '' : 'cursor:default;'}"><div>${imgHTML}</div></button>${!available ? '<div class="jm-o"><b>Разобрали</b></div>' : ''}
+             ${noFav ? '' : _cdFavBtn(p.id)}
+             <div class="jm-top"><span class="jm-no" aria-hidden="true"></span>${p.isNew && available ? '<span class="jm-new">НОВИНКА</span>' : ''}${hurryBadge}</div>
+             <div class="jm-tx">

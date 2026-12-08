@@ -671,18 +671,7 @@ async function handleOrder(body) {
     setProp(`client_id_${orderNum}`, clientId);
 
     // Запомнить для happy hour уведомлений.
-    // Лимит MAX_KNOWN_CLIENTS: без него массив растёт бесконечно — каждый
-    // getProp/setProp (де)сериализует сотни КБ JSON и блокирует event loop.
-    const MAX_KNOWN_CLIENTS = 5000;
-    const clientsRaw = getProp('known_clients') || '[]';
-    let clients = [];
-    try { clients = JSON.parse(clientsRaw); } catch(e) {}
-    if (!Array.isArray(clients)) clients = [];
-    if (!clients.includes(clientId) && /^\d{5,}$/.test(String(clientId))) {
-      clients.push(clientId);
-      if (clients.length > MAX_KNOWN_CLIENTS) clients = clients.slice(-MAX_KNOWN_CLIENTS);
-      setProp('known_clients', JSON.stringify(clients));
-    }
+    rememberClient(clientId);
 
     // «Живое» сообщение заказа: бот создаёт его, CRM дальше редактирует на месте
     // при каждом статусе (id сохраняем в "Order"."crmMessageId").
@@ -1029,6 +1018,28 @@ app.post('/api/orders/history', stockLimiter, async (req, res) => {
   }
 });
 
+// Кабинет → «Уведомления»: подписка на рассылку счастливого часа.
+// Клиент — только из верифицированного initData. Без поля on — просто вернуть состояние.
+// Включение добавляет клиента в known_clients: рассылка идёт только по этому списку.
+// Отписка — тот же список bot_state.hh_optout, что и у кнопки «Не присылать акции» в рассылке.
+app.post('/api/notify', hhLimiter, (req, res) => {
+  const tgUser = verifyTgInitData(req.body?.tgInitData || '', BOT_TOKEN, ORDER_STATUS_INIT_DATA_MAX_AGE_SEC);
+  if (!tgUser || !tgUser.id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
+  const id = String(tgUser.id);
+  if (!/^\d{5,}$/.test(id)) return res.status(400).json({ ok: false, error: 'bad id' });
+  const set = hhOptout();
+  const on = req.body?.on;
+  if (on === true || on === false) {
+    if (on) { set.delete(id); rememberClient(id); } else set.add(id);
+    setProp('hh_optout', JSON.stringify([...set].slice(-10000)));
+  }
+  // Рассылка идёт только тем, кто есть в known_clients (делал заказ или включил здесь)
+  let known = [];
+  try { known = JSON.parse(getProp('known_clients') || '[]'); } catch(e) {}
+  const isKnown = Array.isArray(known) && known.map(String).includes(id);
+  res.json({ ok: true, on: isKnown && !set.has(id) });
+});
+
 // BOT-M3: приём отзыва из Mini App. Текст экранируется и пересылается админу.
 // telegramId считается недоверенным (клиент шлёт его напрямую, без initData),
 // поэтому используется только как информационная метка, не как идентификатор.
@@ -1204,6 +1215,20 @@ function hhKeyboard(subscribed) {
     ? { text: 'Не присылать акции', callback_data: 'hhoff' }
     : { text: 'Снова присылать акции', callback_data: 'hhon' }]);
   return { inline_keyboard: rows };
+}
+// Получатели рассылки счастливого часа.
+// Лимит MAX_KNOWN_CLIENTS: без него массив растёт бесконечно — каждый
+// getProp/setProp (де)сериализует сотни КБ JSON и блокирует event loop.
+const MAX_KNOWN_CLIENTS = 5000;
+function rememberClient(clientId) {
+  let clients = [];
+  try { clients = JSON.parse(getProp('known_clients') || '[]'); } catch(e) {}
+  if (!Array.isArray(clients)) clients = [];
+  if (!clients.includes(clientId) && /^\d{5,}$/.test(String(clientId))) {
+    clients.push(clientId);
+    if (clients.length > MAX_KNOWN_CLIENTS) clients = clients.slice(-MAX_KNOWN_CLIENTS);
+    setProp('known_clients', JSON.stringify(clients));
+  }
 }
 function hhOptout() {
   try { const a = JSON.parse(getProp('hh_optout') || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); } catch(e) { return new Set(); }
