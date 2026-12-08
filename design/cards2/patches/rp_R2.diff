@@ -1,0 +1,39 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1650,6 +1650,36 @@
+    .jm-s .jm-o b{font-size:16px;padding:5px 10px 4px}
+    /* Узкие телефоны: широкой карточке нужно больше высоты, иначе текст доходит до номера */
+    @media (max-width:419px){.jm-w .jm{aspect-ratio:16/12.5} .jm-w .jm-d{-webkit-line-clamp:1}}
++   /* Категории «разворот + печать» (развитие P1), без номеров — номера остаются только у хитов: без подложки карточки, фото в кремовой рамке, текст под фото на фоне страницы */
++   #products-grid{row-gap:20px!important}
++   .jm,.jm-w .jm,.jm-t .jm,.jm-s .jm{aspect-ratio:auto!important;min-height:0}
++   .jm{height:100%;display:flex;flex-direction:column;background:none;box-shadow:none;border-radius:0;overflow:visible}
++   .jm::after,.jm::before{display:none}
++   .jm-ph{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:4/3;border-radius:20px;overflow:hidden;flex-shrink:0;background:#6e4020;box-shadow:0 0 0 5px #FFF9F0,0 12px 24px rgba(61,31,10,.2)}
++   .jm-w .jm-ph{aspect-ratio:16/10}
++   .jm-t .jm-ph{flex:1;aspect-ratio:auto;min-height:200px}
++   .jm .cd-fav{top:10px;right:10px}
++   .jm-top{position:relative;left:auto;top:auto;right:auto;display:flex;align-items:center;gap:8px;margin:14px 2px 0;pointer-events:none}
++   .jm-top::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(90,55,25,.45),rgba(90,55,25,0))}
++   .jm-no{font:italic 700 22px/1 'Playfair Display',serif;color:#C0892F;text-shadow:none}
++   .jm-no::after{display:none}
++   .jm-w .jm-no{font-size:26px} .jm-s .jm-no{font-size:17px}
++   .jm-new{margin-top:0}
++   .jm-top [data-hurrybadge],#products-grid .jm-top [data-hurrybadge]{margin-top:0}
++   .jm-tx{position:relative;left:auto;right:auto;bottom:auto;margin:6px 2px 0;color:#2a1a0e;flex-shrink:0}
++   .jm-k{position:absolute;right:0;top:-17px;color:#8a6c4e;font-size:8.5px;background:none}
++   .jm-n em{color:#B07A2A} .jm-n b{color:#2a1a0e}
++   .jm-w .jm-n em{font-size:24px} .jm-w .jm-n b{font-size:26px}
++   .jm-ln{background:#C9962E}
++   .jm-w .jm-d{color:#6e5a46;max-width:none}
++   .jm-st{color:#C0502A}
++   .jm-r{margin-top:9px}
++   .jm-p{color:#2a1a0e;text-shadow:none} .jm-p .icon-rub{color:#C9962E} .jm-p s{color:rgba(42,26,14,.5)} .jm-p.disc{color:#A8741E}
++   .jm-na{color:#A8741E}
++   .jm-o{top:0;bottom:auto;aspect-ratio:4/3} .jm-w .jm-o{aspect-ratio:16/10} .jm-t .jm-o{aspect-ratio:auto;bottom:110px}
++   .jm-oos .jm-tx::after{color:#A8741E}
++   .jm-oos .jm-n em{color:rgba(176,122,42,.7)} .jm-oos .jm-n b{color:rgba(42,26,14,.6)}
++   .jm-no{display:none}
+   </style>
+   <div id="lk-sheet" role="dialog" aria-modal="true" aria-labelledby="lk-sh-t">
+    <div class="lk-sh-top">

@@ -1,0 +1,24 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1312,6 +1312,21 @@
+    .mf-nav button{border:none;background:none;padding:6px 0;color:#6B4423;font:600 13px 'Nunito',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .mf-nav i{width:1px;height:14px;background:#E3CFB4}
+    .mf-copy{margin:10px 0 0;font-size:12px;color:#a8957f}
++   /* разделы низа — кремовые карточки с тонкой золотой рамкой */
++   .mf-about,.mf-val,.mf-rc{background:#FFF8EE;box-shadow:0 8px 22px rgba(61,31,10,.10)}
++   .mf-about,.mf-val,.mf-rc{position:relative}
++   .mf-about::after,.mf-val::after,.mf-rc::after{content:"";position:absolute;inset:6px;border:1px solid rgba(192,137,47,.45);border-radius:17px;pointer-events:none;z-index:2}
++   .mf-about p b{color:#5a3418}
++   .mf-about p b::after{content:"";display:block;width:28px;height:2px;border-radius:2px;background:#C9962E;margin-top:8px}
++   .mf-val{padding:18px 8px}
++   .mf-val>div+div{border-left-color:rgba(192,137,47,.28)}
++   .mf-val svg{box-sizing:content-box;width:26px;height:26px;padding:10px;border-radius:50%;border:1px solid rgba(192,137,47,.5);background:#FFF2DE;stroke:#A8741E}
++   .mf-val span{color:#4a2f18}
++   .mf-lnk{color:#A8741E}
++   .mf-stars{color:#C9962E}
++   .mf-rc p{color:#3a2210}
++   .mf-av{background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418);color:#F3C766;font:italic 700 15px 'Playfair Display',serif}
++   .mf-dots i.on{background:#C9962E}
+    /* появление блоков при прокрутке */
+    .mf-rev{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+    .mf-rev.in{opacity:1;transform:none}

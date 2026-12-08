@@ -1,0 +1,32 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1645,6 +1645,17 @@
+    .jm-s .jm-o b{font-size:16px;padding:5px 10px 4px}
+    /* Узкие телефоны: широкой карточке нужно больше высоты, иначе текст доходит до номера */
+    @media (max-width:419px){.jm-w .jm{aspect-ratio:16/12.5} .jm-w .jm-d{-webkit-line-clamp:1}}
++   /* K3 — обложка + пары: каждая третья карточка широкая, текста минимум */
++   .jm-k,.jm-ln,.jm-d{display:none!important}
++   .jm-n{margin-top:0}
++   .jm{aspect-ratio:3/4}
++   .jm::after{background:linear-gradient(0deg,rgba(104,62,28,.92) 0%,rgba(122,76,36,.35) 28%,rgba(122,76,36,0) 46%)}
++   .jm-no{font-size:22px}
++   .jm-n em{font-size:18px} .jm-n b{font-size:13px}
++   .jm-w .jm{aspect-ratio:16/10.5}
++   .jm-w .jm-no{font-size:34px}
++   .jm-w .jm-n em{font-size:26px} .jm-w .jm-n b{font-size:24px}
++   .jm-w .jm-d{display:-webkit-box!important;-webkit-line-clamp:1}
+   </style>
+   <div id="lk-sheet" role="dialog" aria-modal="true" aria-labelledby="lk-sh-t">
+    <div class="lk-sh-top">
+@@ -3170,10 +3181,7 @@
+     // Хвост: 1 → широкая; 2 → две половинки; 3 → широкая + две половинки (без пустых ячеек).
+     function _jmLayout(n) {
+       var out = [], full = Math.floor(n / 4) * 4, r = n - full;
+-      for (var i = 0; i < full; i++) out.push(['w', 't', 's', 's'][i % 4]);
+-      if (r === 1) out.push('w');
+-      else if (r === 2) out.push('', '');
+-      else if (r === 3) out.push('w', '', '');
++      for (var i = 0; i < n; i++) out.push(i % 3 === 0 || (i === n - 1 && (n - 1) % 3 === 1) ? 'w' : '');
+       return out;
+     }
+ 

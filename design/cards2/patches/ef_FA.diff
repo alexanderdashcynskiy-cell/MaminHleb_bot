@@ -1,0 +1,37 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1692,6 +1692,21 @@
+    .jm-s .jm-top [data-hurrybadge]{display:none!important}
+    .jm-oos .jm-k,.jm-oos .jm-ln{display:block} /* у закончившегося те же граммовка и черта — подписи в ряду не скачут */
+    .jm-t .jm-n,.jm-s .jm-n{min-height:31px} /* название в одну строку занимает место двух — номера и черты в ряду на одной высоте */
++   /* V2: воздух и без рамок: фото с мягкой тенью без кремовой рамки, расстояния между карточками больше */
++   #products-grid{column-gap:16px!important;row-gap:34px!important}
++   .jm-ph{box-shadow:0 10px 22px rgba(61,31,10,.16)}
++   .jm-top{margin-top:14px}
++   .jm-tx{margin-top:7px}
++   .jm-r{margin-top:12px}
++   /* E3 — без подложки, но плотнее: меньше отступы, фото в паре квадратное */
++   #products-grid{column-gap:14px!important;row-gap:22px!important}
++   .jm-s .jm-ph{aspect-ratio:1/1}
++   .jm-s .jm-o{aspect-ratio:1/1}
++   /* E3 + наша рамка: тонкая кремовая линия внутри фото, как было у тёмных карточек */
++   .jm-ph::after{content:'';position:absolute;inset:6px;border:1px solid rgba(255,240,214,.7);border-radius:14px;pointer-events:none;z-index:1}
++   .jm-top{margin-top:11px}
++   .jm-tx{margin-top:5px}
++   .jm-r{margin-top:9px}
+   </style>
+   <div id="lk-sheet" role="dialog" aria-modal="true" aria-labelledby="lk-sh-t">
+    <div class="lk-sh-top">
+@@ -3217,10 +3232,8 @@
+     // Хвост: 1 → широкая; 2 → две половинки; 3 → широкая + две половинки (без пустых ячеек).
+     function _jmLayout(n) {
+       var out = [], full = Math.floor(n / 4) * 4, r = n - full;
+-      for (var i = 0; i < full; i++) out.push(['w', 't', 's', 's'][i % 4]);
+-      if (r === 1) out.push('w');
+-      else if (r === 2) out.push('', '');
+-      else if (r === 3) out.push('w', '', '');
++      // широкая, затем две пары; хвост из одной — широкая
++      for (var i = 0; i < n; i++) { var k = i % 5; out.push(k === 0 || (i === n - 1 && k % 2 === 1) ? 'w' : 's'); }
+       return out;
+     }
+ 
