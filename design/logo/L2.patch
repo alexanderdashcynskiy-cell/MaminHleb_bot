@@ -1,0 +1,39 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -494,9 +494,7 @@
+      </div>
+ 
+      <div class="mf-end mf-rev">
+-      <svg width="54" height="34" viewBox="0 0 54 34" fill="none" stroke="#D99A1E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 30C18 22 32 14 50 4"/><path d="M14 25c-1-4 0-7 3-9 1 4 0 7-3 9zM14 25c4 0 7-1 9-4-4-1-7 0-9 4zM22 20c-1-4 0-7 3-9 1 4 0 7-3 9zM22 20c4 0 7-1 9-4-4-1-7 0-9 4zM30 15c-1-4 0-7 3-9 1 4 0 7-3 9zM30 15c4 0 7-1 9-4-4-1-7 0-9 4zM38 10c0-3 1-5 4-7 0 4-1 6-4 7zM38 10c3 0 6-1 8-3-3-1-6 0-8 3z"/></svg>
+-      <div class="mf-k">ПЕКАРНЯ</div>
+-      <div class="mf-n">Alexandroff bakery</div>
++      <img class="mf-logo" src="/images/logo-wide.webp" width="250" alt="Alexandroff bakery · крафтовая пекарня">
+       <span class="mf-gl"></span>
+       <div class="mf-socs">
+        <a class="mf-soc" href="https://www.instagram.com/maminhleb_vitebsk?igsh=MXFsb2libDJ3YzdzNg==" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
+@@ -1306,6 +1304,7 @@
+    .mf-end{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:40px;padding:26px 0 8px;border-top:1px solid #EBDAC4}
+    .mf-k{font:600 11px 'Nunito',sans-serif;letter-spacing:.45em;margin:10px 0 0 .45em;color:#9a7a55}
+    .mf-n{font:700 30px/1.1 'Playfair Display',serif;color:#3a2210;margin-top:4px}
++   .mf-logo{display:block;height:auto;margin:-4px 0 -2px}
+    .mf-gl{display:block;width:40px;height:2px;border-radius:2px;background:#E0A63A;margin:12px 0 16px}
+    .mf-socs{display:flex;gap:12px}
+    .mf-soc{width:44px;height:44px;border-radius:50%;background:#FFFBF6;color:#6B4423;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(45,21,5,.08)}
+@@ -1898,16 +1897,7 @@
+     </button>
+     <!-- Штемпель + заголовок -->
+     <div style="display:flex;align-items:center;gap:4px;padding-right:22px;">
+-     <svg class="rc-postmark" width="122" height="103" viewBox="0 0 138 116" fill="none" aria-hidden="true" style="flex-shrink:0;overflow:visible;margin:-4px 2px -4px -4px;">
+-      <defs><path id="rcArcTop" d="M23 58a35 35 0 0 1 70 0"/><path id="rcArcBot" d="M17 58a41 41 0 0 0 82 0"/></defs>
+-      <g stroke="#9A6A2E" stroke-width="1.1" stroke-linecap="round" opacity=".8"><path d="M98 34c6-3 10 3 16 0s10-3 16 0 6 2 8 1"/><path d="M103 46c6-3 10 3 16 0s10-3 16 0"/><path d="M104 58c6-3 10 3 16 0s10-3 16 0"/><path d="M103 70c6-3 10 3 16 0s10-3 16 0"/><path d="M98 82c6-3 10 3 16 0s10-3 16 0 6 2 8 1"/></g>
+-      <circle cx="58" cy="58" r="50" fill="#F8F4ED" stroke="#7A4E1E" stroke-width="1.6"/>
+-      <circle cx="58" cy="58" r="25" stroke="#7A4E1E" stroke-width=".8" opacity=".45"/>
+-      <text font-family="Playfair Receipt, Playfair Display, serif" font-weight="700" font-size="10.5" letter-spacing="1.5" fill="#5A3714"><textPath href="#rcArcTop" startOffset="50%" text-anchor="middle">ALEXANDROFF</textPath></text>
+-      <text font-family="Montserrat Receipt, Montserrat, sans-serif" font-weight="600" font-size="8.5" letter-spacing="3.4" fill="#5A3714" dominant-baseline="hanging"><textPath href="#rcArcBot" startOffset="50%" text-anchor="middle">ПЕКАРНЯ</textPath></text>
+-      <circle cx="16" cy="58" r="1.8" fill="#7A4E1E"/><circle cx="100" cy="58" r="1.8" fill="#7A4E1E"/>
+-      <g transform="translate(45 41) rotate(28 13 15)" stroke="#C9952A" stroke-width="1.3" stroke-linecap="round" fill="none"><path d="M13 29V7"/><path d="M13 8c-3-1-4.5-3.5-4-6.5 3 .5 4.5 3 4 6.5zM13 8c3-1 4.5-3.5 4-6.5-3 .5-4.5 3-4 6.5z"/><path d="M13 15c-3.4-.6-5.4-3-5.2-6.2 3.3.3 5.3 2.8 5.2 6.2zM13 15c3.4-.6 5.4-3 5.2-6.2-3.3.3-5.3 2.8-5.2 6.2z"/><path d="M13 22c-3.4-.6-5.4-3-5.2-6.2 3.3.3 5.3 2.8 5.2 6.2zM13 22c3.4-.6 5.4-3 5.2-6.2-3.3.3-5.3 2.8-5.2 6.2z"/></g>
+-     </svg>
++     <img class="rc-postmark" src="/images/logo-round.webp" width="104" height="104" alt="" aria-hidden="true" style="flex-shrink:0;margin:-2px 8px -2px -2px;">
+      <div style="min-width:0;">
+       <h1 id="receipt-title" style="font-family:var(--rc-serif);font-style:italic;font-weight:700;font-size:29px;line-height:1.05;margin:0;white-space:nowrap;">Заказ принят</h1>
+       <div id="receipt-order-id" class="rc-num" style="font-family:var(--rc-serif);font-size:16px;margin-top:8px;">№0000</div>
