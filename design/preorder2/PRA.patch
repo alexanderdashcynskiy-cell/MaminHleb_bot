@@ -1,0 +1,106 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1772,6 +1772,31 @@
+    /* «К утру»: вместо солнца — круассан с кофе */
+    .ob-av{display:block;width:18cqw;margin:.9cqw 0 0}
+    .ob-av img{display:block;width:100%;height:auto;filter:drop-shadow(0 .6cqw .8cqw rgba(61,31,10,.25))}
++   /* редизайн предзаказа: заголовки разделов как в журнале */
++   .pr-hero{position:relative;flex-shrink:0;overflow:hidden}
++   .pr-ht{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start}
++   .pr-kick{display:inline-flex;align-items:center;gap:7px;font:800 10px/1 'Nunito',sans-serif;letter-spacing:.22em;text-transform:uppercase}
++   .pr-ttl{margin:8px 0 0;line-height:.95}
++   .pr-ttl em{display:block;font:italic 700 34px/1.05 'Playfair Display',serif}
++   .pr-ttl b{display:block;font:900 22px/1.1 'Nunito',sans-serif;letter-spacing:.12em;text-transform:uppercase}
++   .pr-ln{display:block;width:30px;height:2px;border-radius:2px;background:#C9962E;margin:11px 0 10px}
++   .pr-time{display:inline-flex;align-items:center;gap:7px;font:800 14px/1 'Nunito',sans-serif;letter-spacing:.03em}
++   .po-sheet{margin:0!important;border-radius:0!important;box-shadow:none!important;border:none!important;background:transparent!important;overflow:visible!important}
++   .pr-sh{display:flex;align-items:flex-end;gap:12px;padding:0 16px 4px;margin-bottom:4px}
++   .pr-sh2{padding:0}
++   .pr-sh>i{font:italic 700 34px/.9 'Playfair Display',serif;color:#C9962E}
++   .pr-sh-t{flex:1;min-width:0;border-bottom:1px solid rgba(192,137,47,.35);padding-bottom:6px}
++   .pr-sh-t h2{margin:0;font:italic 700 21px/1.1 'Playfair Display',serif;color:#2a1a0e}
++   .pr-sh-t p{margin:3px 0 0;font:700 9px/1.2 'Nunito',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8a6c4e}
++   .pr-all{align-self:flex-end;display:inline-flex;align-items:center;gap:3px;margin-bottom:6px;padding:4px 0;border:none;background:none;font:800 12px/1 'Nunito',sans-serif;color:#A8741E;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
++   #preorder-coffee{margin-top:-62px!important}
++   #screen-preorder{background:var(--app-bg)!important}
++   /* PR-A: светлая шапка, вырезанное фото справа */
++   .pr-ha{height:calc(max(var(--safe-top,16px),16px) + 196px);padding:calc(max(var(--safe-top,16px),16px) + 26px) 20px 0;box-sizing:border-box}
++   .pr-cut{position:absolute;right:-34px;bottom:4px;width:62%;max-width:300px;z-index:1;filter:drop-shadow(0 14px 18px rgba(61,31,10,.22))}
++   .pr-ha .pr-kick{color:#A8741E}
++   .pr-ha .pr-ttl em{color:#B07A2A}.pr-ha .pr-ttl b{color:#2a1a0e}
++   .pr-ha .pr-time{color:#3a2210}.pr-ha .pr-time svg{color:#C9962E}
+   </style>
+   <div id="lk-sheet" role="dialog" aria-modal="true" aria-labelledby="lk-sh-t">
+    <div class="lk-sh-top">
+@@ -1899,37 +1924,21 @@
+    <!-- Scroll area: блоки растянуты на высоту экрана до нижнего бара -->
+    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-x:clip;">
+    <div style="min-height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 130px);box-sizing:border-box;">
+-    <!-- Hero Header: тёплый фон + фото круассана с кофе справа -->
+-    <div style="position:relative;flex-shrink:0;height:calc(max(var(--safe-top,16px),16px) + 205px);overflow:hidden;background:#3a2210 url(/images/preorder-hero.webp) 62% 55%/cover no-repeat;">
+-     <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,22,9,0.72) 0%,rgba(40,22,9,0.35) 50%,rgba(40,22,9,0) 80%),linear-gradient(0deg,rgba(40,22,9,0.35) 0%,rgba(40,22,9,0) 45%);pointer-events:none;"></div>
+-     <div style="position:absolute;left:20px;right:20px;top:max(var(--safe-top,16px),16px);bottom:30px;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;">
+-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="#E3B23C"/><g stroke="#E3B23C" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></g></svg>
+-      <h1 style="font-family:'Playfair Display',serif;font-size:33px;font-weight:700;color:#FBF1E4;line-height:1.05;margin:4px 0 0;text-shadow:0 2px 12px rgba(20,10,3,.35);">Утренний<br>предзаказ</h1>
+-      <p style="font-family:'Playfair Display',serif;font-size:14px;color:#EADFCF;margin:6px 0 12px;position:relative;line-height:1.3;">Свежая выпечка и кофе к завтраку</p>
+-      <div style="display:inline-flex;align-items:center;gap:8px;">
+-       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F3C766" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+-       <span style="font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;color:#FBF1E4;letter-spacing:.02em;text-shadow:0 2px 10px rgba(20,10,3,.4);">07:00 — 11:00</span>
+-      </div>
++    <!-- Шапка предзаказа: светлая, круассан с кофе справа -->
++    <div class="pr-hero pr-ha">
++     <img class="pr-cut" src="/images/po-cut.webp" alt="" decoding="async">
++     <div class="pr-ht">
++      <span class="pr-kick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#E3B23C"/><g stroke="#E3B23C" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>Завтрак к 07:00</span>
++      <h1 class="pr-ttl"><em>Утренний</em><b>предзаказ</b></h1>
++      <i class="pr-ln"></i>
++      <span class="pr-time"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>07:00 — 11:00</span>
+      </div>
+     </div>
+-
+     <!-- Блок выбора: выпечка + кофе + «как работает», скруглённые края, наезжает на фото -->
+-    <div style="position:relative;z-index:2;flex-shrink:0;margin:-30px 0 0;background:#FBF3E8;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(60,40,20,0.10);border:1px solid rgba(255,255,255,0.7);">
++    <div class="po-sheet" style="position:relative;z-index:2;flex-shrink:0;margin:-30px 0 0;background:#FBF3E8;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(60,40,20,0.10);border:1px solid rgba(255,255,255,0.7);">
+     <!-- Section 1: Bakery -->
+     <div style="padding-top:16px;flex-shrink:0;">
+-     <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:0 16px;margin-bottom:10px;">
+-      <div>
+-       <div style="display:flex;align-items:center;gap:10px;">
+-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6B4423" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M2 22 16 8" fill="none"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/></svg>
+-        <h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#2d1505;margin:0;">1. Выберите выпечку</h2>
+-       </div>
+-       <p style="font-family:'Nunito',sans-serif;font-size:12px;color:#9a8060;margin:4px 0 0 34px;">Только свежая выпечка утром</p>
+-      </div>
+-      <button data-action="showScreen" data-arg="main" style="background:none;border:none;cursor:pointer;font-size:12px;font-weight:700;color:#C9A227;padding:4px 0;white-space:nowrap;display:flex;align-items:center;gap:3px;flex-shrink:0;margin-top:2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
+-       Смотреть все
+-       <svg width="10" height="10" fill="none" stroke="#C9A227" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
+-      </button>
+-     </div>
++     <div class="pr-sh"><i>01</i><div class="pr-sh-t"><h2>Выпечка</h2><p>Только свежая выпечка утром</p></div><button type="button" class="pr-all" data-action="showScreen" data-arg="main">Все<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg></button></div>
+      <div id="preorder-bakery-carousel" class="hide-scrollbar" style="overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 16px;" onscroll="onPreorderBakeryScroll(this)">
+       <div id="preorder-bakery" class="flex" style="gap:12px;"></div>
+      </div>
+@@ -1937,22 +1946,7 @@
+ 
+     <!-- Section 2: Coffee -->
+     <div style="flex-shrink:0;border-top:1px solid rgba(45,21,5,0.08);margin:0 16px;padding-top:14px;">
+-     <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+-      <div>
+-      <div style="display:flex;align-items:center;gap:10px;">
+-       <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+-        <path d="M22 14 Q19 7 22 1" stroke="#6B4423" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+-        <path d="M32 14 Q29 7 32 1" stroke="#6B4423" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+-        <path d="M42 14 Q39 7 42 1" stroke="#6B4423" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+-        <path d="M10 20 Q8 46 32 50 Q56 46 54 20 Z" fill="#6B4423"/>
+-        <path d="M54 30 Q64 30 64 40 Q64 50 54 50" stroke="#6B4423" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+-        <rect x="6" y="52" width="52" height="5" rx="2.5" fill="#6B4423"/>
+-       </svg>
+-       <h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#2d1505;margin:0;">2. Добавьте кофе</h2>
+-      </div>
+-      <p style="font-family:'Nunito',sans-serif;font-size:12px;color:#9a8060;margin:4px 0 0 34px;">Идеальное дополнение к выпечке</p>
+-      </div>
+-     </div>
++     <div class="pr-sh pr-sh2"><i>02</i><div class="pr-sh-t"><h2>Кофе к выпечке</h2><p>Идеальное дополнение к завтраку</p></div></div>
+      <div id="preorder-coffee" class="hide-scrollbar" style="overflow-x:auto;margin:-56px -16px 0;padding:80px 16px 14px;display:flex;gap:16px;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding:0 16px;"></div>
+     </div>
+ 

@@ -1,0 +1,29 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1826,6 +1826,8 @@
+    .pr-steps i{font:italic 700 17px/1 'Playfair Display',serif;color:#F3C766}
+    .pr-steps b{font:800 13px/1.1 'Nunito',sans-serif;color:#FFF7EA;white-space:nowrap}
+    .pr-steps span{font:600 10px/1 'Nunito',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,247,234,.75)}
++   /* сердечко в правом верхнем углу, рамка огибает его */
++   .pq>.cd-fav{top:4px!important;right:4px!important;width:34px;height:34px}
+   </style>
+   <div id="lk-sheet" role="dialog" aria-modal="true" aria-labelledby="lk-sh-t">
+    <div class="lk-sh-top">
+@@ -6442,7 +6444,16 @@
+       if (!w || !h) return;
+       var old = c.querySelector('svg.cf-fr'); if (old) old.remove();
+       var xr = w - P, yb = h - P, tail = null;
+-      var d = 'M' + P + ',' + (P + r) + 'Q' + P + ',' + P + ' ' + (P + r) + ',' + P + 'H' + (xr - r) + 'Q' + xr + ',' + P + ' ' + xr + ',' + (P + r);
++      var d = 'M' + P + ',' + (P + r) + 'Q' + P + ',' + P + ' ' + (P + r) + ',' + P, hd = false;
++      var hf = c.querySelector(':scope>.cd-fav'), ho = hf && _offIn(hf, c);
++      if (ho && hf.offsetWidth) {
++        var hg = 4, hR = hf.offsetWidth / 2 + hg, hx = ho.x + hf.offsetWidth / 2, hy = ho.y + hf.offsetHeight / 2;
++        if (hy - hR < P && hx + hR > xr) {
++          var xT = hx - Math.sqrt(Math.max(0, hR * hR - (P - hy) * (P - hy))), yT = hy + Math.sqrt(Math.max(0, hR * hR - (xr - hx) * (xr - hx)));
++          d += 'H' + xT.toFixed(1) + 'A' + hR + ' ' + hR + ' 0 0 0 ' + xr + ',' + yT.toFixed(1); hd = true;
++        }
++      }
++      if (!hd) d += 'H' + (xr - r) + 'Q' + xr + ',' + P + ' ' + xr + ',' + (P + r);
+       var z = c.querySelector('.preorder-btn-zone'), b = z && z.firstElementChild, o = b && _offIn(b, c);
+       if (o && b.offsetWidth) {
+         var g = 4, X0 = o.x - g, Y0 = o.y - g, X1 = o.x + b.offsetWidth + g, Y1 = o.y + b.offsetHeight + g, R = (Y1 - Y0) / 2;

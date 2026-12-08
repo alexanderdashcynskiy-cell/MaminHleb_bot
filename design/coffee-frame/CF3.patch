@@ -1,0 +1,64 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1806,6 +1806,12 @@
+    .pr-steps i{font:italic 700 17px/1 'Playfair Display',serif;color:#F3C766}
+    .pr-steps b{font:800 13px/1.1 'Nunito',sans-serif;color:#FFF7EA;white-space:nowrap}
+    .pr-steps span{font:600 10px/1 'Nunito',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,247,234,.75)}
++   /* рамка кофе — SVG, огибает чашку */
++   #preorder-coffee>div>div:last-child::after{display:none}
++   .cf-fr{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0}
++   #preorder-coffee>div>div:last-child>*:not(.cf-fr){position:relative;z-index:1}
++   #preorder-coffee>div>div:last-child{background:transparent!important;box-shadow:none!important}
++   .cf-fr{filter:drop-shadow(0 8px 14px rgba(61,31,10,.10))}
+   </style>
+   <div id="lk-sheet" role="dialog" aria-modal="true" aria-labelledby="lk-sh-t">
+    <div class="lk-sh-top">
+@@ -3046,7 +3052,7 @@
+             }
+           }
+           if (screenName === 'preorder') {
+-            renderPreorderProducts();
++            renderPreorderProducts(); setTimeout(_cfFrames, 60);
+             updatePreorderBottomBar();
+             var dateInput = document.getElementById('preorder-date');
+             var timeInput = document.getElementById('preorder-time');
+@@ -6407,8 +6413,39 @@
+       // хвост-распорка: последняя «страница» кофе тоже с полем 16px справа
+       if (el) el.innerHTML = items.map(function(p) { return coffeeCardHTML(p); }).join('') + '<div style="flex:0 0 4px;"></div>';
+       updatePreorderCartUI();
++      requestAnimationFrame(_cfFrames); setTimeout(_cfFrames, 400);
+     }
+ 
++    // Золотая рамка карточек кофе огибает чашку (SVG по реальному размеру карточки)
++    var CF = {mode:'arch',a:.42,top:-70,fill:true};
++    function _cfFrames() {
++      var cards = document.querySelectorAll('#preorder-coffee>div>div:last-child');
++      for (var i = 0; i < cards.length; i++) {
++        var c = cards[i], w = c.offsetWidth, h = c.offsetHeight;
++        if (!w || !h) continue;
++        var old = c.querySelector('svg.cf-fr'); if (old) old.remove();
++        var p = 5, r = 16, cx = w / 2, a = w * CF.a, top = CF.top, d;
++        if (CF.mode === 'arch') {
++          // верх рамки поднимается аркой над чашкой
++          d = 'M' + p + ',' + (p + r) + 'Q' + p + ',' + p + ' ' + (p + r) + ',' + p + 'H' + (cx - a - 8)
++            + 'Q' + (cx - a) + ',' + p + ' ' + (cx - a) + ',' + (p - 8)
++            + 'C' + (cx - a) + ',' + (top) + ' ' + (cx + a) + ',' + (top) + ' ' + (cx + a) + ',' + (p - 8)
++            + 'Q' + (cx + a) + ',' + p + ' ' + (cx + a + 8) + ',' + p
++            + 'H' + (w - p - r) + 'Q' + (w - p) + ',' + p + ' ' + (w - p) + ',' + (p + r) + 'V' + (h - p - r) + 'Q' + (w - p) + ',' + (h - p) + ' ' + (w - p - r) + ',' + (h - p) + 'H' + (p + r) + 'Q' + p + ',' + (h - p) + ' ' + p + ',' + (h - p - r) + 'Z';
++        } else {
++          // верх рамки опускается и идёт под блюдцем
++          d = 'M' + p + ',' + (p + r) + 'Q' + p + ',' + p + ' ' + (p + r) + ',' + p + 'H' + (cx - a - 6)
++            + 'Q' + (cx - a) + ',' + p + ' ' + (cx - a + 2) + ',' + (p + 8)
++            + 'C' + (cx - a + 8) + ',' + top + ' ' + (cx + a - 8) + ',' + top + ' ' + (cx + a - 2) + ',' + (p + 8)
++            + 'Q' + (cx + a) + ',' + p + ' ' + (cx + a + 6) + ',' + p
++            + 'H' + (w - p - r) + 'Q' + (w - p) + ',' + p + ' ' + (w - p) + ',' + (p + r) + 'V' + (h - p - r) + 'Q' + (w - p) + ',' + (h - p) + ' ' + (w - p - r) + ',' + (h - p) + 'H' + (p + r) + 'Q' + p + ',' + (h - p) + ' ' + p + ',' + (h - p - r) + 'Z';
++        }
++        var bg = CF.fill ? '<path d="' + d + '" fill="#FFF8EE" stroke="#FFF8EE" stroke-width="12" stroke-linejoin="round"/>' : '';
++        c.insertAdjacentHTML('afterbegin', '<svg class="cf-fr" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + bg + '<path d="' + d + '" fill="none" stroke="#C0892F" stroke-opacity=".55" stroke-width="1.1"/></svg>');
++      }
++    }
++    window.addEventListener('resize', function () { _cfFrames(); });
++
+     function renderPreorderProducts() {
+       renderPreorderBakery();
+       renderPreorderCoffee();
