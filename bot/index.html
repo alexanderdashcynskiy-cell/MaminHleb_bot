@@ -1398,6 +1398,7 @@
    body.tabbar-on #screen-main{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 98px + var(--tbx))!important}
    body.tabbar-on #preorder-bottom-bar{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 68px + var(--tbx))!important;padding-bottom:0!important}
    body.tabbar-on #screen-cart .mc-scroll{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 98px + var(--tbx))}
+   #cart-empty-full{min-height:100%;box-sizing:border-box;justify-content:center}
    body.tabbar-on #cart-undo{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 98px + var(--tbx))!important}
    body.tabbar-on #cart-footer{bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 64px + var(--tbx))!important;padding-bottom:12px!important}
    #floating-cart-btn,#floating-cart,#floating-cart-overlay{display:none!important}
@@ -1419,8 +1420,6 @@
      -webkit-mask:linear-gradient(90deg,transparent,#000 42%);mask:linear-gradient(90deg,transparent,#000 42%)}
    #screen-profile .lk-pill{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:11px 18px;border-radius:99px;background:#FBF3E6;color:var(--lk-ink);font-size:15px;font-weight:700}
    #screen-profile .lk-tile{position:relative;overflow:hidden;min-height:150px;padding:18px 16px;display:flex;flex-direction:column}
-   #screen-profile .lk-tile-img{position:absolute;right:-4px;bottom:-6px;width:58%;height:70%;background:url(/images/cart-empty.webp) no-repeat;mix-blend-mode:multiply;
-     -webkit-mask:radial-gradient(ellipse 60% 62% at 62% 62%,#000 58%,transparent 100%);mask:radial-gradient(ellipse 60% 62% at 62% 62%,#000 58%,transparent 100%)}
    #screen-profile .lk-tile-t{font-size:20px;font-weight:800;margin-top:auto;position:relative;line-height:1.15}
    #screen-profile .lk-tile-s{font-size:13px;font-weight:500;color:var(--lk-muted);margin-top:4px;position:relative;max-width:52%}
    #screen-profile .lk-mini{display:flex;align-items:center;gap:8px;padding:12px 10px;min-height:72px;border-radius:22px}
@@ -1431,20 +1430,100 @@
    #screen-profile .lk-banner-img{position:absolute;right:58px;top:50%;transform:translateY(-50%) rotate(-8deg);width:150px;height:110px;opacity:.3}
    #screen-profile .lk-go{width:46px;height:46px;border-radius:50%;background:#4a2a12;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;box-shadow:0 6px 14px rgba(74,42,18,.3)}
    #lk-contacts{display:block;font-size:15px;font-weight:600;color:#6b5540;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+   /* ЛК: тёмная фото-шапка (макет L1) */
+   #screen-profile .lk-head{position:relative;display:flex;align-items:center;gap:14px;flex-shrink:0;width:auto;box-sizing:border-box;
+     margin:calc(-1 * max(var(--safe-top,14px),18px)) -16px 4px;padding:calc(max(var(--safe-top,14px),18px) + 34px) 22px 32px;
+     border-radius:0 0 34px 34px;overflow:hidden;background:url(/images/preorder-hero.webp) 100% 55%/cover no-repeat,#3a2210;text-align:left}
+   #screen-profile .lk-head::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,20,6,.88) 0%,rgba(40,20,6,.6) 48%,rgba(40,20,6,.08) 80%),linear-gradient(180deg,rgba(40,20,6,.35),rgba(40,20,6,0) 40%,rgba(40,20,6,.45))}
+   #screen-profile .lk-head>*{position:relative}
+   #screen-profile .lk-head:active{transform:none}
+   .lk-head-av{width:62px;height:62px;border-radius:50%;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#FFF8EE;box-shadow:0 0 0 3px rgba(243,199,102,.85),0 8px 18px rgba(0,0,0,.3)}
+   #lk-avatar{font:italic 700 28px 'Playfair Display',serif;color:#A8741E}
+   #lk-hello{display:block;font:italic 400 17px/1.2 'Playfair Display',serif;color:#F3C766}
+   #lk-name{display:block;font:900 26px/1.1 'Nunito',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#FFF7EA;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+   #screen-profile #lk-contacts{color:rgba(255,241,220,.85);font-size:13px;font-weight:700;margin-top:4px}
+
+#lk-sheet .lk-sh-card,#screen-referral .space-y-3>div,#screen-referral .border-2.border-gold,#order-history-list>div[style*="background:#fff"]{position:relative;background:#FFF8EE!important;border:none!important;box-shadow:0 8px 20px rgba(61,31,10,.08)!important}
+#lk-sheet .lk-sh-card::after,#screen-referral .space-y-3>div::after,#screen-referral .border-2.border-gold::after,#order-history-list>div[style*="background:#fff"]::after{content:'';position:absolute;border:1px solid rgba(192,137,47,.38);pointer-events:none;inset:5px;border-radius:19px}
+#lk-sheet .lk-seg{background:#FFF8EE;box-shadow:0 8px 20px rgba(61,31,10,.08),inset 0 0 0 1px rgba(192,137,47,.3)}
+#lk-sheet .lk-f span,#lk-sheet .lk-sh-h,#screen-referral h3.font-montserrat{font:800 10.5px/1.2 'Nunito',sans-serif!important;letter-spacing:.14em;text-transform:uppercase;color:#A8741E!important}
+#lk-sheet .lk-sh-h,#screen-referral h3.font-montserrat{font-size:11.5px!important;margin-left:6px}
+#lk-sheet .lk-f input{background:#FFFDF8;border-color:rgba(192,137,47,.32)}
+#lk-sheet .lk-f input:focus{border-color:#C9962E;box-shadow:0 0 0 3px rgba(243,199,102,.25)}
+#lk-sheet .lk-seg button[aria-checked="true"]{background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418);color:#F3C766;box-shadow:0 4px 12px rgba(74,42,18,.3)}
+#lk-sheet .lk-btn,#screen-referral [data-action="copyReferralCode"]{background:linear-gradient(135deg,#F5C451,#E39E1E)!important;color:#3a2210!important}
+#lk-sheet .lk-sw[aria-checked="true"]{background:linear-gradient(135deg,#F5C451,#E39E1E)}
+#lk-sheet .lk-sw-row b{font:italic 700 18px/1.2 'Playfair Display',serif;color:#5a3418}
+#lk-sheet .lk-empty b{font-style:italic;color:#5a3418}
+#lk-sheet .lk-empty{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px}
+#lk-sheet .lk-empty b{margin-top:0}
+#lk-sheet .po-all{padding:4px 2px 12px}
+#lk-sheet .pq-ph,#lk-sheet .pq-n{cursor:pointer}
+#lk-sheet .pq-p small{font-size:.7em;font-weight:800}
+#lk-sheet .pq .card-btn-zone{position:absolute!important;right:-10px;bottom:-10px;margin:0!important;z-index:5}
+#lk-sheet .pq .card-btn-zone>button{width:36px!important;height:36px!important}
+#screen-referral,#order-history-overlay{background:var(--app-bg)!important}
+#screen-referral .px-4>div:first-child{position:relative;background:radial-gradient(130% 160% at 15% 0%,#7a4a26,#4a2a12)!important;border:none!important;box-shadow:0 14px 30px rgba(61,31,10,.32)}
+#screen-referral .px-4>div:first-child::after{content:'';position:absolute;border:1px solid rgba(192,137,47,.38);pointer-events:none;inset:6px;border-color:rgba(255,240,214,.5);border-radius:23px}
+#screen-referral .px-4>div:first-child .text-4xl.mb-2{display:none}
+#screen-referral .px-4>div:first-child h3{font-style:italic;color:#FFF7EA!important}
+#screen-referral #coffee-balance{font:italic 700 54px/1 'Playfair Display',serif!important;color:#F3C766!important}
+#screen-referral .px-4>div:first-child .text-caramel{color:rgba(255,241,220,.8)!important}
+#screen-referral .space-y-3{counter-reset:st}
+#screen-referral .space-y-3>div>div:first-child{font-size:0!important;background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418)!important;box-shadow:0 0 0 2px #FFF8EE,0 0 0 3px rgba(192,137,47,.45)}
+#screen-referral .space-y-3>div>div:first-child::before{counter-increment:st;content:counter(st);font:italic 700 19px 'Playfair Display',serif;color:#F3C766}
+#screen-referral .space-y-3 .font-semibold{font:italic 700 16px/1.2 'Playfair Display',serif!important;color:#5a3418!important}
+#screen-referral #referral-code{color:#5a3418!important}
+#screen-referral .border-2.border-gold .text-xs{color:#A8741E!important;text-transform:uppercase;letter-spacing:.12em;font-size:10px!important;font-weight:800}
+#order-history-list>div span[style*="font-size:11px"],#order-history-list>div>div[style*="font-size:15px"]{font:800 10px/1.3 'Nunito',sans-serif!important;letter-spacing:.12em;text-transform:uppercase;color:#A8741E!important}
+#order-history-list>div>div:first-child>span{font:italic 700 24px/1 'Playfair Display',serif!important;color:#5a3418!important}
+#order-history-list>div [style*="background:#F2EDE8"]{background:#F2E8D8!important}
+#order-history-list p[style*="font-weight:600"]{font:italic 700 22px 'Playfair Display',serif!important;color:#5a3418!important}
+
+#lk-sheet .lk-sh-top button,#screen-referral>header>button,#order-history-overlay>div:first-child button{background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418)!important;color:#F3C766!important;box-shadow:0 0 0 3px #FFF8EE,0 0 0 4px rgba(192,137,47,.45),0 6px 14px rgba(74,42,18,.3)!important;border-radius:50%!important;width:42px!important;height:42px!important}
+#order-history-overlay>div:first-child button svg{stroke:#F3C766}
+#screen-referral>header>button svg{color:#F3C766}
+#lk-sheet .lk-sh-top h2,#screen-referral>header>h2,#order-history-overlay>div:first-child div>div>div:first-child{font:italic 700 30px/1.1 'Playfair Display',serif!important;color:#5a3418!important}
+#screen-referral>header,#order-history-overlay>div:first-child{background:transparent!important;box-shadow:none!important}
+#order-history-overlay>div:first-child #order-history-today-date{font:800 10.5px 'Nunito',sans-serif!important;letter-spacing:.14em;text-transform:uppercase;color:#A8741E!important;margin-top:5px!important}
+
+
+   /* ЛК: оформление блоков в стиле Alexandroff */
+   #screen-profile .lk-card{position:relative;background:#FFF8EE;box-shadow:0 8px 20px rgba(61,31,10,.08)}
+   #screen-profile .lk-card:not(.lk-head)::after{content:'';position:absolute;inset:5px;border:1px solid rgba(192,137,47,.38);border-radius:21px;pointer-events:none}
+   #screen-profile .lk-mini::after{border-radius:17px!important}
+   #screen-profile .lk-ic{color:#A8741E}
+   #screen-profile .lk-tile-t{font:italic 700 20px/1.1 'Playfair Display',serif;color:#5a3418}
+   #screen-profile .lk-tile-s{font:800 10px/1.35 'Nunito',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#A8741E}
+#screen-profile .lk-tile{align-items:center;justify-content:center;text-align:center;gap:0}
+#screen-profile .lk-tile .lk-ic{width:34px;height:34px}
+#screen-profile .lk-tile-t{margin-top:12px}
+#screen-profile .lk-tile-s{max-width:none;white-space:nowrap;margin-top:6px}
+   #screen-profile .lk-mini b{font:800 13.5px/1.15 'Nunito',sans-serif;color:#3a2210}
+   #screen-profile .lk-banner .lk-serif{font-style:italic;color:#5a3418}
+   #screen-profile .lk-banner-img{opacity:.45}
+   #screen-profile .lk-go{background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418);color:#F3C766;box-shadow:0 0 0 3px #FFF8EE,0 0 0 4px rgba(192,137,47,.45),0 6px 14px rgba(74,42,18,.3)}
+   #screen-profile .lk-hero::after{content:'';position:absolute;inset:6px;border:1px solid rgba(255,240,214,.5);border-radius:23px;pointer-events:none}
+   #screen-profile .lk-hero .lk-serif{font-style:italic}
+
+   #screen-profile .lk-hero{background:radial-gradient(130% 160% at 15% 0%,#7a4a26,#4a2a12);box-shadow:0 14px 30px rgba(61,31,10,.32)}
+   #screen-profile .lk-hero .lk-cap{color:#F3C766;opacity:1!important}
+   #screen-profile .lk-hero .lk-serif{color:#F3C766}
+   #screen-profile .lk-pill{background:linear-gradient(135deg,#F5C451,#E39E1E);color:#3a2210;font-weight:800}
   </style>
   <div id="screen-profile" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch;">
    <div class="lk-wrap">
-   <button type="button" class="lk-tap lk-card" data-action="lkOpen" data-arg="me" style="display:flex;align-items:center;gap:14px;padding:16px;width:100%;">
-    <span style="width:60px;height:60px;border-radius:50%;background:#F1E5CF;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(61,31,10,.14);">
+   <button type="button" class="lk-tap lk-head" data-action="lkOpen" data-arg="me" aria-label="Личные данные">
+    <span class="lk-head-av">
      <img id="lk-avatar-img" alt="" style="display:none;width:100%;height:100%;object-fit:cover;">
-     <span id="lk-avatar" class="lk-serif" style="font-size:26px;color:#B08A2E;">М</span>
+     <span id="lk-avatar">М</span>
     </span>
     <span style="min-width:0;flex:1;">
-     <span style="display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--lk-muted);">Мой кабинет</span>
-     <span id="lk-name" style="display:block;font-size:22px;font-weight:800;line-height:1.15;margin-top:2px;">Гость</span>
+     <em id="lk-hello">Добрый день,</em>
+     <span id="lk-name">Гость</span>
      <span id="lk-contacts"></span>
     </span>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5a3a1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="m9 6 6 6-6 6"/></svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3C766" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="m9 6 6 6-6 6"/></svg>
    </button>
    <div class="lk-hero" style="flex:1.3 1 auto;display:flex;align-items:center;">
     <span class="lk-hero-img" aria-hidden="true"></span>
@@ -1457,11 +1536,11 @@
    </div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1 1 auto;">
     <button type="button" class="lk-tap lk-card lk-tile" data-action="showOrderHistory">
-     <span class="lk-tile-img" aria-hidden="true" style="background-position:40% 30%;background-size:auto 135%;"></span>
+     
      <svg class="lk-ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12.5a1 1 0 0 1-1 .9H7a1 1 0 0 1-1-.9z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="lk-tile-t">Мои заказы</span><span class="lk-tile-s">История и статус</span>
     </button>
     <button type="button" class="lk-tap lk-card lk-tile" data-action="lkOpen" data-arg="fav">
-     <span class="lk-tile-img" aria-hidden="true" style="background-position:98% 92%;background-size:auto 210%;"></span>
+     
      <svg class="lk-ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg><span class="lk-tile-t">Избранное</span><span class="lk-tile-s" id="lk-fav-sub">Любимые позиции</span>
     </button>
    </div>
@@ -1495,14 +1574,6 @@
    .lk-empty p{font-size:14px;line-height:1.45;color:#7d6a56;margin:8px 0 18px}
    .lk-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 24px;border:none;border-radius:999px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;font:800 16px 'Nunito',sans-serif;box-shadow:0 8px 20px rgba(236,159,26,.35);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    .lk-btn:disabled{opacity:.5}
-   .lk-fav-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-   .lk-fav{position:relative;background:rgba(255,250,243,.92);border-radius:18px;overflow:hidden;box-shadow:0 8px 20px rgba(61,31,10,.08);cursor:pointer;-webkit-tap-highlight-color:transparent}
-   .lk-fav-ph{aspect-ratio:4/3;background:#F2E8D8;display:flex;align-items:center;justify-content:center;font-size:3rem}
-   .lk-fav-ph img{width:100%;height:100%;object-fit:cover}
-   .lk-fav-tx{padding:8px 10px 10px}
-   .lk-fav-tx b{display:block;font-size:14px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-   .lk-fav-tx span{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:15px;font-weight:800;margin-top:2px}
-   .lk-fav-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,251,246,.92);color:#D9534F;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(45,21,5,.15);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    .lk-f{display:block;margin-bottom:14px}
    .lk-f span{display:block;font-size:13px;font-weight:700;color:#7d6a56;margin:0 0 6px 4px}
    .lk-f input{width:100%;box-sizing:border-box;height:52px;border:1.5px solid #E9DCCB;border-radius:16px;background:#fff;padding:0 16px;font:600 17px 'Nunito',sans-serif;color:#2a1a0e;outline:none}
@@ -6027,6 +6098,8 @@
       try { contact = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e) {}
       if (!name && contact.name) name = contact.name;
       document.getElementById('lk-name').textContent = name || 'Гость';
+      var _h = new Date().getHours(), _hl = document.getElementById('lk-hello');
+      if (_hl) _hl.textContent = (_h >= 5 && _h < 12 ? 'Доброе утро' : _h >= 12 && _h < 17 ? 'Добрый день' : _h >= 17 && _h < 23 ? 'Добрый вечер' : 'Доброй ночи') + ',';
       document.getElementById('lk-avatar').textContent = (name || 'М').charAt(0).toUpperCase();
       var img = document.getElementById('lk-avatar-img');
       if (tgUser && tgUser.photo_url && /^https:\/\/(t\.me|cdn\.telegram\.org)\//.test(tgUser.photo_url)) {
@@ -6103,20 +6176,26 @@
       if (k === 'fav') {
         var ids = lkFavs();
         if (!ids.length) {
-          body.innerHTML = '<div class="lk-empty"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>'
+          body.innerHTML = '<div class="lk-empty">'
             + '<b>Пока пусто</b><p>Нажмите на сердечко в карточке товара — он появится здесь.</p>'
             + '<button type="button" class="lk-btn" data-action="lkToMenu">Перейти в меню</button></div>';
           return;
         }
-        body.innerHTML = '<div class="lk-fav-g">' + ids.map(function (id) {
-          var p = productsById.get(id), img = productImages[id];
-          var price = p.sizes && p.sizes.length ? p.sizes[0].price : p.price;
-          return '<div class="lk-fav" data-action="lkFavOpen" data-arg="' + escHtml(id) + '" role="button" tabindex="0">'
-            + '<div class="lk-fav-ph">' + (img ? '<img src="' + escHtml(img) + '" alt="" loading="lazy">' : escHtml(p.image || '')) + '</div>'
-            + '<div class="lk-fav-tx"><b>' + escHtml(p.name) + '</b><span>' + (p.sizes && p.sizes.length ? 'от ' : '') + Number(price).toFixed(2) + BYN + '</span></div>'
-            + '<button type="button" class="lk-fav-x" data-action="lkFavDel" data-arg="' + escHtml(id) + '" aria-label="Убрать из избранного">' + _HEART.replace('fill="none"', 'fill="currentColor"').replace('width="22" height="22"', 'width="18" height="18"') + '</button>'
-            + '</div>';
+        body.innerHTML = '<div class="po-all">' + ids.map(function (id) {
+          var p = productsById.get(id), img = productImages[id], a = escHtml(id);
+          var sized = p.sizes && p.sizes.length, price = sized ? p.sizes[0].price : p.price;
+          var nm = String(p.name || '').trim().split(/\s+/);
+          var ci = cart.find(function (i) { return !_isM(i) && i.product_id === id; });
+          return '<div class="pq" style="position:relative;">'
+            + '<div class="pq-ph" data-action="lkFavOpen" data-arg="' + a + '" role="button" tabindex="0" aria-label="' + escHtml(p.name) + '">'
+            + (img ? '<img src="' + escHtml(img) + '" style="width:100%;height:100%;object-fit:cover;" alt="" loading="lazy">' : '<div style="width:100%;height:100%;background:#6e4020;"></div>') + '</div>'
+            + _cdFavBtn(id)
+            + '<div class="pq-tx"><h3 class="pq-n" data-action="lkFavOpen" data-arg="' + a + '"><em>' + escHtml(nm[0] || '') + '</em><b>' + escHtml(nm.slice(1).join(' ')) + '</b></h3>'
+            + '<div class="pq-r"><span class="pq-p">' + (sized ? '<small>от</small>' : '') + Number(price).toFixed(2) + BYN + '</span>'
+            + '<div class="card-btn-zone" data-pid="' + a + '" data-compact="3" style="display:flex;align-items:center;margin-left:auto;">' + (inStock(p.name) ? bsFloatBtnHTML(id, ci ? ci.quantity : 0) : '') + '</div>'
+            + '</div></div></div>';
         }).join('') + '</div>';
+        requestAnimationFrame(_cfFrames);
       } else if (k === 'me') {
         var c = {};
         try { c = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e) {}
@@ -6507,6 +6586,7 @@
       document.querySelectorAll('#preorder-coffee>div>div:last-child').forEach(function (c) { _wrapFrame(c, 5, 12, 'cf-cof', 'rgba(192,137,47,.55)'); });
       document.querySelectorAll('#preorder-bakery .pq, #preorder-bakery-all .pq').forEach(function (c) { _wrapFrame(c, 6, 19, 'cf-pq', 'rgba(255,240,214,.6)'); });
       document.querySelectorAll('#bestsellers-items .bz').forEach(function (c) { _wrapFrame(c, 5, 17, 'cf-bz', 'rgba(255,240,214,.6)', '.card-btn-zone'); });
+      document.querySelectorAll('#lk-sh-body .pq').forEach(function (c) { _wrapFrame(c, 6, 19, 'cf-pq', 'rgba(255,240,214,.6)', '.card-btn-zone'); });
     }
     window.addEventListener('resize', function () { _cfFrames(); });
 
