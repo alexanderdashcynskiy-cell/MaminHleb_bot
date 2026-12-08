@@ -1,0 +1,12 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1577,6 +1577,9 @@
+    .bz-no{margin-top:10px}
+    .bz-top [data-hurrybadge]{position:absolute!important;top:0!important;right:8px!important;margin:0!important;width:44px;padding:9px 0 14px!important;text-align:center;white-space:normal!important;background:linear-gradient(180deg,#5a3418,#7a4a26)!important;color:#F3C766!important;font:800 7px/1.25 'Nunito',sans-serif!important;border-radius:0!important;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:none!important}
+ 
++   /* Хиты N1 — как сейчас, но без крупного номера и без внутренней рамки */
++   .bz-no{display:none!important}
++   .bz::before{display:none}
+    /* Карточки товаров — «журнал с золотой рамкой» (design/README.md, вариант Z3).
+       Раскладка в #products-grid задаётся классом из _jmLayout(): jm-w — широкая, jm-t — высокая (2 ряда),
+       jm-s — маленькая, без класса — обычная половинка. Номер карточки — CSS-счётчик. */

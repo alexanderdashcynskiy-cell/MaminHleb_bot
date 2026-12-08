@@ -1,0 +1,12 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1650,6 +1650,9 @@
+    .jm-s .jm-o b{font-size:16px;padding:5px 10px 4px}
+    /* Узкие телефоны: широкой карточке нужно больше высоты, иначе текст доходит до номера */
+    @media (max-width:419px){.jm-w .jm{aspect-ratio:16/12.5} .jm-w .jm-d{-webkit-line-clamp:1}}
++   /* Категории C2 — без номеров, рамка остаётся */
++   .jm-no{display:none!important}
++   .jm-top{top:12px}
+   </style>
+   <div id="lk-sheet" role="dialog" aria-modal="true" aria-labelledby="lk-sh-t">
+    <div class="lk-sh-top">

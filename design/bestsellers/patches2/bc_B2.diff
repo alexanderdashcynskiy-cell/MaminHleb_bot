@@ -1,0 +1,20 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1577,6 +1577,17 @@
+    .bz-no{margin-top:10px}
+    .bz-top [data-hurrybadge]{position:absolute!important;top:0!important;right:8px!important;margin:0!important;width:44px;padding:9px 0 14px!important;text-align:center;white-space:normal!important;background:linear-gradient(180deg,#5a3418,#7a4a26)!important;color:#F3C766!important;font:800 7px/1.25 'Nunito',sans-serif!important;border-radius:0!important;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:none!important}
+ 
++   /* Хиты B2 — кремовая карточка, фото-медальон в золотом кольце, текст по центру */
++   .bz{background:#FFF8EE;box-shadow:0 10px 22px rgba(61,31,10,.16)}
++   .bz::after{display:none}
++   .bz::before{border-color:rgba(192,137,47,.45)}
++   .bz-n em{color:#A8741E} .bz-n b{color:#3a2210}
++   .bz-p{color:#3a2210} .bz-p .icon-rub{color:#C9962E} .bz-p s{color:rgba(58,34,16,.5)} .bz-p.disc{color:#A8741E}
++   .bz-na{color:#A8741E}
++   .bz-in{inset:auto;top:16px;left:50%;width:90px;height:90px;margin-left:-45px;border-radius:50%;overflow:hidden;border:3px solid #FFF8EE;outline:1px solid #C9962E;outline-offset:0}
++   .bz-no{font-size:28px;-webkit-text-stroke:1.2px #C9962E;margin-top:12px}
++   .bz-tx{text-align:center;left:10px;right:10px}
++   .bz-o{top:16px;bottom:auto;height:96px}
+    /* Карточки товаров — «журнал с золотой рамкой» (design/README.md, вариант Z3).
+       Раскладка в #products-grid задаётся классом из _jmLayout(): jm-w — широкая, jm-t — высокая (2 ряда),
+       jm-s — маленькая, без класса — обычная половинка. Номер карточки — CSS-счётчик. */

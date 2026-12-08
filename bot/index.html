@@ -1312,6 +1312,27 @@
    .mf-nav button{border:none;background:none;padding:6px 0;color:#6B4423;font:600 13px 'Nunito',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    .mf-nav i{width:1px;height:14px;background:#E3CFB4}
    .mf-copy{margin:10px 0 0;font-size:12px;color:#a8957f}
+   /* разделы низа — журнал: номера вместо иконок, кавычка в отзывах */
+   .mf-about,.mf-val,.mf-rc{background:#FFF8EE;box-shadow:0 8px 22px rgba(61,31,10,.10)}
+   .mf-about,.mf-val,.mf-rc{position:relative}
+   .mf-about::after,.mf-val::after,.mf-rc::after{content:"";position:absolute;inset:6px;border:1px solid rgba(192,137,47,.45);border-radius:17px;pointer-events:none;z-index:2}
+   .mf-about p b{color:#5a3418;font-style:italic;font-size:22px}
+   .mf-about p b::after{content:"";display:block;width:28px;height:2px;border-radius:2px;background:#C9962E;margin-top:8px}
+   .mf-val{grid-template-columns:1fr 1fr;padding:8px 18px;counter-reset:mv}
+   .mf-val>div{flex-direction:row;align-items:baseline;text-align:left;gap:10px;padding:16px 4px;counter-increment:mv}
+   .mf-val>div::before{content:counter(mv,decimal-leading-zero);font:italic 700 26px/1 'Playfair Display',serif;color:#C9962E}
+   .mf-val svg{display:none}
+   .mf-val>div+div{border-left:none}
+   .mf-val>div:nth-child(even){border-left:1px solid rgba(192,137,47,.3);padding-left:14px}
+   .mf-val>div:nth-child(n+3){border-top:1px solid rgba(192,137,47,.3)}
+   .mf-val span{font-size:13px;font-weight:700;color:#4a2f18}
+   .mf-lnk{color:#A8741E}
+   .mf-rc::before{content:"\201C";position:absolute;right:20px;top:2px;font:700 86px/1 'Playfair Display',serif;color:rgba(201,150,46,.28)}
+   .mf-stars{color:#C9962E}
+   .mf-rc p{color:#3a2210}
+   .mf-who{border-top:1px solid rgba(192,137,47,.3);padding-top:12px;text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:#7a5a3c}
+   .mf-av{width:28px;height:28px;background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418);color:#F3C766;font:italic 700 14px 'Playfair Display',serif;letter-spacing:0}
+   .mf-dots i.on{background:#C9962E}
    /* появление блоков при прокрутке */
    .mf-rev{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
    .mf-rev.in{opacity:1;transform:none}
@@ -1331,7 +1352,7 @@
    /* Общий фон экранов — тёплое матовое стекло: кремово-карамельная вуаль и лёгкое затемнение
       поверх размытого фото шапки. У экранов фон в разметке задан строкой — отсюда !important.
       Корзина остаётся со своим фоном. */
-   :root{--app-bg:linear-gradient(180deg,rgba(247,229,211,.70),rgba(244,224,204,.79)),linear-gradient(rgba(70,38,14,.14),rgba(70,38,14,.14)),url(/images/hero-blur.webp) center/cover no-repeat,#E3C9AE}
+   :root{--app-bg:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .36 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .13 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),linear-gradient(180deg,rgba(250,238,224,.86),rgba(246,230,212,.9)),url(/images/hero-blur.webp) center/cover no-repeat,#EBD6BF}
    #screen-main,#screen-profile,#screen-preorder,#screen-bestsellers,#screen-referral{background:var(--app-bg)!important}
    .mh-obw .sbx{margin-bottom:8px}
    .ob{position:relative;display:block;width:calc(100% + 16px);margin:0 -8px;aspect-ratio:2095/540;padding:0;border:none;background:url(/images/order-tag.webp) center/100% 100% no-repeat;container-type:inline-size;font-family:'Nunito',sans-serif;color:#2d1505;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
@@ -1547,9 +1568,14 @@
 
    .bz-tx .bz-n em{font-size:13px} .bz-tx .bz-n b{font-size:11px}
    /* Б — рейтинг: огромный контурный номер, «Хит» золотом */
-   .bz::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(92,52,22,.94) 0%,rgba(110,64,28,.5) 42%,rgba(110,64,28,0) 68%),linear-gradient(180deg,rgba(40,20,6,.45),rgba(40,20,6,0) 35%)}
+   .bz::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(104,62,28,.92) 0%,rgba(122,76,36,.42) 36%,rgba(122,76,36,0) 58%),linear-gradient(180deg,rgba(40,20,6,.3),rgba(40,20,6,0) 28%)}
    .bz-no{font:700 38px/.9 'Playfair Display',serif;font-style:normal;color:transparent;-webkit-text-stroke:1.3px #F3C766;text-shadow:none;margin-left:-2px}
    .bz-no::after{display:none}
+   .bz-top [data-hurrybadge]{box-shadow:none!important;letter-spacing:.14em!important;text-transform:uppercase}
+   /* «Успей забрать» — флажок-закладка, свисает с верхнего края справа */
+   .bz-top{top:0!important}
+   .bz-no{margin-top:10px}
+   .bz-top [data-hurrybadge]{position:absolute!important;top:0!important;right:8px!important;margin:0!important;width:44px;padding:9px 0 14px!important;text-align:center;white-space:normal!important;background:linear-gradient(180deg,#5a3418,#7a4a26)!important;color:#F3C766!important;font:800 7px/1.25 'Nunito',sans-serif!important;border-radius:0!important;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:none!important}
 
    /* Карточки товаров — «журнал с золотой рамкой» (design/README.md, вариант Z3).
       Раскладка в #products-grid задаётся классом из _jmLayout(): jm-w — широкая, jm-t — высокая (2 ряда),
@@ -1566,7 +1592,9 @@
    .jm-s .jm{min-height:156px}
    .jm-ph{position:absolute;inset:0;display:block;width:100%;height:100%;border:none;padding:0;background:#6e4020;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    .jm-ph>div{width:100%;height:100%}
-   .jm::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(92,52,22,.94) 0%,rgba(110,64,28,.5) 40%,rgba(110,64,28,0) 66%)}
+   .jm::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(104,62,28,.92) 0%,rgba(122,76,36,.42) 34%,rgba(122,76,36,0) 56%)}
+   .jm-ph img,.bz-in img{filter:brightness(1.12) saturate(1.05)}
+   .jm-oos .jm-ph img,.bz-oos .bz-in img{filter:grayscale(.85) brightness(.85)}
    .jm::before{content:'';position:absolute;inset:6px;z-index:3;pointer-events:none;border:1px solid rgba(255,240,214,.6);border-radius:19px}
    .jm .cd-fav{top:12px;right:12px}
    .jm-top{position:absolute;left:14px;top:12px;right:52px;z-index:4;display:flex;align-items:flex-start;gap:8px;pointer-events:none}
@@ -1622,6 +1650,61 @@
    .jm-s .jm-o b{font-size:16px;padding:5px 10px 4px}
    /* Узкие телефоны: широкой карточке нужно больше высоты, иначе текст доходит до номера */
    @media (max-width:419px){.jm-w .jm{aspect-ratio:16/12.5} .jm-w .jm-d{-webkit-line-clamp:1}}
+   /* Категории «разворот + печать» (развитие P1), подписи выровнены по левому краю: без подложки карточки, фото в кремовой рамке, текст под фото на фоне страницы */
+   #products-grid{row-gap:20px!important}
+   .jm,.jm-w .jm,.jm-t .jm,.jm-s .jm{aspect-ratio:auto!important;min-height:0}
+   .jm{height:100%;display:flex;flex-direction:column;background:none;box-shadow:none;border-radius:0;overflow:visible}
+   .jm::after,.jm::before{display:none}
+   .jm-ph{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:4/3;border-radius:20px;overflow:hidden;flex-shrink:0;background:#6e4020;box-shadow:0 0 0 5px #FFF9F0,0 12px 24px rgba(61,31,10,.2)}
+   .jm-w .jm-ph{aspect-ratio:16/10}
+   .jm-t .jm-ph{flex:1;aspect-ratio:auto;min-height:200px}
+   .jm .cd-fav{top:10px;right:10px}
+   .jm-top{position:relative;left:auto;top:auto;right:auto;display:flex;align-items:center;gap:8px;margin:14px 2px 0;pointer-events:none}
+   .jm-top::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(90,55,25,.45),rgba(90,55,25,0))}
+   .jm-no{font:italic 700 22px/1 'Playfair Display',serif;color:#C0892F;text-shadow:none}
+   .jm-no::after{display:none}
+   .jm-w .jm-no{font-size:26px} .jm-s .jm-no{font-size:17px}
+   .jm-new{margin-top:0}
+   .jm-top [data-hurrybadge],#products-grid .jm-top [data-hurrybadge]{margin-top:0}
+   .jm-tx{position:relative;left:auto;right:auto;bottom:auto;margin:6px 2px 0;color:#2a1a0e;flex-shrink:0}
+   .jm-k{position:absolute;right:0;top:-17px;color:#8a6c4e;font-size:8.5px;background:none}
+   .jm-n em{color:#B07A2A} .jm-n b{color:#2a1a0e}
+   .jm-w .jm-n em{font-size:24px} .jm-w .jm-n b{font-size:26px}
+   .jm-ln{background:#C9962E}
+   .jm-w .jm-d{color:#6e5a46;max-width:none}
+   .jm-st{color:#C0502A}
+   .jm-r{margin-top:9px}
+   .jm-p{color:#2a1a0e;text-shadow:none} .jm-p .icon-rub{color:#C9962E} .jm-p s{color:rgba(42,26,14,.5)} .jm-p.disc{color:#A8741E}
+   .jm-na{color:#A8741E}
+   .jm-o{top:0;bottom:auto;aspect-ratio:4/3} .jm-w .jm-o{aspect-ratio:16/10} .jm-t .jm-o{aspect-ratio:auto;bottom:110px}
+   .jm-oos .jm-tx::after{color:#A8741E}
+   .jm-oos .jm-n em{color:rgba(176,122,42,.7)} .jm-oos .jm-n b{color:rgba(42,26,14,.6)}
+   /* выравнивание: одинаковые размеры подписей в высокой и маленьких карточках, у всех — граммовка, черта, цена одного кегля */
+   .jm-t .jm-no,.jm-s .jm-no{font-size:19px}
+   .jm-t .jm-n em,.jm-s .jm-n em{font-size:16px} .jm-t .jm-n b,.jm-s .jm-n b{font-size:13px}
+   .jm-s .jm-k,.jm-s .jm-ln{display:block}
+   .jm-ln{width:22px;margin-top:8px}
+   .jm-t .jm-p,.jm-s .jm-p,.jm-p{font-size:16px;gap:6px}
+   .jm-w .jm-p{font-size:20px}
+   .jm-r,.jm-s .jm-r{margin-top:10px;min-height:34px}
+   .jm-top{margin-top:14px;min-height:22px}
+   .jm-n b{white-space:nowrap}
+   .jm-s .jm-top [data-hurrybadge]{display:none!important}
+   .jm-oos .jm-k,.jm-oos .jm-ln{display:block} /* у закончившегося те же граммовка и черта — подписи в ряду не скачут */
+   .jm-t .jm-n,.jm-s .jm-n{min-height:31px} /* название в одну строку занимает место двух — номера и черты в ряду на одной высоте */
+   /* V2: воздух и без рамок: фото с мягкой тенью без кремовой рамки, расстояния между карточками больше */
+   #products-grid{column-gap:16px!important;row-gap:34px!important}
+   .jm-ph{box-shadow:0 10px 22px rgba(61,31,10,.16)}
+   .jm-top{margin-top:14px}
+   .jm-tx{margin-top:7px}
+   .jm-r{margin-top:12px}
+   /* E3 — без подложки, но плотнее: меньше отступы, фото в паре квадратное */
+   #products-grid{column-gap:14px!important;row-gap:22px!important}
+   .jm-s .jm-ph{aspect-ratio:1/1}
+   .jm-s .jm-o{aspect-ratio:1/1}
+   .jm-top{margin-top:11px}
+   .jm-tx{margin-top:5px}
+   .jm-r{margin-top:9px}
   </style>
   <div id="lk-sheet" role="dialog" aria-modal="true" aria-labelledby="lk-sh-t">
    <div class="lk-sh-top">
@@ -3147,10 +3230,8 @@
     // Хвост: 1 → широкая; 2 → две половинки; 3 → широкая + две половинки (без пустых ячеек).
     function _jmLayout(n) {
       var out = [], full = Math.floor(n / 4) * 4, r = n - full;
-      for (var i = 0; i < full; i++) out.push(['w', 't', 's', 's'][i % 4]);
-      if (r === 1) out.push('w');
-      else if (r === 2) out.push('', '');
-      else if (r === 3) out.push('w', '', '');
+      // широкая, затем две пары; хвост из одной — широкая
+      for (var i = 0; i < n; i++) { var k = i % 5; out.push(k === 0 || (i === n - 1 && k % 2 === 1) ? 'w' : 's'); }
       return out;
     }
 
@@ -3248,7 +3329,7 @@
       var stockKey = (p.name || '').trim().toLowerCase();
       var stockQty = (stockKey in stockData) ? stockData[stockKey] : undefined;
       var hurryBadge = (stockQty !== undefined && stockQty > 0 && stockQty < 10)
-        ? '<div data-hurrybadge="' + escHtml(p.id) + '" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>'
+        ? '<div data-hurrybadge="' + escHtml(p.id) + '" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">Успей забрать</div>'
         : '<div data-hurrybadge="' + escHtml(p.id) + '" style="display:none;position:absolute;top:8px;right:8px;pointer-events:none;z-index:4;"></div>';
       var priceStr = disc < p.price ? disc.toFixed(2) : p.price.toFixed(2);
       var priceColor = disc < p.price ? '#E05252' : '#2d1505';

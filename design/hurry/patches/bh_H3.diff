@@ -1,0 +1,22 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1571,6 +1571,10 @@
+    .bz::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(104,62,28,.92) 0%,rgba(122,76,36,.42) 36%,rgba(122,76,36,0) 58%),linear-gradient(180deg,rgba(40,20,6,.3),rgba(40,20,6,0) 28%)}
+    .bz-no{font:700 38px/.9 'Playfair Display',serif;font-style:normal;color:transparent;-webkit-text-stroke:1.3px #F3C766;text-shadow:none;margin-left:-2px}
+    .bz-no::after{display:none}
++   .bz-top [data-hurrybadge]{box-shadow:none!important;letter-spacing:.14em!important;text-transform:uppercase}
++   /* «Успей забрать» — капсула-карамель с золотой рамкой внизу фото, прямо над названием */
++   .bz-top{bottom:10px}
++   .bz-top [data-hurrybadge]{position:absolute!important;top:auto!important;bottom:62px!important;left:2px!important;right:auto!important;margin:0!important;background:rgba(74,40,16,.85)!important;border:1px solid rgba(243,199,102,.75);color:#F3C766!important;font:800 7.5px/1 'Nunito',sans-serif!important;padding:4px 8px 3px!important;border-radius:99px!important}
+ 
+    /* Карточки товаров — «журнал с золотой рамкой» (design/README.md, вариант Z3).
+       Раскладка в #products-grid задаётся классом из _jmLayout(): jm-w — широкая, jm-t — высокая (2 ряда),
+@@ -3271,7 +3275,7 @@
+       var stockKey = (p.name || '').trim().toLowerCase();
+       var stockQty = (stockKey in stockData) ? stockData[stockKey] : undefined;
+       var hurryBadge = (stockQty !== undefined && stockQty > 0 && stockQty < 10)
+-        ? '<div data-hurrybadge="' + escHtml(p.id) + '" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>'
++        ? '<div data-hurrybadge="' + escHtml(p.id) + '" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">Успей забрать</div>'
+         : '<div data-hurrybadge="' + escHtml(p.id) + '" style="display:none;position:absolute;top:8px;right:8px;pointer-events:none;z-index:4;"></div>';
+       var priceStr = disc < p.price ? disc.toFixed(2) : p.price.toFixed(2);
+       var priceColor = disc < p.price ? '#E05252' : '#2d1505';
