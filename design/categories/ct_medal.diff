@@ -1,0 +1,17 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1515,6 +1515,14 @@
+    .cd-fav.on svg{fill:currentColor}
+    .cd-fav:active{transform:scale(.88)}
+ 
++   /* В — тёмные медальоны: все кнопки тёмная карамель, иконка в кремовом кружке, кремовая рамка; выбранная раскрывается с золотым названием */
++   .cat-row .cat-pill{background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418)!important;border:none!important;box-shadow:0 6px 14px rgba(61,31,10,.22)!important}
++   .cat-row .cat-pill .cat-inner-border{inset:3px;border:1px solid rgba(255,240,214,.45)}
++   .cat-row .cat-pill.active{box-shadow:0 10px 20px rgba(61,31,10,.32),0 0 0 2px #F3C766!important}
++   .cat-row .cat-pill.active .cat-label{font:italic 700 16px/1 'Playfair Display',serif!important;color:#F3C766!important}
++   .cat-row .cat-pill:not(.active) > .bg-warmWhite{opacity:.92}
++   .cat-row .cat-pill.active .cat-pill-glow,.cat-row .cat-pill.active .cat-pill-shimmer{opacity:.3}
++
+    .bz{border-radius:22px;overflow:hidden;isolation:isolate;background:#6e4020;box-shadow:0 10px 22px rgba(61,31,10,.22)}
+    .bz-in{position:absolute;inset:0;cursor:pointer}
+    .bz::before{content:'';position:absolute;inset:5px;z-index:3;pointer-events:none;border:1px solid rgba(255,240,214,.6);border-radius:17px}

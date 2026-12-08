@@ -1,0 +1,96 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1515,6 +1515,38 @@
+    .cd-fav.on svg{fill:currentColor}
+    .cd-fav:active{transform:scale(.88)}
+ 
++   .bz{border-radius:22px;overflow:hidden;isolation:isolate;background:#6e4020;box-shadow:0 10px 22px rgba(61,31,10,.22)}
++   .bz-in{position:absolute;inset:0;cursor:pointer}
++   .bz::before{content:'';position:absolute;inset:5px;z-index:3;pointer-events:none;border:1px solid rgba(255,240,214,.6);border-radius:17px}
++   .bz-top{position:absolute;left:12px;top:10px;right:10px;z-index:4;display:flex;align-items:flex-start;gap:6px;pointer-events:none}
++   .bz-top [data-hurrybadge]{position:static!important;margin-top:3px;white-space:nowrap}
++   .bz-no{font:italic 700 22px/1 'Playfair Display',serif;color:#F3C766;text-shadow:0 2px 8px rgba(0,0,0,.3)}
++   .bz-no::after{content:'';display:block;width:16px;height:1px;background:#F3C766;margin-top:4px}
++   .bz-tx{position:absolute;left:12px;right:9px;bottom:11px;z-index:4}
++   .bz-n{margin:0;line-height:.95}
++   .bz-n em{display:block;font:italic 400 14px/1.1 'Playfair Display',serif;color:#F3C766;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++   .bz-n b{display:block;font:900 11.5px/1.1 'Nunito',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#FFF7EA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++   .bz-n b:empty{display:none}
++   .bz-r{display:flex;align-items:center;gap:6px;margin-top:7px}
++   .bz-p{display:inline-flex;align-items:baseline;gap:5px;font:900 15px/1 'Nunito',sans-serif;color:#FFF7EA;white-space:nowrap}
++   .bz-p .icon-rub{color:#F3C766;font-size:1.3em;margin-left:-3px;-webkit-text-stroke:.7px currentColor}
++   .bz-p s{font:700 10px/1 'Nunito',sans-serif;color:rgba(255,247,234,.6)}
++   .bz-p.disc{color:#F3C766}
++   .bz-na{font:700 10px/1 'Nunito',sans-serif;color:rgba(255,247,234,.7)}
++   .bz-oos .bz-in img{filter:grayscale(.85) brightness(.8)}
++   .bz-o{position:absolute;left:0;right:0;top:34px;bottom:64px;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none}
++   .bz-o b{transform:rotate(-12deg);padding:4px 9px 3px;border:1.5px solid #F3C766;border-radius:8px;color:#F3C766;font:italic 700 15px/1 'Playfair Display',serif;background:rgba(60,32,12,.35)}
++
++   /* В — светлая: фото сверху, кремовый низ — контраст с тёмной сеткой ниже */
++   .bz{background:#FBF1E4}
++   .bz-in{bottom:68px}
++   .bz-in::after{content:'';position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(0deg,#FBF1E4,rgba(251,241,228,0))}
++   .bz::before{border-color:rgba(192,137,47,.55)}
++   .bz-n em{color:#B07A2A} .bz-n b{color:#2a1a0e}
++   .bz-p{color:#2a1a0e} .bz-p .icon-rub{color:#C0892F} .bz-p s{color:rgba(42,26,14,.5)} .bz-p.disc{color:#B07A2A}
++   .bz-na{color:#8a6c4e}
++   .bz-o{bottom:68px}
++
+    /* Карточки товаров — «журнал с золотой рамкой» (design/README.md, вариант Z3).
+       Раскладка в #products-grid задаётся классом из _jmLayout(): jm-w — широкая, jm-t — высокая (2 ряда),
+       jm-s — маленькая, без класса — обычная половинка. Номер карточки — CSS-счётчик. */
+@@ -3196,7 +3228,7 @@
+       return '<button class="qb" onclick="addToCartWithCoffeeCheck(' + escHtml(JSON.stringify(pid)) + ')" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#F5B83A,#EC9F1A);border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 10px rgba(236,159,26,0.50);">+</button>';
+     }
+ 
+-    function bsCardHTML(p) {
++    function bsCardHTML(p, rank) {
+       var cartItem = cart.find(function(i) { return !_isM(i) && i.product_id === p.id; });
+       var quantity = cartItem ? cartItem.quantity : 0;
+       var available = inStock(p.name);
+@@ -3216,23 +3248,19 @@
+         : '<div data-hurrybadge="' + escHtml(p.id) + '" style="display:none;position:absolute;top:8px;right:8px;pointer-events:none;z-index:4;"></div>';
+       var priceStr = disc < p.price ? disc.toFixed(2) : p.price.toFixed(2);
+       var priceColor = disc < p.price ? '#E05252' : '#2d1505';
+-      return '<div style="flex-shrink:0;width:150px;height:185px;position:relative;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.10);' + (!available ? 'opacity:0.60;' : '') + '">'
+-        + '<div class="bs-card-inner" style="position:absolute;inset:0;cursor:pointer;" onclick="showProductDetail(' + escHtml(JSON.stringify(p.id)) + ')">' + imgHTML + '</div>'
+-        + hitBadge + hurryBadge + oosOverlay
+-        + '<div style="position:absolute;bottom:0;left:0;right:0;height:94px;background:linear-gradient(to top,rgba(255,248,240,0.82) 0%,rgba(255,248,240,0.55) 55%,transparent 100%);pointer-events:none;"></div>'
+-        + '<div style="position:absolute;bottom:9px;left:0;right:0;padding:0 10px;display:flex;flex-direction:column;gap:4px;">'
+-        + '<h3 style="font-family:\'Nunito\',sans-serif;font-weight:700;font-size:12px;color:#2d1505;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(p.name) + '</h3>'
+-        + (weightInfo ? '<p style="font-family:\'Nunito\',sans-serif;font-size:10px;color:#7A6050;margin:0;line-height:1;">' + escHtml(weightInfo) + '</p>' : '')
+-        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;" onclick="event.stopPropagation()">'
+-        + (available
+-          ? '<p style="font-family:\'Nunito\',sans-serif;font-size:15px;font-weight:900;color:' + priceColor + ';margin:0;line-height:1;">' + priceStr + BYN + '</p>'
+-          : '<p style="font-family:\'Nunito\',sans-serif;font-size:10px;color:#aaa;margin:0;">Нет в наличии</p>')
+-        + '<div class="card-btn-zone" data-pid="' + escHtml(p.id) + '" data-compact="3" style="display:flex;align-items:center;">'
+-        + (available ? bsFloatBtnHTML(p.id, quantity) : '')
+-        + '</div>'
+-        + '</div>'
+-        + '</div>'
+-        + '</div>';
++      var _nm = String(p.name || '').trim().split(/\s+/);
++      var _no = rank ? String(rank).padStart(2, '0') : '';
++      var _pr = !available ? '<span class="bz-na">Нет в наличии</span>'
++        : disc < p.price ? '<span class="bz-p disc"><s>' + p.price.toFixed(2) + '</s>' + disc.toFixed(2) + BYN + '</span>'
++        : '<span class="bz-p">' + p.price.toFixed(2) + BYN + '</span>';
++      return '<div class="bz' + (!available ? ' bz-oos' : '') + '" style="flex-shrink:0;width:150px;height:185px;position:relative;">'
++        + '<div class="bs-card-inner bz-in" onclick="showProductDetail(' + escHtml(JSON.stringify(p.id)) + ')">' + imgHTML + '</div>'
++        + (!available ? '<div class="bz-o"><b>Разобрали</b></div>' : '')
++        + '<div class="bz-top"><span class="bz-no">' + _no + '</span>' + hurryBadge + '</div>'
++        + '<div class="bz-tx"><h3 class="bz-n"><em>' + escHtml(_nm[0] || '') + '</em><b>' + escHtml(_nm.slice(1).join(' ')) + '</b></h3>'
++        + '<div class="bz-r" onclick="event.stopPropagation()">' + _pr
++        + '<div class="card-btn-zone" data-pid="' + escHtml(p.id) + '" data-compact="3" style="display:flex;align-items:center;margin-left:auto;">' + (available ? bsFloatBtnHTML(p.id, quantity) : '') + '</div>'
++        + '</div></div></div>';
+     }
+ 
+     function renderBestsellers() {
+@@ -3250,7 +3278,7 @@
+       _bsCloneCount = _bsTotalReal;
+ 
+       // Layout: [clones of real][real cards][clones of real] — enables infinite loop
+-      var realHTML = filtered.map(function(p) { return bsCardHTML(p); });
++      var realHTML = filtered.map(function(p, i) { return bsCardHTML(p, i + 1); });
+       container.innerHTML = realHTML.concat(realHTML).concat(realHTML).join('');
+ 
+       var cards = Array.from(container.querySelectorAll(':scope > div'));

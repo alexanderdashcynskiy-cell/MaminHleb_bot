@@ -1,0 +1,53 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -228,6 +228,18 @@
+         height:calc(var(--pwa-sat, env(safe-area-inset-top, 0px)) + 14px);
+         background:linear-gradient(180deg,rgba(34,21,11,.55) 0%,rgba(34,21,11,.38) 60%,rgba(34,21,11,0) 100%)}
+     }
++
++   .xn{font:700 15px/1.15 'Playfair Display',serif;color:#2a1a0e;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++   .xw{font:700 9.5px/1 'Nunito',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9a7c5e;margin:5px 0 0}
++   .xr{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
++
++   /* Марка: зубчатый край почтовой марки, цена — круглая печать на углу */
++   .xs{position:relative;padding:8px;background:#FFF9EF;filter:drop-shadow(0 8px 12px rgba(61,31,10,.14));
++     -webkit-mask:linear-gradient(#000 0 0) content-box,radial-gradient(circle 5px,#0000 96%,#000) -6px -6px/12px 12px round;mask:linear-gradient(#000 0 0) content-box,radial-gradient(circle 5px,#0000 96%,#000) -6px -6px/12px 12px round}
++   .xs-ph{position:relative;aspect-ratio:1/1;overflow:hidden;outline:1px solid rgba(139,100,60,.25);outline-offset:3px}
++   .xs-tx{padding:12px 4px 2px}
++   .xs .xr{margin-top:7px}
++   .xs-seal{position:absolute;right:8px;top:calc(100% - 128px);z-index:6;width:54px;height:54px;border-radius:50%;border:1.5px dashed rgba(181,71,63,.7);color:#B5473F;display:flex;align-items:center;justify-content:center;font:800 13px 'Nunito',sans-serif;background:rgba(255,249,239,.9);transform:rotate(-12deg)}
+   </style>
+   <style>body { box-sizing: border-box; }</style>
+  <style>
+@@ -3011,30 +3023,7 @@
+ 
+       return `
+         <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}">
+-          <div style="background:#FBF1E4;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.07);isolation:isolate;">
+-            <div style="overflow:hidden;aspect-ratio:5/4;margin:6px 6px 0;border-radius:17px;position:relative;">
+-              <button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:relative;width:100%;height:100%;overflow:hidden;display:block;border:none;padding:0;${available?'cursor:pointer;':'cursor:default;'}background:#F5E6D3;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
+-                <div style="width:100%;height:100%;">${imgHTML}</div>
+-                ${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
+-                ${hurryBadge}
+-                ${oosOverlay}
+-              </button>
+-              ${noFav ? '' : _cdFavBtn(p.id)}
+-            </div>
+-            <div style="padding:9px 10px 8px;display:flex;flex-direction:column;gap:2px;">
+-              <div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="${available?'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;':''}">
+-                <h3 style="font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:#2d1505;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(p.name)}</h3>
+-                <p style="font-family:'Nunito',sans-serif;font-size:11px;color:#A08060;margin:1px 0 0;line-height:1;">${escHtml(weightInfo)}</p>
+-                ${stockBadge}
+-              </div>
+-              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+-                ${priceHTML}
+-                <div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;">
+-                  ${available ? cardBtnHTML(p.id, quantity, false) : ''}
+-                </div>
+-              </div>
+-            </div>
+-          </div>
++          <div class="xs"><div class="xs-ph"><button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:relative;display:block;width:100%;height:100%;border:none;padding:0;background:#EFE2D0;cursor:pointer;"><div style="width:100%;height:100%;">${imgHTML}</div>${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;z-index:4;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''} ${hurryBadge} ${oosOverlay}</button>${noFav ? '' : _cdFavBtn(p.id)}</div><div class="xs-tx"><div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="cursor:pointer;"><h3 class="xn">${escHtml(p.name)}</h3><p class="xw">${escHtml(weightInfo)}</p></div><div class="xr">${priceHTML}<div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;align-items:center;">${available ? cardBtnHTML(p.id, quantity, false) : ''}</div></div></div></div>
+         </div>`;
+     }
+ 

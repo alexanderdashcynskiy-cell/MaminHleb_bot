@@ -1,0 +1,57 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -228,6 +228,21 @@
+         height:calc(var(--pwa-sat, env(safe-area-inset-top, 0px)) + 14px);
+         background:linear-gradient(180deg,rgba(34,21,11,.55) 0%,rgba(34,21,11,.38) 60%,rgba(34,21,11,0) 100%)}
+     }
++
++   /* Крафтовый пакет: зубчатый верх, фото в вырезанном окошке, штамп пекарни */
++   .zb{position:relative;padding:20px 10px 11px;background:
++       linear-gradient(180deg,rgba(255,255,255,.18) 0 15px,rgba(0,0,0,.07) 15px 16px,transparent 16px),
++       repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 5px),
++       linear-gradient(170deg,#D8B88A,#C59E6D);
++     clip-path:polygon(0.0% 0px,5.0% 7px,10.0% 0px,15.0% 7px,20.0% 0px,25.0% 7px,30.0% 0px,35.0% 7px,40.0% 0px,45.0% 7px,50.0% 0px,55.0% 7px,60.0% 0px,65.0% 7px,70.0% 0px,75.0% 7px,80.0% 0px,85.0% 7px,90.0% 0px,95.0% 7px,100.0% 0px,100% 100%,0 100%);border-radius:0 0 18px 18px;filter:drop-shadow(0 10px 14px rgba(61,31,10,.22))}
++   .zb-w{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(80,48,20,.35),0 0 0 3px rgba(255,240,215,.35)}
++   .zb-w::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:16px;box-shadow:inset 0 3px 8px rgba(40,20,5,.45)}
++   .zb-st{position:absolute;right:8px;top:24px;z-index:7;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(110,40,20,.75);color:rgba(110,40,20,.85);
++     font:900 6.5px/1.15 'Nunito',sans-serif;letter-spacing:.08em;text-align:center;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);background:rgba(216,184,138,.85);pointer-events:none}
++   .zb .cd-fav{top:8px;left:8px;right:auto}
++   .zb-n{font:700 16px/1.1 'Playfair Display',serif;color:#2e1a0a;margin:9px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++   .zb-k{font:800 9px/1 'Nunito',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#6e4a28;margin:4px 2px 0}
++   .zb-r{display:flex;align-items:center;justify-content:space-between;margin:7px 0 0 2px}
+   </style>
+   <style>body { box-sizing: border-box; }</style>
+  <style>
+@@ -3010,31 +3025,7 @@
+           : `<span style="font-size:13px;font-weight:800;color:#2d1505;font-family:'Nunito',sans-serif;white-space:nowrap;">${p.price.toFixed(2)}${BYN}</span>`;
+ 
+       return `
+-        <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}">
+-          <div style="background:#FBF1E4;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.07);isolation:isolate;">
+-            <div style="overflow:hidden;aspect-ratio:5/4;margin:6px 6px 0;border-radius:17px;position:relative;">
+-              <button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:relative;width:100%;height:100%;overflow:hidden;display:block;border:none;padding:0;${available?'cursor:pointer;':'cursor:default;'}background:#F5E6D3;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
+-                <div style="width:100%;height:100%;">${imgHTML}</div>
+-                ${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
+-                ${hurryBadge}
+-                ${oosOverlay}
+-              </button>
+-              ${noFav ? '' : _cdFavBtn(p.id)}
+-            </div>
+-            <div style="padding:9px 10px 8px;display:flex;flex-direction:column;gap:2px;">
+-              <div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="${available?'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;':''}">
+-                <h3 style="font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:#2d1505;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(p.name)}</h3>
+-                <p style="font-family:'Nunito',sans-serif;font-size:11px;color:#A08060;margin:1px 0 0;line-height:1;">${escHtml(weightInfo)}</p>
+-                ${stockBadge}
+-              </div>
+-              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+-                ${priceHTML}
+-                <div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;">
+-                  ${available ? cardBtnHTML(p.id, quantity, false) : ''}
+-                </div>
+-              </div>
+-            </div>
+-          </div>
++        <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}"><div class="zb"><div class="zb-w"><button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:absolute;inset:0;display:block;width:100%;height:100%;border:none;padding:0;background:#3a2618;cursor:pointer;"><div style="width:100%;height:100%;">${imgHTML}</div>${p.isNew && available ? '<div style="position:absolute;top:10px;left:10px;z-index:4;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''} ${hurryBadge} ${oosOverlay}</button>${noFav ? '' : _cdFavBtn(p.id)}</div><span class="zb-st" aria-hidden="true">МАМИН<br>ХЛЕБ<br>✦</span><div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="cursor:pointer"><h3 class="zb-n">${escHtml(p.name)}</h3><div class="zb-k">${escHtml(weightInfo)}</div></div><div class="zb-r">${priceHTML}<div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;align-items:center;">${available ? cardBtnHTML(p.id, quantity, false) : ''}</div></div></div>
+         </div>`;
+     }
+ 

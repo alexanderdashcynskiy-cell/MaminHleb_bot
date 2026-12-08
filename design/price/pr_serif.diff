@@ -1,0 +1,20 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1559,10 +1559,13 @@
+    .jm-st{font:700 9px/1 'Nunito',sans-serif;color:#FFB27A;margin:5px 0 0}
+    .jm-r{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px}
+    .jm-s .jm-r{margin-top:7px}
+-   .jm-p{font:800 13px/1 'Nunito',sans-serif;color:#FFF7EA;white-space:nowrap}
+-   .jm-w .jm-p{font-size:15px}
+-   .jm-p s{display:block;font-size:9px;font-weight:600;color:rgba(255,247,234,.6);margin-bottom:2px}
+-   .jm-p.disc{color:#FFB4A0}
++   /* А — крупная цена шрифтом с засечками, значок валюты золотом */
++   .jm-p{font:700 21px/1 'Playfair Display',serif;color:#FFF7EA;white-space:nowrap;letter-spacing:.01em}
++   .jm-p .icon-rub{font-size:.62em;color:#F3C766;margin-left:3px;-webkit-text-stroke:0}
++   .jm-w .jm-p{font-size:26px} .jm-s .jm-p{font-size:17px}
++   .jm-p s{display:block;font:600 10px/1 'Nunito',sans-serif;color:rgba(255,247,234,.55);margin-bottom:3px;text-decoration-color:rgba(255,180,160,.9)}
++   .jm-p s .icon-rub{color:inherit}
++   .jm-p.disc{color:#F3C766} .jm-p.disc .icon-rub{color:#F3C766}
+    .jm-na{font:700 11px/1 'Nunito',sans-serif;color:rgba(255,247,234,.7)}
+    /* Нет в наличии — штамп «Разобрали»: фото обесцвечено, цена и «+» скрыты, сердечко остаётся */
+    .jm-oos .jm-ph{cursor:default}

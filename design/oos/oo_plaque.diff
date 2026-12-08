@@ -1,0 +1,36 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1515,6 +1515,21 @@
+    .cd-fav.on svg{fill:currentColor}
+    .cd-fav:active{transform:scale(.88)}
+ 
++   .jm-oos .jm-ph img{filter:grayscale(.85) brightness(.8) contrast(.95)}
++   .jm-oos .jm-k,.jm-oos .jm-ln,.jm-oos .jm-d,.jm-oos .jm-new{display:none}
++   .jm-oos .jm-n em{color:rgba(243,199,102,.7)} .jm-oos .jm-n b{color:rgba(255,247,234,.75)}
++   .jm-oos .jm-r{display:none}
++
++   /* В — стеклянная табличка по центру */
++   .jm-o{position:absolute;left:0;right:0;top:0;height:58%;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:0 14px}
++   .jm-o div{text-align:center;padding:11px 14px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.4);
++     background:linear-gradient(160deg,rgba(255,250,240,.26),rgba(255,250,240,.1));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 20px rgba(0,0,0,.25)}
++   .jm-o b{display:block;font:italic 700 19px/1 'Playfair Display',serif;color:#F3C766}
++   .jm-o i{display:block;margin-top:5px;font:700 9px/1.2 'Nunito',sans-serif;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#FFF7EA}
++   .jm-w .jm-o b{font-size:26px}
++   .jm-s .jm-o b{font-size:15px} .jm-s .jm-o i{font-size:7.5px}
++   .jm-s .jm-o div{padding:8px 10px 7px}
++
+    /* Карточки товаров — «журнал с золотой рамкой» (design/README.md, вариант Z3).
+       Раскладка в #products-grid задаётся классом из _jmLayout(): jm-w — широкая, jm-t — высокая (2 ряда),
+       jm-s — маленькая, без класса — обычная половинка. Номер карточки — CSS-счётчик. */
+@@ -3063,9 +3078,9 @@
+       const lowStock = stockQty !== undefined && stockQty > 0 && stockQty < 10;
+ 
+       return `
+-        <div data-pid="${_pidH}" class="jmc${lay ? ' jm-' + lay : ''}" style="${!available ? 'opacity:0.55;' : ''}">
++        <div data-pid="${_pidH}" class="jmc${lay ? ' jm-' + lay : ''}${!available ? ' jm-oos' : ''}">
+           <div class="jm">
+-            <button ${_tap} class="jm-ph" aria-label="${escHtml(p.name)}" style="${available ? '' : 'cursor:default;'}"><div>${imgHTML}</div>${oosOverlay}</button>
++            <button ${_tap} class="jm-ph" aria-label="${escHtml(p.name)}" style="${available ? '' : 'cursor:default;'}"><div>${imgHTML}</div></button>${!available ? '<div class="jm-o"><div><b>Закончился</b><i>испечём завтра</i></div></div>' : ''}
+             ${noFav ? '' : _cdFavBtn(p.id)}
+             <div class="jm-top"><span class="jm-no" aria-hidden="true"></span>${p.isNew && available ? '<span class="jm-new">НОВИНКА</span>' : ''}${hurryBadge}</div>
+             <div class="jm-tx">

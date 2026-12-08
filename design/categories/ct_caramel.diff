@@ -1,0 +1,16 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -1515,6 +1515,13 @@
+    .cd-fav.on svg{fill:currentColor}
+    .cd-fav:active{transform:scale(.88)}
+ 
++   /* А — выбранная капсула тёмная карамель с кремовой рамкой, как карточки; название золотым курсивом */
++   .cat-row .cat-pill{background:rgba(255,250,243,.8)!important;border:1px solid rgba(192,137,47,.35)!important;box-shadow:0 3px 8px rgba(61,31,10,.08)!important}
++   .cat-row .cat-pill.active{background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418)!important;border-color:transparent!important;box-shadow:0 8px 18px rgba(61,31,10,.28)!important}
++   .cat-row .cat-pill.active .cat-inner-border{inset:3px;border:1px solid rgba(255,240,214,.6)}
++   .cat-row .cat-pill.active .cat-label{font:italic 700 16px/1 'Playfair Display',serif!important;color:#F3C766!important}
++   .cat-row .cat-pill.active .cat-pill-glow,.cat-row .cat-pill.active .cat-pill-shimmer{opacity:.35}
++
+    .bz{border-radius:22px;overflow:hidden;isolation:isolate;background:#6e4020;box-shadow:0 10px 22px rgba(61,31,10,.22)}
+    .bz-in{position:absolute;inset:0;cursor:pointer}
+    .bz::before{content:'';position:absolute;inset:5px;z-index:3;pointer-events:none;border:1px solid rgba(255,240,214,.6);border-radius:17px}

@@ -1,0 +1,75 @@
+--- a/bot/index.html
++++ b/bot/index.html
+@@ -228,6 +228,39 @@
+         height:calc(var(--pwa-sat, env(safe-area-inset-top, 0px)) + 14px);
+         background:linear-gradient(180deg,rgba(34,21,11,.55) 0%,rgba(34,21,11,.38) 60%,rgba(34,21,11,0) 100%)}
+     }
++#products-grid{counter-reset:jm} #products-grid > div{counter-increment:jm} #products-grid > div:nth-child(5n+1){grid-column:span 2}#products-grid{grid-auto-flow:dense} #products-grid > div:nth-child(5n+2){grid-row:span 2}
++   .jm{position:relative;border-radius:26px;overflow:hidden;isolation:isolate;box-shadow:0 14px 28px rgba(45,21,5,.22)}
++   .jm::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(26,13,4,.86) 0%,rgba(26,13,4,.35) 38%,rgba(26,13,4,0) 62%)}
++   .jm-tx{position:absolute;left:13px;right:11px;bottom:12px;z-index:4;color:#FBF1E4}
++   .jm-k{font:800 9px/1 'Nunito',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#F3C766}
++   .jm-n{margin:6px 0 0;color:#FFF7EA;line-height:.95}
++   .jm-n em{display:block;font:italic 400 17px/1.1 'Playfair Display',serif;color:#F3C766}
++   .jm-n b{display:block;font:900 15px/1.05 'Nunito',sans-serif;letter-spacing:.06em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++   .jm-n b:empty{display:none}
++   #products-grid > div:nth-child(5n+1) .jm-n em{font-size:26px} #products-grid > div:nth-child(5n+1) .jm-n b{font-size:30px;letter-spacing:.04em}
++   .jm-ln{display:block;width:26px;height:2px;background:#F3C766;margin:8px 0 0;border-radius:2px}
++   .jm .jm-d{display:none}
++   #products-grid > div:nth-child(5n+1) .jm .jm-d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:78%;font:500 12px/1.35 'Nunito',sans-serif;color:rgba(255,247,234,.82);margin:6px 0 0}
++   .jm-r{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
++   .jm-r [style*="color:#2d1505"]{color:#FFF7EA!important} .jm .icon-rub{filter:invert(1)}
++   .jm-no{position:absolute;left:10px;top:4px;z-index:4;pointer-events:none;font:700 54px/1 'Playfair Display',serif;color:transparent;-webkit-text-stroke:1.3px rgba(255,247,234,.85);text-shadow:0 2px 10px rgba(0,0,0,.25)}
++   .jm-no::before{content:counter(jm,decimal-leading-zero)}
++   #products-grid > div:nth-child(5n+1) .jm-no{font-size:76px}
++.jp{display:none}
++   .jm::before{content:'';position:absolute;inset:6px;z-index:3;pointer-events:none;border:1px solid rgba(243,199,102,.55);border-radius:21px}
++   .jm-no{left:14px;top:12px;font:italic 700 30px/1 'Playfair Display',serif;color:#F3C766;-webkit-text-stroke:0}
++   .jm-no::after{content:'';display:block;width:22px;height:1px;background:#F3C766;margin-top:5px}
++   .jm .cd-fav{top:12px;right:12px}
++   .jm-tx{left:16px;right:14px;bottom:15px}
++
++   .jm{height:100%;min-height:150px} #products-grid > div:nth-child(5n+1) .jm{height:auto;aspect-ratio:16/11}
++   #products-grid > div:nth-child(5n+2) .jm{min-height:330px}
++   .jm::after{background:linear-gradient(0deg,rgba(92,52,22,.92) 0%,rgba(110,64,28,.45) 38%,rgba(110,64,28,0) 64%)}
++   .jm::before{border-color:rgba(255,240,214,.6)}
++   #products-grid > div:nth-child(5n+1) .jm-no{font-size:40px}
++   #products-grid > div:nth-child(5n+3) .jm-k,#products-grid > div:nth-child(5n+4) .jm-k,#products-grid > div:nth-child(5n) .jm-k,#products-grid > div:nth-child(5n+3) .jm-ln,#products-grid > div:nth-child(5n+4) .jm-ln,#products-grid > div:nth-child(5n) .jm-ln{display:none}
++   #products-grid > div:nth-child(5n+3) .jm-n em,#products-grid > div:nth-child(5n+4) .jm-n em,#products-grid > div:nth-child(5n) .jm-n em{font-size:14px} #products-grid > div:nth-child(5n+3) .jm-n b,#products-grid > div:nth-child(5n+4) .jm-n b,#products-grid > div:nth-child(5n) .jm-n b{font-size:12px}
++   #products-grid > div:nth-child(5n+3) .jm-no,#products-grid > div:nth-child(5n+4) .jm-no,#products-grid > div:nth-child(5n) .jm-no{font-size:22px}
+   </style>
+   <style>body { box-sizing: border-box; }</style>
+  <style>
+@@ -3010,31 +3043,7 @@
+           : `<span style="font-size:13px;font-weight:800;color:#2d1505;font-family:'Nunito',sans-serif;white-space:nowrap;">${p.price.toFixed(2)}${BYN}</span>`;
+ 
+       return `
+-        <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}">
+-          <div style="background:#FBF1E4;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(45,21,5,0.07);isolation:isolate;">
+-            <div style="overflow:hidden;aspect-ratio:5/4;margin:6px 6px 0;border-radius:17px;position:relative;">
+-              <button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:relative;width:100%;height:100%;overflow:hidden;display:block;border:none;padding:0;${available?'cursor:pointer;':'cursor:default;'}background:#F5E6D3;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
+-                <div style="width:100%;height:100%;">${imgHTML}</div>
+-                ${p.isNew && available ? '<div style="position:absolute;top:8px;left:8px;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''}
+-                ${hurryBadge}
+-                ${oosOverlay}
+-              </button>
+-              ${noFav ? '' : _cdFavBtn(p.id)}
+-            </div>
+-            <div style="padding:9px 10px 8px;display:flex;flex-direction:column;gap:2px;">
+-              <div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="${available?'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;':''}">
+-                <h3 style="font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:#2d1505;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(p.name)}</h3>
+-                <p style="font-family:'Nunito',sans-serif;font-size:11px;color:#A08060;margin:1px 0 0;line-height:1;">${escHtml(weightInfo)}</p>
+-                ${stockBadge}
+-              </div>
+-              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+-                ${priceHTML}
+-                <div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;">
+-                  ${available ? cardBtnHTML(p.id, quantity, false) : ''}
+-                </div>
+-              </div>
+-            </div>
+-          </div>
++        <div data-pid="${_pidH}" style="${!available ? 'opacity:0.55;' : ''}"><div class="jm"><button ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="position:absolute;inset:0;display:block;width:100%;height:100%;border:none;padding:0;background:#3a2618;cursor:pointer;"><div style="width:100%;height:100%;">${imgHTML}</div>${p.isNew && available ? '<div style="position:absolute;top:12px;left:12px;z-index:4;background:#E05252;color:#fff;font-weight:700;font-size:7px;padding:2px 6px;border-radius:99px;font-family:\'Nunito\',sans-serif;letter-spacing:0.04em;">НОВИНКА</div>' : ''} ${hurryBadge} ${oosOverlay}</button>${noFav ? '' : _cdFavBtn(p.id)}<span class="jm-no" aria-hidden="true"></span><div class="jm-tx"><div ${available ? `onclick="showProductDetail(${_pidJ})"` : ''} style="cursor:pointer"><div class="jm-k">${escHtml(weightInfo)}</div><h3 class="jm-n"><em>${escHtml(p.name.split(' ')[0])}</em> <b>${escHtml(p.name.split(' ').slice(1).join(' '))}</b></h3><i class="jm-ln"></i>${p.description ? `<p class="jm-d">${escHtml(p.description)}</p>` : ''}</div><div class="jm-r">${priceHTML}<div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;align-items:center;">${available ? cardBtnHTML(p.id, quantity, false) : ''}</div></div></div></div>
+         </div>`;
+     }
+ 
