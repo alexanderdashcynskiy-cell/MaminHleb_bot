@@ -9,6 +9,7 @@ const rateLimit = require('express-rate-limit');
 const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
 const { PerkError, promoCode, previewPerks, takePerks, spendBonus } = require('./perks');
+const { ChatError, unread, readChat, sendChat } = require('./chat');
 
 const app = express();
 // Railway always puts a trusted reverse proxy in front; trust proxy: 1 lets
@@ -51,6 +52,8 @@ const orderLimiter = rateLimit({ windowMs: 60 * 1000, max: 10,  standardHeaders:
 const stockLimiter = rateLimit({ windowMs: 60 * 1000, max: 30,  standardHeaders: true, legacyHeaders: false });
 const photoLimiter = rateLimit({ windowMs: 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false });
 const perkLimiter  = rateLimit({ windowMs: 60 * 1000, max: 60,  standardHeaders: true, legacyHeaders: false });
+// Открытая переписка обновляется каждые 8 с, а в мобильной сети у многих клиентов один адрес
+const chatLimiter  = rateLimit({ windowMs: 60 * 1000, max: 600,  standardHeaders: true, legacyHeaders: false });
 const hhLimiter    = rateLimit({ windowMs: 60 * 1000, max: 60,  standardHeaders: true, legacyHeaders: false });
 
 const { BOT_TOKEN, DELIVERY_CHAT_ID, WEBHOOK_SECRET, PORT } = config;
@@ -694,7 +697,7 @@ function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
   row.push({ text: 'Отменить', callback_data: `cancel_${orderNum}` });
   return {
     text: `🧾 <b>Заказ №${n}</b> · ${kind}\n${prog}\n${when}\nИтого <b>${(Number(total) || 0).toFixed(2)} р.</b> · ${pay}`,
-    reply_markup: { inline_keyboard: [row] },
+    reply_markup: { inline_keyboard: base ? [row, [{ text: 'Вопрос по заказу', web_app: { url: `${base}/?ask=${encodeURIComponent(String(orderNum))}` } }]] : [row] },
   };
 }
 
@@ -1143,6 +1146,23 @@ app.post('/api/perks', perkLimiter, async (req, res) => {
     res.json({ ok: true, goods, ...await previewPerks(pgPool, { phone: verifiedPhone(id), promo: req.body.promo, goods, full }) });
   } catch(e) {
     console.error('/api/perks:', e.message);
+    res.status(500).json({ ok: false });
+  }
+});
+
+// Экран «Написать нам». peek — только число непрочитанных ответов; text — отправить сообщение; иначе вся переписка.
+app.post('/api/chat', chatLimiter, async (req, res) => {
+  const user = verifyTgInitData(String(req.body?.tgInitData || ''), BOT_TOKEN, ORDER_STATUS_INIT_DATA_MAX_AGE_SEC);
+  if (!user || !user.id) return res.status(401).json({ ok: false, message: 'Закройте приложение и откройте его из бота ещё раз' });
+  if (!pgPool) return res.status(503).json({ ok: false });
+  const id = String(user.id);
+  try {
+    if (req.body.peek === true) return res.json({ ok: true, unread: await unread(pgPool, id) });
+    if (req.body.text !== undefined) await sendChat(pgPool, user, req.body);
+    res.json({ ok: true, messages: await readChat(pgPool, id) });
+  } catch(e) {
+    if (e instanceof ChatError) return res.status(400).json({ ok: false, message: e.message });
+    console.error('/api/chat:', e.message);
     res.status(500).json({ ok: false });
   }
 });

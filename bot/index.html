@@ -491,6 +491,7 @@
        <a class="mf-call" href="tel:+375297222022"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><span class="mf-cw">Позвонить</span><span class="mc-num">+375 (29) 722-20-22</span></a>
        <button type="button" class="mf-route" data-action="openReceiptRoute">Маршрут <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
       </div>
+      <button type="button" class="mf-route mf-write" data-action="chatOpen">Написать нам</button>
      </div>
 
      <div class="mf-end mf-rev">
@@ -1098,7 +1099,7 @@
   <!-- Toast -->
   <!-- Оповещение: тёмная капсула снизу; ошибка / подсказка / скопировано -->
   <style>
-   #toast{position:fixed;left:16px;right:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 100px);z-index:90;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;background:rgba(42,26,14,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:28px;box-shadow:0 12px 30px rgba(20,10,2,.3);font:600 14px/1.35 'Nunito',sans-serif;color:#FFF7EC;pointer-events:none;opacity:0;transform:translateY(16px) scale(.98);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+   #toast{position:fixed;left:16px;right:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),10px) + 100px);z-index:170;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;background:rgba(42,26,14,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:28px;box-shadow:0 12px 30px rgba(20,10,2,.3);font:600 14px/1.35 'Nunito',sans-serif;color:#FFF7EC;pointer-events:none;opacity:0;transform:translateY(16px) scale(.98);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
    #toast.tz-on{opacity:1;transform:none}
    #toast-icon{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:#E0674B}
    #toast.tz-info #toast-icon{background:linear-gradient(90deg,#EC9F1A,#F5B83A)}
@@ -1516,7 +1517,7 @@
 #screen-profile .lk-tile-t{margin-top:12px}
 #screen-profile .lk-tile-s{max-width:none;white-space:nowrap;margin-top:6px}
    #screen-profile .lk-mini b{font:800 13.5px/1.15 'Nunito',sans-serif;color:#3a2210}
-#screen-profile .lk-g3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#screen-profile .lk-g3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #screen-profile .lk-mini{flex-direction:column;justify-content:center;text-align:center;gap:5px;padding:10px 6px}
 @media (max-width:380px){#screen-profile .lk-mini b{font-size:12.5px}}
    #screen-profile .lk-banner .lk-serif{font-style:italic;color:#5a3418}
@@ -1564,7 +1565,7 @@
      <svg class="lk-ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg><span class="lk-tile-t">Избранное</span><span class="lk-tile-s" id="lk-fav-sub">Любимые позиции</span>
     </button>
    </div>
-   <div class="lk-g3" style="flex:.4 1 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"><button type="button" class="lk-tap lk-card lk-mini" data-action="showScreen" data-arg="referral"><svg class="lk-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7.5h14V13M12 9v11.5M12 9C10.5 5.5 6.5 5 6.5 7.3 6.5 9 12 9 12 9zM12 9c1.5-3.5 5.5-4 5.5-1.7C17.5 9 12 9 12 9z"/></svg><b>Друзья</b></button><button type="button" class="lk-tap lk-card lk-mini" data-action="lkOpen" data-arg="me"><svg class="lk-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.9-3.9 3.9-6.2 7.5-6.2s6.6 2.3 7.5 6.2"/></svg><b>Личные<br>данные</b></button><button type="button" class="lk-tap lk-card lk-mini" data-action="lkOpen" data-arg="notify"><svg class="lk-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><b>Уведомления</b></button></div>
+   <div class="lk-g3" style="flex:.4 1 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"><button type="button" class="lk-tap lk-card lk-mini" data-action="showScreen" data-arg="referral"><svg class="lk-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7.5h14V13M12 9v11.5M12 9C10.5 5.5 6.5 5 6.5 7.3 6.5 9 12 9 12 9zM12 9c1.5-3.5 5.5-4 5.5-1.7C17.5 9 12 9 12 9z"/></svg><b>Друзья</b></button><button type="button" class="lk-tap lk-card lk-mini" data-action="lkOpen" data-arg="me"><svg class="lk-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.9-3.9 3.9-6.2 7.5-6.2s6.6 2.3 7.5 6.2"/></svg><b>Личные<br>данные</b></button><button type="button" class="lk-tap lk-card lk-mini" data-action="lkOpen" data-arg="notify"><svg class="lk-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><b>Уведомления</b></button><button type="button" class="lk-tap lk-card lk-mini" data-action="chatOpen"><svg class="lk-ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.5h15a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H11l-4.5 3.5V17h-2a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></svg><b>Написать<br>нам</b><span class="ch-n" id="lk-chat-n" style="display:none"></span></button></div>
    <button type="button" class="lk-tap lk-card lk-banner" style="flex:.5 1 auto;" data-action="openReceiptRoute">
     <span class="lk-banner-img" aria-hidden="true"><svg width="150" height="110" viewBox="0 0 30 22" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 20C10 15 18 9 28 2"/><path d="M8 16.5c-1-3 0-5.5 2-7 .6 2.8-.3 5.3-2 7zM8 16.5c3 .8 5.6 0 7.2-1.8-2.8-.8-5.3 0-7.2 1.8zM13.5 12.8c-1-3 0-5.5 2-7 .6 2.8-.3 5.3-2 7zM13.5 12.8c3 .8 5.6 0 7.2-1.8-2.8-.8-5.3 0-7.2 1.8zM19 9c-1-3 0-5.5 2-7 .6 2.8-.3 5.3-2 7zM19 9c3 .8 5.6 0 7.2-1.8C23.4 6.4 21 7.2 19 9z" fill="#C9A227" fill-opacity=".25"/></svg></span>
     <span style="position:relative;flex:1;min-width:0;">
@@ -2118,6 +2119,51 @@
 
    <!-- Окно оформления предзаказа: выезжает снизу (тот же стиль, что и в корзине) -->
    </div>
+  </div>
+
+  <!-- «Написать нам»: переписка с пекарней. Отвечают сотрудники из CRM -->
+  <style>
+   #chat{position:fixed;top:0;left:0;right:0;height:100%;z-index:156;display:none;flex-direction:column;background:var(--app-bg);font-family:'Nunito',sans-serif;color:#2a1a0e}
+   #chat.on{display:flex}
+   .ch-top{display:flex;align-items:center;gap:14px;padding:max(var(--safe-top,16px),16px) 20px 12px;flex-shrink:0}
+   .ch-top button{width:42px;height:42px;flex-shrink:0;border-radius:50%;border:none;background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418);color:#F3C766;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #FFF8EE,0 0 0 4px rgba(192,137,47,.45),0 6px 14px rgba(74,42,18,.3);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .ch-top h2{margin:0;font:italic 700 28px/1.1 'Playfair Display',serif;color:#5a3418}
+   .ch-top p{margin:4px 0 0;font-size:13px;line-height:1.35;color:#6b5540}
+   #ch-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px 16px;display:flex;flex-direction:column;gap:10px}
+   .ch-m{max-width:82%;align-self:flex-start;background:#FFF8EE;border:1px solid rgba(192,137,47,.3);border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:16px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+   .ch-m.me{align-self:flex-end;background:#5a3418;border-color:#5a3418;color:#FFF7EA;border-radius:18px 18px 6px 18px}
+   .ch-m small{display:block;margin-top:4px;font-size:12px;color:#6b5540}
+   .ch-m.me small{color:rgba(255,241,220,.85);text-align:right}
+   .ch-day{align-self:center;font-size:12px;font-weight:700;color:#6b5540}
+   .ch-empty{margin:auto;text-align:center;padding:20px;max-width:320px}
+   .ch-empty b{display:block;font:italic 700 22px/1.2 'Playfair Display',serif;color:#5a3418}
+   .ch-empty p{font-size:15px;line-height:1.45;color:#6b5540;margin:10px 0 0}
+   .ch-empty a,.ch-empty button{display:inline-block;margin-top:14px;padding:6px;border:none;background:none;font:800 16px 'Nunito',sans-serif;color:#8a5a12;text-decoration:underline;text-underline-offset:3px}
+   #ch-form{flex-shrink:0;padding:10px 16px calc(max(env(safe-area-inset-bottom,0px),10px) + 4px);border-top:1px solid rgba(192,137,47,.25)}
+   .ch-about{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;font-size:14px;font-weight:700;color:#5a3418}
+   .ch-about button{width:40px;height:32px;border:none;background:none;color:#6b5540;font-size:20px;line-height:1;cursor:pointer}
+   .ch-row{display:flex;align-items:flex-end;gap:10px}
+   .ch-row textarea{flex:1;min-width:0;box-sizing:border-box;height:50px;max-height:130px;resize:none;border:1.5px solid rgba(192,137,47,.4);border-radius:20px;background:#FFFDF8;padding:12px 16px;font:500 16px/1.4 'Nunito',sans-serif;color:#2a1a0e;outline:none}
+   .ch-row textarea:focus{border-color:#C9962E;box-shadow:0 0 0 3px rgba(243,199,102,.25)}
+   .ch-row button{flex-shrink:0;width:50px;height:50px;border:none;border-radius:50%;background:linear-gradient(135deg,#F5C451,#E39E1E);color:#3a2210;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .ch-row button:disabled{opacity:.45}
+   .ch-n{position:absolute;top:8px;right:10px;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#C0392B;color:#fff;font:800 13px/22px 'Nunito',sans-serif;text-align:center}
+   .oh-ask{margin-top:16px;width:100%;height:46px;border-radius:999px;border:1.5px solid #D9B23A;background:transparent;color:#5a3418;font:700 15px 'Nunito',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .mf-write{width:100%;margin-top:10px;justify-content:center;flex-shrink:1;box-sizing:border-box}
+  </style>
+  <div id="chat" role="dialog" aria-modal="true" aria-labelledby="ch-t">
+   <div class="ch-top">
+    <button type="button" data-action="chatClose" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button>
+    <div><h2 id="ch-t">Написать нам</h2><p>Отвечаем Пн–Пт 09:00–20:00, Сб–Вс 09:00–18:00</p></div>
+   </div>
+   <div id="ch-list" aria-live="polite"></div>
+   <form id="ch-form">
+    <div class="ch-about" id="ch-about" style="display:none"><span id="ch-about-t"></span><button type="button" data-action="chatNoOrder" aria-label="Вопрос не о заказе">×</button></div>
+    <div class="ch-row">
+     <textarea id="ch-text" rows="1" maxlength="2000" aria-label="Сообщение" placeholder="Ваше сообщение"></textarea>
+     <button type="submit" id="ch-send" aria-label="Отправить" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </div>
+   </form>
   </div>
 
   <!-- Order history overlay -->
@@ -7094,6 +7140,7 @@
           + '<div style="font-family:\'Nunito\',sans-serif;font-size:15px;font-weight:700;color:#2d1505;margin-bottom:12px;">Состав заказа</div>'
           // images
           + '<div style="display:flex;gap:6px;">' + imagesHtml + '</div>'
+          + '<button type="button" class="oh-ask" data-action="chatOpen" data-arg="' + escHtml(String(order.id || '')) + '">Вопрос по заказу</button>'
           + '</div>';
       }).join('');
     }
@@ -7405,6 +7452,93 @@
             return false;
         }
     }
+    // ── «Написать нам» ────────────────────────────────────────────────────────
+    // Переписка лежит на сервере: ответ сотрудника виден и здесь, и сообщением в Telegram.
+    var _chat = { open: false, order: '', list: null, err: '', sending: false, timer: 0, n: 0, sig: '' };
+    function _chatApi(extra) {
+      return fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ tgInitData: _tgInitData }, extra || {})) })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (d) { if (!d.ok) throw new Error(d.message || ''); return d; });
+    }
+    function chatOpen(order) {
+      _chat.open = true; _chat.err = '';
+      _chat.order = /^[A-Za-z0-9_-]{1,32}$/.test(order || '') ? String(order) : '';
+      document.getElementById('chat').classList.add('on');
+      _chatFit(); _chatAbout(); _chatBadge(0); _chat.sig = ''; _chatRender(); _chatLoad();
+      clearInterval(_chat.timer);
+      _chat.timer = setInterval(function () { if (document.visibilityState === 'visible') _chatLoad(); }, 8000);
+    }
+    function chatClose() {
+      _chat.open = false; clearInterval(_chat.timer);
+      document.getElementById('ch-text').blur();
+      document.getElementById('chat').classList.remove('on');
+    }
+    function _chatAbout() {
+      document.getElementById('ch-about').style.display = _chat.order ? 'flex' : 'none';
+      document.getElementById('ch-about-t').textContent = _chat.order ? 'Вопрос по заказу №' + _chat.order : '';
+      document.getElementById('ch-form').style.display = _tgInitData ? '' : 'none';
+    }
+    // Клавиатура: экран занимает только видимую часть, поле ввода остаётся над ней
+    function _chatFit() {
+      if (!_chat.open || !window.visualViewport) return;
+      var el = document.getElementById('chat'), v = window.visualViewport;
+      el.style.top = v.offsetTop + 'px'; el.style.height = v.height + 'px';
+      var l = document.getElementById('ch-list'); l.scrollTop = l.scrollHeight;
+    }
+    if (window.visualViewport) { visualViewport.addEventListener('resize', _chatFit); visualViewport.addEventListener('scroll', _chatFit); }
+    function _chatLoad() {
+      if (!_tgInitData || _chat.sending) return;
+      var n = ++_chat.n;
+      _chatApi().then(function (d) { if (n !== _chat.n) return; _chat.list = d.messages; _chat.err = ''; _chatRender(); })
+        .catch(function (e) { if (n !== _chat.n) return; _chat.err = e.message || 'Не удалось загрузить переписку'; if (!_chat.list) _chatRender(); });
+    }
+    function _chatRender() {
+      if (!_chat.open) return;
+      var box = document.getElementById('ch-list'), l = _chat.list;
+      var sig = !_tgInitData ? 'na' : l ? 'l' + l.length + ':' + (l.length ? l[l.length - 1].id : 0) : 'w' + _chat.err;
+      if (sig === _chat.sig) return;
+      _chat.sig = sig;
+      if (!_tgInitData) box.innerHTML = '<div class="ch-empty"><b>Откройте из Telegram</b><p>Переписка работает, когда приложение открыто из нашего бота. Или просто позвоните.</p><a href="tel:+375297222022">+375 (29) 722-20-22</a></div>';
+      else if (!l) box.innerHTML = '<div class="ch-empty"><p>' + (_chat.err ? escHtml(_chat.err) + '</p><button type="button" data-action="chatRetry">Повторить</button>' : 'Загружаем…</p>') + '</div>';
+      else if (!l.length) box.innerHTML = '<div class="ch-empty"><b>Задайте вопрос</b><p>Ответит сотрудник пекарни. Ответ придёт сюда и в Telegram.</p><p>Срочно? Позвоните:</p><a href="tel:+375297222022">+375 (29) 722-20-22</a></div>';
+      else {
+        var day = '';
+        box.innerHTML = l.map(function (m) {
+          var d = new Date(m.at), dd = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }), h = dd !== day ? '<div class="ch-day">' + dd + '</div>' : '';
+          day = dd;
+          return h + '<div class="ch-m' + (m.me ? ' me' : '') + '">' + escHtml(m.text) + '<small>' + (m.order ? 'Заказ №' + escHtml(m.order) + ' · ' : '') + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</small></div>';
+        }).join('');
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+    function _chatInput() {
+      var t = document.getElementById('ch-text');
+      t.style.height = '50px'; t.style.height = Math.min(130, Math.max(50, t.scrollHeight + 3)) + 'px';
+      document.getElementById('ch-send').disabled = _chat.sending || !t.value.trim();
+    }
+    function chatSend(e) {
+      e.preventDefault();
+      var t = document.getElementById('ch-text'), text = t.value.trim();
+      if (!text || _chat.sending) return;
+      _chat.sending = true; _chat.n++; _chatInput(); t.readOnly = true;
+      _chatApi({ text: text, order: _chat.order }).then(function (d) {
+        t.value = ''; _chat.order = ''; _chat.list = d.messages; _chat.err = '';
+        _chatAbout(); _chatRender();
+        // Без разрешения бот не сможет прислать ответ в Telegram
+        try { var w = Telegram.WebApp; if (!(w.initDataUnsafe.user || {}).allows_write_to_pm && w.isVersionAtLeast('6.9')) w.requestWriteAccess(); } catch (x) {}
+      }).catch(function (x) { showToast(x.message && !/fetch|network|load failed/i.test(x.message) ? x.message : 'Не отправилось. Проверьте связь и нажмите ещё раз', '⚠️'); })
+        .then(function () { _chat.sending = false; t.readOnly = false; _chatInput(); });
+    }
+    function _chatBadge(n) {
+      var b = document.getElementById('lk-chat-n'); if (!b) return;
+      b.textContent = n > 9 ? '9+' : String(n); b.style.display = n ? '' : 'none';
+    }
+    function _chatPeek() {
+      if (!_tgInitData || _chat.open) return;
+      _chatApi({ peek: true }).then(function (d) { if (!_chat.open) _chatBadge(d.unread); }).catch(function () {});
+    }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { if (_chat.open) _chatLoad(); else _chatPeek(); } });
+
     // ── Start ──────────────────────────────────────────────────────────────────
     initApp();
     _perksSync(true);
@@ -7414,6 +7548,12 @@
     _syncQrDot();
     _renderSmartBar();
     _pollOrderStatus();
+    _chatPeek();
+    // Открыто кнопкой «Вопрос по заказу» (?ask=7189) или «Открыть переписку» (?chat=1) из чата с ботом
+    (function () {
+      var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+      if (q.has('ask') || q.has('chat')) chatOpen(q.get('ask'));
+    })();
     // Открыто кнопкой «Открыть заказ / Показать код» из «живого» сообщения в чате (?order=7189)
     (function () {
       var num = null;
@@ -7479,6 +7619,10 @@
         closeQrSheet:           function ()      { closeQrSheet(); },
         closeOrderHistory:      function ()      { closeOrderHistory(); },
         lkOpen:                 function (el)    { lkOpen(el.dataset.arg); },
+        chatOpen:               function (el)    { chatOpen(el.dataset.arg); },
+        chatClose:              function ()      { chatClose(); },
+        chatNoOrder:            function ()      { _chat.order = ''; _chatAbout(); },
+        chatRetry:              function ()      { _chat.err = ''; _chatRender(); _chatLoad(); },
         lkClose:                function ()      { lkClose(); },
         lkSaveMe:               function ()      { lkSaveMe(); },
         lkPay:                  function (el)    { var on = el.getAttribute('aria-checked') !== 'true'; el.parentNode.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', b === el && on); }); },
@@ -7497,6 +7641,8 @@
       });
       var _f;
       _f = document.getElementById('checkout-form'); if (_f) _f.addEventListener('submit', submitCheckout);
+      _f = document.getElementById('ch-form');        if (_f) _f.addEventListener('submit', chatSend);
+      _f = document.getElementById('ch-text');        if (_f) _f.addEventListener('input', _chatInput);
       _f = document.getElementById('review-form');   if (_f) _f.addEventListener('submit', submitReview);
       var _i;
       _i = document.getElementById('search-input');     if (_i) _i.addEventListener('input', function () { searchProducts(); });
