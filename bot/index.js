@@ -8,6 +8,7 @@ const helmet    = require('helmet');
 const rateLimit = require('express-rate-limit');
 const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
+const { PerkError, promoCode, previewPerks, takePerks, spendBonus } = require('./perks');
 
 const app = express();
 // Railway always puts a trusted reverse proxy in front; trust proxy: 1 lets
@@ -48,6 +49,7 @@ app.use((req, res, next) => {
 
 const orderLimiter = rateLimit({ windowMs: 60 * 1000, max: 10,  standardHeaders: true, legacyHeaders: false });
 const stockLimiter = rateLimit({ windowMs: 60 * 1000, max: 30,  standardHeaders: true, legacyHeaders: false });
+const perkLimiter  = rateLimit({ windowMs: 60 * 1000, max: 60,  standardHeaders: true, legacyHeaders: false });
 const hhLimiter    = rateLimit({ windowMs: 60 * 1000, max: 60,  standardHeaders: true, legacyHeaders: false });
 
 const { BOT_TOKEN, DELIVERY_CHAT_ID, WEBHOOK_SECRET, PORT } = config;
@@ -267,14 +269,23 @@ async function syncCatalogToWarehouse() {
 }
 
 // P2 #16: возвращает true/false — вызывающий код подтверждает запись перед выдачей чека
-async function saveOrderToDB(body, isPreorder, total, orderNum, clientId, itemsText) {
+// perks — промокод и бонусы: они записываются одной транзакцией с заказом.
+async function saveOrderToDB(body, isPreorder, total, orderNum, clientId, perks) {
   if (!pgPool) return true; // БД не настроена (dev): не блокируем заказ, считаем «нечего терять»
+  let db = pgPool, broken;
   try {
-    const content = itemsText || (typeof body.items === 'string' ? body.items : JSON.stringify(body.items || []));
+    let taken = { customerId: null, promoId: null, promoCents: 0, bonusCents: 0 };
+    if (perks) {
+      db = await pgPool.connect();
+      await db.query('BEGIN');
+      taken = await takePerks(db, perks);
+      total = Math.round(total * 100 - taken.promoCents - taken.bonusCents) / 100;
+    }
+    const content = (typeof body.items === 'string' ? body.items : JSON.stringify(body.items || []));
     console.log('saveOrderToDB → Order', { orderNum, total, isPreorder });
-    await pgPool.query(
-      `INSERT INTO "Order" ("orderNumber","customerName","phone","content","amount","status","address","isPreorder","telegramId","paymentMethod","comment")
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+    const { rows: [row] } = await db.query(
+      `INSERT INTO "Order" ("orderNumber","customerName","phone","content","amount","status","address","isPreorder","telegramId","paymentMethod","comment"${perks ? ',"customerId","promoId","promoCents","bonusCents"' : ''})
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11${perks ? ',$12,$13,$14,$15' : ''}) RETURNING id`,
       [
         String(orderNum),
         body.name    || 'Гость',
@@ -298,15 +309,24 @@ async function saveOrderToDB(body, isPreorder, total, orderNum, clientId, itemsT
         isDeliveryOrder(body, isPreorder)
           ? (body.payment === 'card' ? 'Картой' : body.payment === 'cash' ? 'Наличными' : 'При получении')
           : 'При получении',
-        body.note    || null
+        body.note    || null,
+        ...(perks ? [taken.customerId, taken.promoId, taken.promoCents, taken.bonusCents] : [])
       ]
     );
+    if (perks) {
+      if (taken.bonusCents) await spendBonus(db, taken.customerId, row.id, taken.bonusCents);
+      await db.query('COMMIT');
+    }
     console.log('saveOrderToDB ✓ saved to Order');
-    return true;
+    return { total };
   } catch(e) {
+    if (db !== pgPool) await db.query('ROLLBACK').catch(err => { broken = err; });
+    if (e instanceof PerkError) throw e;
     console.error('saveOrderToDB FAILED:', e.message);
     console.error('  code:', e.code, '| detail:', e.detail);
     return false;
+  } finally {
+    if (db !== pgPool) db.release(broken);
   }
 }
 
@@ -410,7 +430,8 @@ function safeEquals(a, b) {
 const INIT_DATA_MAX_AGE_SEC = 3600;
 const ORDER_STATUS_INIT_DATA_MAX_AGE_SEC = 24 * 3600;
 
-function verifyTgInitData(initData, botToken, maxAgeSec = INIT_DATA_MAX_AGE_SEC) {
+// field: 'user' — сам initData, 'contact' — номер из requestContact (Telegram подписывает его так же).
+function verifyTgInitData(initData, botToken, maxAgeSec = INIT_DATA_MAX_AGE_SEC, field = 'user') {
   if (!initData || !botToken) return null;
   try {
     const params = new URLSearchParams(initData);
@@ -428,10 +449,19 @@ function verifyTgInitData(initData, botToken, maxAgeSec = INIT_DATA_MAX_AGE_SEC)
     // Проверка свежести: auth_date обязан присутствовать и быть не старее MAX_AGE.
     const authDate = parseInt(params.get('auth_date') || '0', 10);
     if (!authDate || Math.floor(Date.now() / 1000) - authDate > maxAgeSec) return null;
-    const userStr = params.get('user');
+    const userStr = params.get(field);
     return userStr ? JSON.parse(userStr) : {};
   } catch(e) { return null; }
 }
+
+// ─── Подтверждённый номер ─────────────────────────────────────────────────────
+// Бонусы в CRM привязаны к телефону, а в форме заказа можно вписать чужой. Поэтому баланс
+// виден и списывается только с номера, который Telegram подтвердил за этим человеком.
+const perkUser = (body) => {
+  const u = verifyTgInitData(body?.tgInitData || '', BOT_TOKEN, ORDER_STATUS_INIT_DATA_MAX_AGE_SEC);
+  return u && u.id ? String(u.id) : '';
+};
+const verifiedPhone = (userId) => (userId && getProp(`phone_${userId}`)) || '';
 
 function orderDupKey(body) {
   const raw = String(body.items || '').replace(/\s+/g, '').slice(0, 80);
@@ -525,7 +555,7 @@ function isDeliveryOrder(body, isPreorder) {
 }
 
 // P0 #5: серверные цены из CATALOG; P3 #14: скидка happy hour на стороне сервера.
-// Возвращает { itemsText, total, totalStr, hhActive } без побочных эффектов; total включает доставку.
+// Возвращает { itemsText, total, totalStr, hhActive, goods, full } без побочных эффектов; total включает доставку.
 function priceOrder(body, isPreorder) {
   const catalogPriceMap = {}, catalogCatMap = {};
   CATALOG.forEach(p => { catalogPriceMap[p.name.toLowerCase()] = p.price; catalogCatMap[p.name.toLowerCase()] = p.category; });
@@ -565,6 +595,7 @@ function priceOrder(body, isPreorder) {
     itemsText = String(body.items || '');
   }
 
+  const goods = Math.round(total * 100), full = Math.round(fullTotal * 100); // товары без доставки, в копейках
   if (isDeliveryOrder(body, isPreorder)) {
     fullTotal += DELIVERY_COST;
     total += DELIVERY_COST;
@@ -575,7 +606,7 @@ function priceOrder(body, isPreorder) {
   const hhSaved = hhActive && total < fullTotal;
   const totalStr = (hhSaved ? `~~${fullTotal.toFixed(2)}~~ ` : '') + total.toFixed(2) + ' Br' + (hhSaved ? ` 🎉 -${hhPct}% Счастливый час` : '');
 
-  return { itemsText, total, totalStr, hhActive };
+  return { itemsText, total, totalStr, hhActive, goods, full };
 }
 
 // Формат блока доставки/самовывоза/предзаказа. P2 #15: валидируем формат "YYYY-MM-DD в HH:MM".
@@ -662,16 +693,27 @@ async function handleOrder(body) {
   const isPreorder = body.type === 'Предзаказ';
 
   const clientId = resolveClientId(body);
-  const { total } = priceOrder(body, isPreorder);
+  const priced = priceOrder(body, isPreorder);
+  const perks = body.promo || body.bonusCents ? {
+    phone: verifiedPhone(perkUser(body)), orderPhone: body.phone, name: body.name, telegramId: clientId,
+    promo: body.promo, bonusCents: body.bonusCents, expected: body.perkOff, goods: priced.goods, full: priced.full,
+  } : null;
   const orderNum  = await getNextOrderNum();
 
-  const saved = await saveOrderToDB(body, isPreorder, total, orderNum, clientId);
+  let saved;
+  try { saved = await saveOrderToDB(body, isPreorder, priced.total, orderNum, clientId, perks); }
+  catch (e) {
+    if (!(e instanceof PerkError)) throw e;
+    delProp(orderDupKey(body));
+    return { ok: false, error: 'perks', message: e.message };
+  }
   if (!saved) {
     console.error(`handleOrder: order #${orderNum} NOT persisted — aborting`);
     // Заказа в базе нет: повторная попытка клиента — не дубль, её нужно записать
     delProp(orderDupKey(body));
     return { ok: false, error: 'save_failed' };
   }
+  const total = saved.total ?? priced.total;
 
   await decrementStock(body);
 
@@ -899,6 +941,12 @@ app.post('/order', orderLimiter, async (req, res) => {
   body.address = String(body.address || '').trim().slice(0, 300);
   body.note    = String(body.note    || '').trim().slice(0, 500);
 
+  body.promo = promoCode(body.promo);
+  for (const k of ['bonusCents', 'perkOff']) {
+    body[k] = body[k] ?? 0;
+    if (!Number.isInteger(body[k]) || body[k] < 0 || body[k] > 100_000_000) return res.status(400).json({ ok: false, error: 'invalid_perks' });
+  }
+
   if (!phone || !PHONE_RE.test(phone)) {
     console.warn('/order rejected: missing or invalid phone (****' + String(phone).slice(-4) + ')');
     return res.status(400).json({ ok: false, error: 'invalid_phone' });
@@ -939,6 +987,7 @@ app.post('/order', orderLimiter, async (req, res) => {
     if (result && result.ok) {
       return res.json({ ok: true, orderNum: result.orderNum });
     }
+    if (result && result.error === 'perks') return res.status(409).json(result);
     return res.status(502).json({ ok: false, error: (result && result.error) || 'order_failed' });
   } catch(e) {
     console.error('order err:', e);
@@ -1047,6 +1096,32 @@ app.post('/api/notify', hhLimiter, (req, res) => {
   try { known = JSON.parse(getProp('known_clients') || '[]'); } catch(e) {}
   const isKnown = Array.isArray(known) && known.map(String).includes(id);
   res.json({ ok: true, on: isKnown && !set.has(id) });
+});
+
+// Клиент поделился номером: запоминаем его, если подпись верна и номер принадлежит ему самому.
+app.post('/api/phone', perkLimiter, (req, res) => {
+  const id = perkUser(req.body);
+  if (!id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
+  const contact = verifyTgInitData(String(req.body?.contact || ''), BOT_TOKEN, INIT_DATA_MAX_AGE_SEC, 'contact');
+  if (!contact || String(contact.user_id) !== id) return res.status(403).json({ ok: false, message: 'Telegram не подтвердил номер. Попробуйте ещё раз' });
+  const digits = String(contact.phone_number || '').replace(/\D/g, '');
+  if (!/^375\d{9}$/.test(digits)) return res.status(400).json({ ok: false, message: 'Бонусы работают только с белорусским номером' });
+  setProp(`phone_${id}`, `+${digits}`);
+  res.json({ ok: true });
+});
+
+// Бонусы и промокод для открытой корзины. Ничего не записывает.
+app.post('/api/perks', perkLimiter, async (req, res) => {
+  const id = perkUser(req.body);
+  if (!id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
+  if (!pgPool) return res.json({ ok: true, on: false, codes: false });
+  try {
+    const { goods, full } = priceOrder({ items: req.body.items }, req.body.type === 'Предзаказ');
+    res.json({ ok: true, goods, ...await previewPerks(pgPool, { phone: verifiedPhone(id), promo: req.body.promo, goods, full }) });
+  } catch(e) {
+    console.error('/api/perks:', e.message);
+    res.status(500).json({ ok: false });
+  }
 });
 
 // BOT-M3: приём отзыва из Mini App. Текст экранируется и пересылается админу.

@@ -566,6 +566,13 @@
     .cs-bon-pick input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:16px 0 8px;border-radius:3px;outline:none;background:linear-gradient(90deg,#C9A227 var(--p,0%),#EDE5DA var(--p,0%));touch-action:pan-y}
     .cs-bon-pick input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #C9A227;box-shadow:0 2px 8px rgba(45,21,5,.18);cursor:pointer}
     .cs-bon-pick input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #C9A227;box-shadow:0 2px 8px rgba(45,21,5,.18);cursor:pointer}
+    .cs-promo{margin-top:8px}
+    .cs-promo input{flex:1;min-width:0;height:44px;padding:0;border:none;outline:none;background:none;font:600 16px 'Nunito',sans-serif;color:var(--mc-ink);text-transform:uppercase}
+    .cs-promo input::placeholder{text-transform:none;font-weight:500;color:var(--mc-mut)}
+    .cs-promo button{flex-shrink:0;height:44px;padding:0 4px 0 8px;border:none;background:none;font:700 15px 'Nunito',sans-serif;color:#8a6410;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .cs-promo button:disabled{color:var(--mc-mut);opacity:.6}
+    .cs-promo p{margin:2px 0 6px 50px;font:600 14px/1.35 'Nunito',sans-serif;color:#B5473F}
+    #receipt-items .rc-save{color:#B5473F}
     .cs-bon-lim{display:flex;justify-content:space-between;font-size:12px;font-weight:500;color:var(--mc-mut);font-variant-numeric:tabular-nums}
     #cart-summary .cs-row{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;font-weight:500;color:var(--mc-mut);padding:4px 0}
     #cart-summary .cs-row b{font-weight:500;font-variant-numeric:lining-nums tabular-nums}
@@ -724,7 +731,7 @@
     <!-- Подвал: бонусы, сводка, кнопка — всегда внизу экрана -->
     <div id="cart-footer" class="mc-foot" style="display:none;">
      <div id="cart-summary" style="display:none;">
-      <!-- Бонусы к списанию: баланс появится вместе с программой лояльности -->
+      <!-- Бонусы к списанию: баланс из CRM, только для подтверждённого номера -->
       <div class="cs-bon">
        <label id="cs-bonus" class="mc-row" style="position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;">
         <span class="mc-tile" style="color:var(--mc-goldi);font-size:18px;font-weight:700;">Б</span>
@@ -739,6 +746,15 @@
         <div class="cs-bon-lim"><span>0</span><span id="cs-bon-max">0</span></div>
        </div>
       </div>
+      <!-- Промокод: виден, когда в CRM есть действующие коды -->
+      <form id="cs-promo" class="cs-bon cs-promo" style="display:none;" onsubmit="applyPromo(event)" novalidate>
+       <div class="mc-row">
+        <span class="mc-tile" style="color:var(--mc-goldi);font-weight:700;">%</span>
+        <input id="cs-promo-in" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Промокод" aria-label="Промокод" oninput="_syncPromoBtn()">
+        <button id="cs-promo-btn" type="submit" disabled>Применить</button>
+       </div>
+       <p id="cs-promo-err" role="alert" style="display:none;"></p>
+      </form>
       <div class="cs-sum">
        <div class="cs-h">Сумма заказа</div>
        <div id="cs-rows"></div>
@@ -1532,9 +1548,10 @@
     <span class="lk-hero-img" aria-hidden="true"></span>
     <div style="position:relative;max-width:62%;">
      <div class="lk-cap" style="opacity:.85;">Бонусный счёт</div>
-     <div class="lk-serif" style="font-size:50px;line-height:1.05;margin-top:12px;">Скоро</div>
-     <div style="font-size:15px;font-weight:500;line-height:1.35;margin-top:8px;opacity:.92;">Копите баллы за каждый заказ</div>
-     <button type="button" class="lk-tap lk-pill" data-action="showScreen" data-arg="referral">Пригласить друга <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+     <div id="lk-bon" class="lk-serif" style="font-size:50px;line-height:1.05;margin-top:12px;">Скоро</div>
+     <div id="lk-bon-sub" style="font-size:15px;font-weight:500;line-height:1.35;margin-top:8px;opacity:.92;">Копите баллы за каждый заказ</div>
+     <button id="lk-bon-phone" type="button" class="lk-tap lk-pill" style="display:none;" onclick="confirmPhone()">Подтвердить номер</button>
+     <button id="lk-bon-ref" type="button" class="lk-tap lk-pill" data-action="showScreen" data-arg="referral">Пригласить друга <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
    </div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1 1 auto;">
@@ -4105,7 +4122,22 @@
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId);
     }
 
+    // Цены в корзине — как у сервера сейчас: счастливый час мог начаться или кончиться, а «Повторить заказ»
+    // приносит старые. Кофе с добавками не трогаем: на него скидки нет, а доплаты уже в цене.
+    function _repriceCart() {
+      var changed = false;
+      cart.forEach(function (i) {
+        var p = productsById.get(i.product_id);
+        if (!p || i.addons) return;
+        var o = i.selected_size && p.sizes ? p.sizes.find(function (x) { return x.size === i.selected_size; }) : null;
+        if (i.selected_size && !o) return;
+        var base = o ? o.price : p.price, price = _isM(i) ? base : happyPrice(p, base);
+        if (typeof price === 'number' && Math.abs(price - i.price) >= 0.005) { i.price = price; changed = true; }
+      });
+      return changed;
+    }
     function updateCartUI() {
+      _repriceCart();
       // корзина открыта и опустела / наполнилась — показать или убрать нижнюю панель
       var _sc = document.getElementById('screen-cart');
       if (_sc && _sc.style.display !== 'none' && typeof _syncTabbar === 'function') _syncTabbar('cart');
@@ -4257,12 +4289,16 @@
       });
       var row = function (k, v, cls) { return '<div class="cs-row' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'; };
       var R = function (k, v) { return '<span data-roll="' + k + '">' + v + '</span>'; };
-      var bonusOff = _renderBonusPick(subtotal);
+      _perksSync();
+      var promoOff = _promoOff(subtotal);
+      _renderPerkRows();
+      var bonusOff = _renderBonusPick(subtotal - promoOff);
       rollHTML(document.getElementById('cs-rows'),
         row('Товары (' + R('cnt', count) + ')', R('sub', (subtotal + saved).toFixed(2)) + BYN)
         + (saved >= 0.01 ? row('Счастливый час', '−' + R('sav', saved.toFixed(2)) + BYN, 'cs-save') : '')
+        + (promoOff > 0 ? row('Промокод ' + escHtml(_promo), '−' + R('prm', promoOff.toFixed(2)) + BYN, 'cs-save') : '')
         + (bonusOff > 0 ? row('Бонусы', '−' + R('bon', bonusOff.toFixed(2)) + BYN, 'cs-save') : ''));
-      rollMoney(document.getElementById('cs-total'), Math.max(0, subtotal - bonusOff));
+      rollMoney(document.getElementById('cs-total'), Math.max(0, subtotal - promoOff - bonusOff));
     }
 
     // ── Корзина: удаление с «Вернуть», свайп, очистка, шторка ──
@@ -4350,12 +4386,126 @@
       });
     })();
 
-    // Бонусы: баланса пока нет (программа лояльности не запущена) — переключатель не включается.
-    // Списание пока только на экране корзины: сервер считает сумму сам и бонусы не учитывает.
-    var _bonusBalance = 0;
+    // Бонусы и промокоды. Правила и баланс — в CRM, скидку считает сервер (/api/perks);
+    // при записи заказа он проверяет её ещё раз.
+    var _perks = null;           // ответ сервера; null — ещё не загружено или приложение открыто не из Telegram
+    var _promo = '';             // применённый код
+    var _perksGap = 0;           // насколько сумма на экране больше серверной, в копейках (часы телефона сбиты)
+    var _perksFor = '', _perksTimer = null, _perksReq = 0;
     var BONUS_VALUE = 0.01;      // 1 бонус = 1 копейка
-    var BONUS_MAX_SHARE = 0.5;   // бонусами — не больше половины суммы
     var _bonusOn = false, _bonusUse = 0, _bonusSub = 0;
+    function _perksOn() { return !!(_perks && _perks.on); }
+    var _perksPainting = false;
+    function _perksSync(now) {
+      if (_perksPainting) return;
+      var items = _coSnapshot(cartView);
+      var key = JSON.stringify([cartView, _promo, items.map(function (i) { return [i.product_id, i.selected_size, i.addons, i.quantity, i.price]; })]);
+      if (!now && key === _perksFor) return;
+      _perksFor = key;
+      clearTimeout(_perksTimer);
+      _perksTimer = setTimeout(function () { _perksLoad(items); }, now || !_perks ? 0 : 250);
+    }
+    function _perksLoad(items) {
+      if (!_tgInitData) return;
+      var n = ++_perksReq, shown = Math.round(items.reduce(function (s, i) { return s + i.price * i.quantity; }, 0) * 100);
+      return fetch('/api/perks', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tgInitData: _tgInitData, type: cartView === 'morning' ? 'Предзаказ' : 'Заказ', items: JSON.stringify(items), promo: _promo }) })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (d) { if (n === _perksReq) { _perks = d; _perksGap = Math.max(0, shown - (d.goods || 0)); } })
+        .catch(function (e) { if (n === _perksReq) { console.warn('perks:', e.message); if (_promo && _perks) { _perks.promoCents = 0; _perks.problem = 'Не удалось проверить промокод. Попробуйте ещё раз'; } _perksFor = ''; } })
+        .then(function () {
+          if (n !== _perksReq) return;
+          _perksPaint();
+        });
+    }
+    function _perksPaint() {
+      _perksPainting = true;
+      if (_renderCartSummary.last) _renderCartSummary.apply(null, _renderCartSummary.last);
+      _perksPainting = false;
+      if (document.getElementById('co-sheet').classList.contains('open')) updateCheckoutTotal();
+      _renderLkBonus();
+    }
+    function _promoOff(subtotal) {
+      return _promo && _perks && !_perks.problem ? Math.min(_perks.promoCents || 0, Math.max(0, Math.round(subtotal * 100) - 1)) / 100 : 0;
+    }
+    // Скидка на товары оформляемого заказа, в копейках
+    function _perkOff(subtotal) {
+      var promo = Math.round(_promoOff(subtotal) * 100);
+      var bonus = _bonusOn ? Math.min(_bonusUse, _bonusMax(subtotal - promo / 100)) : 0;
+      return { promo: promo, bonus: bonus, all: promo + bonus };
+    }
+    // Бонусы и одноразовый код привязаны к подтверждённому номеру: заказ должен быть на него же
+    function _perkPhoneBad() {
+      if (!_perks) return false;
+      var off = _perkOff(_ofMode(cartMode).reduce(function (s, i) { return s + i.price * i.quantity; }, 0));
+      if (!off.bonus && !(off.promo && _perks.once)) return false;
+      return document.getElementById('checkout-phone').value.replace(/\D/g, '') !== _perks.phone.replace(/\D/g, '');
+    }
+    function _niceBy(phone) { var o = { value: phone }; formatPhone(o); return o.value; }
+    function _renderPerkRows() {
+      var sub = document.getElementById('cs-bonus-sub'), tg = document.getElementById('cs-bonus-toggle'), sw = document.getElementById('cs-bonus-sw');
+      if (_perksOn()) sub.textContent = !_perks.phone ? 'нужен номер' : _perks.balance + ' ' + _bonusWord(_perks.balance);
+      else sub.textContent = 'скоро';
+      if (!_perksOn() || !_perks.balance) _bonusOn = false;
+      tg.checked = _bonusOn;
+      sw.style.background = _bonusOn ? '#C9A227' : '#E6DED1';
+      sw.firstChild.style.transform = _bonusOn ? 'translateX(20px)' : 'none';
+      var err = document.getElementById('cs-promo-err'), bad = _promo && _perks && _perks.problem;
+      document.getElementById('cs-promo').style.display = _perks && (_perks.codes || _promo) ? 'block' : 'none';
+      err.style.display = bad ? 'block' : 'none';
+      err.textContent = bad || '';
+      if (bad && _perks.once && !_perks.phone) err.insertAdjacentHTML('beforeend', ' <button type="button" onclick="confirmPhone()" style="padding:0;height:auto;text-decoration:underline;">Подтвердить</button>');
+      _syncPromoBtn();
+    }
+    function _syncPromoBtn() {
+      var inp = document.getElementById('cs-promo-in'), b = document.getElementById('cs-promo-btn');
+      var on = !!_promo && inp.value.replace(/\s+/g, '').toUpperCase() === _promo;
+      b.textContent = on ? 'Убрать' : 'Применить';
+      b.disabled = !on && !inp.value.trim();
+    }
+    function applyPromo(e) {
+      e.preventDefault();
+      var inp = document.getElementById('cs-promo-in'), code = inp.value.replace(/\s+/g, '').toUpperCase();
+      if (_promo && code === _promo) { code = ''; inp.value = ''; }
+      _promo = code;
+      if (_perks) { _perks.promoCents = 0; _perks.problem = ''; }
+      inp.blur();
+      _perksSync(true);
+      _syncPromoBtn();
+    }
+    function _perksReset() {
+      _bonusOn = false; _bonusUse = 0; _promo = '';
+      document.getElementById('cs-promo-in').value = '';
+      _perksSync(true);
+    }
+    // Подтвердить номер: Telegram спрашивает согласие и отдаёт подписанный контакт, подпись проверяет сервер
+    function _sendContact(res) {
+      if (!res || !res.response || !_tgInitData) return Promise.resolve({ ok: false });
+      return fetch('/api/phone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tgInitData: _tgInitData, contact: res.response }) })
+        .then(function (r) { return r.json(); }).catch(function () { return { ok: false }; })
+        .then(function (d) { if (d.ok) _perksSync(true); return d; });
+    }
+    function confirmPhone() {
+      var tg = window.Telegram && Telegram.WebApp;
+      if (!tg || !tg.requestContact || !tg.isVersionAtLeast || !tg.isVersionAtLeast('6.9')) { showToast('Обновите Telegram, чтобы подтвердить номер', 'ℹ'); return; }
+      try {
+        tg.requestContact(function (ok, res) {
+          if (!ok) return;
+          _sendContact(res).then(function (d) { showToast(d.ok ? 'Номер подтверждён' : d.message || 'Не удалось подтвердить номер. Попробуйте ещё раз', d.ok ? 'ℹ' : '⚠️'); });
+        });
+      } catch (e) { console.warn('requestContact:', e.message); }
+    }
+    // Кабинет: бонусный счёт
+    function _renderLkBonus() {
+      if (!_perksOn()) return;
+      var has = !!_perks.phone;
+      document.getElementById('lk-bon').textContent = has ? _perks.balance.toLocaleString('ru-RU') : _perks.percent + '%';
+      document.getElementById('lk-bon-sub').textContent = has
+        ? _bonusWord(_perks.balance) + ' = ' + (_perks.balance * BONUS_VALUE).toFixed(2) + ' BYN. С заказа вернём ' + _perks.percent + '%'
+        : 'с заказа вернём бонусами';
+      document.getElementById('lk-bon-phone').style.display = has ? 'none' : '';
+      document.getElementById('lk-bon-ref').style.display = has ? '' : 'none';
+    }
     function _bonusWord(n) {
       var m100 = n % 100, m10 = n % 10;
       if (m100 >= 11 && m100 <= 19) return 'бонусов';
@@ -4364,40 +4514,38 @@
       return 'бонусов';
     }
     function _bonusMax(subtotal) {
-      return Math.max(0, Math.min(_bonusBalance, Math.floor(subtotal * BONUS_MAX_SHARE / BONUS_VALUE + 1e-6)));
+      return Math.max(0, _perksOn() ? Math.min(_perks.balance, Math.floor(Math.max(0, Math.round(subtotal * 100) - _perksGap) * _perks.maxShare / 100)) : 0);
     }
     // Рисует ползунок и возвращает скидку в рублях
     function _renderBonusPick(subtotal) {
       _bonusSub = subtotal;
-      var pick = document.getElementById('cs-bon-pick'), sub = document.getElementById('cs-bonus-sub');
-      if (sub && _bonusBalance > 0) sub.textContent = _bonusBalance + ' ' + _bonusWord(_bonusBalance);
+      var pick = document.getElementById('cs-bon-pick');
       var max = _bonusMax(subtotal);
-      if (_bonusUse > max) _bonusUse = max;
+      var use = Math.min(_bonusUse, max); // выбор клиента не меняем: вернёт товар — вернётся и скидка
       if (!pick) return 0;
       pick.style.display = _bonusOn ? 'block' : 'none';
       if (!_bonusOn) return 0;
       var r = document.getElementById('cs-bon-range');
-      r.max = max; r.value = _bonusUse;
-      r.style.setProperty('--p', (max ? _bonusUse / max * 100 : 0) + '%');
-      rollHTML(document.getElementById('cs-bon-val'), '<span data-roll="n">' + _bonusUse + '</span> ' + _bonusWord(_bonusUse) + ' · −<span data-roll="a">' + (_bonusUse * BONUS_VALUE).toFixed(2) + '</span>' + BYN);
+      r.max = max; r.value = use;
+      r.style.setProperty('--p', (max ? use / max * 100 : 0) + '%');
+      rollHTML(document.getElementById('cs-bon-val'), '<span data-roll="n">' + use + '</span> ' + _bonusWord(use) + ' · −<span data-roll="a">' + (use * BONUS_VALUE).toFixed(2) + '</span>' + BYN);
       document.getElementById('cs-bon-max').textContent = max;
-      return _bonusUse * BONUS_VALUE;
+      return use * BONUS_VALUE;
     }
     function setBonusUse(v) {
       _bonusUse = Math.max(0, parseInt(v, 10) || 0);
       _renderCartSummary.last && _renderCartSummary.apply(null, _renderCartSummary.last);
     }
     function toggleBonus(el) {
-      if (_bonusBalance <= 0) {
+      if (!_perksOn() || !_perks.balance) {
         el.checked = false;
-        showToast('Бонусная программа скоро появится', 'ℹ');
+        if (!_perksOn()) showToast('Бонусная программа скоро появится', 'ℹ');
+        else if (!_perks.phone) confirmPhone();
+        else showToast('Бонусов пока нет. Вернём ' + _perks.percent + '% с этого заказа', 'ℹ');
         return;
       }
       _bonusOn = el.checked;
       if (_bonusOn) _bonusUse = _bonusMax(_bonusSub);
-      var sw = document.getElementById('cs-bonus-sw');
-      sw.style.background = el.checked ? '#C9A227' : '#E6DED1';
-      sw.firstChild.style.transform = el.checked ? 'translateX(20px)' : 'none';
       _renderCartSummary.last && _renderCartSummary.apply(null, _renderCartSummary.last);
     }
 
@@ -4690,7 +4838,8 @@
       const coItems = _ofMode(cartMode);
       const subtotal = coItems.reduce((s, i) => s + i.price * i.quantity, 0);
       const isDel = cartMode === 'now' && deliveryMethod === 'delivery';
-      const total = subtotal + (isDel ? DELIVERY_COST : 0);
+      const off = _perkOff(subtotal);
+      const total = subtotal + (isDel ? DELIVERY_COST : 0) - off.all / 100;
       document.getElementById('checkout-total').textContent = total.toFixed(2);
       rollNum(document.getElementById('co-btn-sum'), total.toFixed(2));
       var lines = document.getElementById('co-lines');
@@ -4712,6 +4861,7 @@
       var name = (document.getElementById('checkout-name').value || '').trim();
       if (!name) return 'Укажите имя';
       if (!validatePhone(phone)) return 'Укажите телефон';
+      if (_perkPhoneBad()) return 'Проверьте номер';
       if (cartMode === 'morning') {
         if (_notForMorning().length) return 'Есть товары не к утру';
         if (!document.getElementById('preorder-date').value) return 'Выберите дату';
@@ -4735,7 +4885,10 @@
       var ph = (document.getElementById('checkout-phone').value || '').trim();
       var bad = ph.length >= 6 && !validatePhone(ph);
       document.getElementById('co-phone-f').classList.toggle('co-err', bad);
-      document.getElementById('co-phone-err').style.display = bad ? 'flex' : 'none';
+      var other = !bad && validatePhone(ph) && _perkPhoneBad();
+      document.getElementById('co-phone-err').lastElementChild.textContent = other
+        ? 'Скидка привязана к номеру ' + _niceBy(_perks.phone) + '. Укажите его или уберите скидку в корзине' : 'Номер вида +375 (29) 123-45-67';
+      document.getElementById('co-phone-err').style.display = bad || other ? 'flex' : 'none';
     }
     function _hhmmAfter(min) {
       var d = new Date(Date.now() + min * 60000);
@@ -4833,6 +4986,7 @@
           var inp = document.getElementById(targetId || 'checkout-phone');
           if (!inp) return;
           inp.value = String(num); formatPhone(inp); _syncCheckoutBtn();
+          _sendContact(res);
         });
       } catch (e) {}
     }
@@ -5058,6 +5212,7 @@
       try { tgName = (Telegram.WebApp.initDataUnsafe.user || {}).first_name || ''; } catch (e) {}
       document.getElementById('checkout-name').value = c.name || tgName || '';
       if (c.phone) document.getElementById('checkout-phone').value = c.phone;
+      if (_perkPhoneBad()) { c.phone = _niceBy(_perks.phone); document.getElementById('checkout-phone').value = c.phone; }
       var canTg = !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.requestContact && Telegram.WebApp.isVersionAtLeast && Telegram.WebApp.isVersionAtLeast('6.9'));
       document.getElementById('co-tg-phone').style.display = canTg ? 'flex' : 'none';
       if (c.address) {
@@ -5117,6 +5272,8 @@
       _checkoutLock = true;
       const btn = document.getElementById('submit-checkout-btn');
       const resetBtn = () => { btn.disabled = false; _checkoutLock = false; _syncCheckoutBtn(); };
+      // Цена сменилась, пока окно было открыто: сначала показываем новую сумму
+      if (_repriceCart()) { updateCartUI(); updateCheckoutTotal(); resetBtn(); showToast('Цены обновились. Проверьте сумму и подтвердите ещё раз', 'ℹ️'); return; }
       if (cartMode === 'morning') return _submitMorning(btn, resetBtn);
       try {
         const name = document.getElementById('checkout-name').value.trim();
@@ -5151,7 +5308,8 @@
         let cartSnapshot;
         cartSnapshot = _coSnapshot('now');
         const subtotal = cartSnapshot.reduce((s, i) => s + i.price * i.quantity, 0);
-        const total = subtotal + (deliveryMethod === 'delivery' ? DELIVERY_COST : 0);
+        const off = _perkOff(subtotal);
+        const total = subtotal + (deliveryMethod === 'delivery' ? DELIVERY_COST : 0) - off.all / 100;
         const orderId = 'ORD' + Date.now();
         const ok = await sendOrderToServer({
             orderNumber: orderId,
@@ -5163,10 +5321,13 @@
             items: JSON.stringify(cartSnapshot),
             total,
             note: note || "",
+            off,
         });
         if (!ok) { resetBtn(); return; }
+        _receiptOff = { promo: off.promo, bonus: off.bonus, code: _promo };
         saveOrderToHistory(cartSnapshot, total, name, phone, deliveryMethod === 'delivery' ? 'delivery' : 'pickup');
         cart = _ofMode('morning');
+        _perksReset();
         updateCartUI(); updateFloatingCart(); renderProducts(); renderBestsellers();
         document.getElementById('checkout-name').value='';
         document.getElementById('checkout-phone').value='';
@@ -5205,7 +5366,9 @@
         const when = dateVal + ' в ' + timeVal;
         let cartSnapshot;
         cartSnapshot = _coSnapshot('morning');
-        const total = cartSnapshot.reduce((s, i) => s + i.price * i.quantity, 0);
+        const subtotal = cartSnapshot.reduce((s, i) => s + i.price * i.quantity, 0);
+        const off = _perkOff(subtotal);
+        const total = subtotal - off.all / 100;
         const orderId = 'PRE' + Date.now();
         const ok = await sendOrderToServer({
             orderNumber: orderId,
@@ -5215,10 +5378,13 @@
             items: JSON.stringify(cartSnapshot),
             total,
             note: note || "",
+            off,
         });
         if (!ok) { resetBtn(); return; }
+        _receiptOff = { promo: off.promo, bonus: off.bonus, code: _promo };
         saveOrderToHistory(cartSnapshot, total, name, phone, 'preorder');
         cart = _ofMode('now');
+        _perksReset();
         updateCartUI(); updateFloatingCart(); renderProducts(); renderBestsellers();
         updatePreorderBottomBar(); updatePreorderCartUI();
         document.getElementById('checkout-note').value = '';
@@ -5273,6 +5439,7 @@
       } catch (e) { console.warn('QR:', e); }
     }
 
+    var _receiptOff = null; // скидка последнего заказа — строкой в составе чека
     function _fillReceiptCommon(orderId, cartSnapshot, total, isDelivery) {
       var num = _displayNum(orderId);
       document.getElementById('receipt-order-id').textContent = '№' + num + ' · сегодня в ' + _hhmm(new Date());
@@ -5291,6 +5458,9 @@
           + '<span class="rc-num" style="white-space:nowrap;">' + (item.price * item.quantity).toFixed(2) + BYN + '</span>'
           + '</div>';
       }).join('');
+      if (_receiptOff) [['Промокод ' + _receiptOff.code, _receiptOff.promo], ['Бонусы', _receiptOff.bonus]].forEach(function (o) {
+        if (o[1]) document.getElementById('receipt-items').insertAdjacentHTML('beforeend', '<div class="rc-row rc-save"><span></span><span>' + escHtml(o[0]) + '</span><span class="rc-num" style="white-space:nowrap;">−' + (o[1] / 100).toFixed(2) + BYN + '</span></div>');
+      });
       // Свёрнутый вид: до 4 плиток с фото; если позиций больше — 3 фото и «+N»
       var tileImg = function (item) {
         var src = productImages[item.product_id];
@@ -6114,6 +6284,8 @@
       document.getElementById('lk-contacts').textContent = sub;
       document.getElementById('lk-contacts').style.display = sub ? 'block' : 'none';
       _lkFavSub();
+      _renderLkBonus();
+      _perksSync(true);
     }
 
     // ── ЛК: избранное, личные данные, уведомления ─────────────────────────────
@@ -7217,9 +7389,19 @@
                     payment: order.payment || "",
                     items: typeof order.items === 'string' ? order.items : JSON.stringify(order.items),
                     total: order.total,
-                    note: order.note || ""
+                    note: order.note || "",
+                    promo: order.off && order.off.promo ? _promo : "",
+                    bonusCents: order.off ? order.off.bonus : 0,
+                    perkOff: order.off ? order.off.all : 0
                 })
             });
+            // Код закончился или бонусы изменились: заказ не записан, показываем причину и новую сумму
+            if (res.status === 409) {
+                const d = await res.json().catch(() => ({}));
+                showToast(d.message || 'Скидка изменилась. Проверьте сумму и повторите', '⚠️');
+                _perksSync(true);
+                return false;
+            }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             // Настоящий номер заказа (как в CRM) — для чека и QR
             const data = await res.json().catch(() => ({}));
@@ -7232,6 +7414,7 @@
     }
     // ── Start ──────────────────────────────────────────────────────────────────
     initApp();
+    _perksSync(true);
     _segInit();
     _tb.init();
     _syncTabbar('main');
