@@ -499,7 +499,8 @@
       <div class="mf-socs">
        <a class="mf-soc" href="https://www.instagram.com/maminhleb_vitebsk?igsh=MXFsb2libDJ3YzdzNg==" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
       </div>
-      <nav class="mf-nav"><button type="button" data-action="mfGo" data-arg="mf-about">О пекарне</button><i></i><button type="button" data-action="mfGo" data-arg="mf-contacts">Контакты</button></nav>
+      <nav class="mf-nav"><button type="button" data-action="mfGo" data-arg="mf-about">О пекарне</button><i></i><button type="button" data-action="mfGo" data-arg="mf-contacts">Контакты</button><i></i><button type="button" data-action="lkOpen" data-arg="docs">Документы</button></nav>
+      <div id="mf-seller" class="mf-seller"></div>
       <p class="mf-copy">© <span id="mf-year">2026</span> Alexandroff bakery</p>
      </div>
     </div>
@@ -620,7 +621,6 @@
     .co-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;cursor:pointer}
     .co-pick .co-in{display:flex;justify-content:space-between;align-items:center}
     .co-foot{flex-shrink:0;padding:14px 32px max(env(safe-area-inset-bottom,0px),22px)}
-    .co-agree{text-align:center;font-size:11px;font-weight:500;color:var(--mc-mut);margin-top:10px}
     /* окно оформления в стиле макета: заливка полей, янтарные активные кнопки, Playfair в заголовках */
     .co-panel{background:#FDF6EE}
     .co-head{align-items:flex-start;padding-top:18px}
@@ -684,7 +684,6 @@
     .co-fbar .co-btn{flex:1;min-width:0;width:auto;white-space:nowrap;height:60px;gap:12px;padding:0 18px;font:700 18px 'Playfair Display',serif;box-shadow:0 10px 22px rgba(236,159,26,.3)}
     .co-fbar .co-btn.co-off{box-shadow:none;color:#fff}
     .co-fbar .co-btn.co-off .co-arr{display:none}
-    .co-agree{font-size:12px;margin-top:12px}
     @media (max-width:440px){
      .co-head,.co-body{padding-left:20px;padding-right:20px}.co-foot{margin:0 20px}
      .co-chips{gap:7px}.co-chips button{padding:10px}.co-chips button b{font-size:18px}.co-chips button small{font-size:12px}
@@ -857,12 +856,12 @@
      </div>
 
      <div class="co-foot">
+      <div id="co-offer" class="rg-ck" role="checkbox" tabindex="0" aria-checked="false" data-action="coOffer"><i></i><span>Ознакомлен(а) с <u role="link" tabindex="0" data-action="docOpen" data-arg="d-offer">публичной офертой</u> и <u role="link" tabindex="0" data-action="docOpen" data-arg="d-policy">политикой обработки данных</u></span></div>
       <div class="co-fbar">
        <div class="co-ftot"><span>Итого к оплате</span><b class="mc-num"><span id="co-btn-sum">0.00</span> BYN</b></div>
        <span class="co-fpay" id="co-foot-pay">В пекарне</span>
        <button type="submit" id="submit-checkout-btn" class="co-btn"><span id="co-btn-text">Подтвердить заказ</span><svg class="co-arr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
       </div>
-      <div id="checkout-submit-sub" class="co-agree">Нажимая, вы соглашаетесь с условиями заказа</div>
       <span id="checkout-total" style="display:none;">0.00</span>
      </div>
     </form>
@@ -1530,7 +1529,13 @@
    </button>
    <div class="lk-hero" style="flex:1.3 1 auto;display:flex;align-items:center;">
     <span class="lk-hero-img" aria-hidden="true"></span>
-    <div style="position:relative;max-width:62%;">
+    <div id="lk-hero-reg" style="position:relative;max-width:66%;">
+     <div class="lk-cap" style="opacity:.85;">Ваш профиль</div>
+     <div class="lk-serif" style="font-size:34px;line-height:1.05;margin-top:12px;">Регистрация</div>
+     <div style="font-size:15px;font-weight:500;line-height:1.35;margin-top:8px;opacity:.92;">Имя, телефон и адрес подставим в заказ сами</div>
+     <button type="button" class="lk-tap lk-pill" data-action="lkOpen" data-arg="reg" style="white-space:nowrap;">Создать профиль <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div id="lk-hero-bonus" style="position:relative;max-width:62%;display:none;">
      <div class="lk-cap" style="opacity:.85;">Бонусный счёт</div>
      <div class="lk-serif" style="font-size:50px;line-height:1.05;margin-top:12px;">Скоро</div>
      <div style="font-size:15px;font-weight:500;line-height:1.35;margin-top:8px;opacity:.92;">Копите баллы за каждый заказ</div>
@@ -1563,6 +1568,7 @@
   <!-- ЛК: экран раздела (избранное, личные данные, уведомления) поверх кабинета -->
   <style>
    #lk-sheet{position:fixed;inset:0;z-index:54;display:none;flex-direction:column;background:var(--app-bg);font-family:'Nunito',sans-serif;color:#2a1a0e}
+   #lk-sheet.lk-top{z-index:120} /* документ, открытый из окна оформления */
    #lk-sheet.on{display:flex;animation:lkIn .26s cubic-bezier(.2,.8,.2,1) both}
    @keyframes lkIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
    @media (prefers-reduced-motion:reduce){#lk-sheet.on{animation:none}}
@@ -1587,6 +1593,39 @@
    .lk-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:18px;background:rgba(255,250,243,.9);box-shadow:0 10px 24px rgba(61,31,10,.08)}
    .lk-seg button{height:46px;border:none;border-radius:14px;background:transparent;font:700 16px 'Nunito',sans-serif;color:#7d6a56;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
    .lk-seg button[aria-checked="true"]{background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;box-shadow:0 4px 12px rgba(236,159,26,.3)}
+   /* регистрация, согласия и документы */
+   .rg-ck{display:flex;gap:12px;align-items:flex-start;padding:11px 0;font:600 14px/1.4 'Nunito',sans-serif;color:#3a2210;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .rg-ck i{flex:0 0 26px;box-sizing:border-box;height:26px;border-radius:9px;border:1.5px solid #C9962E;background:#FFFDF8;display:flex;align-items:center;justify-content:center}
+   .rg-ck[aria-checked="true"] i{background:linear-gradient(135deg,#F5C451,#E39E1E);border-color:transparent}
+   .rg-ck[aria-checked="true"] i::after{content:'';width:6px;height:12px;border:solid #3a2210;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+   .rg-ck span{flex:1;min-width:0;padding-top:3px}
+   .rg-ck u,.rg-t u{color:#A8741E;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+   .rg-ck small{display:block;font:600 12px/1.4 'Nunito',sans-serif;color:#7d6a56;margin-top:2px}
+   .rg-ck+.rg-ck{border-top:1px solid rgba(192,137,47,.25)}
+   .co-foot .rg-ck{padding:0 0 14px}
+   .rg-row{display:flex;align-items:center;gap:12px;width:100%;position:relative;z-index:1;border:none;background:none;text-align:left;padding:13px 0;font:800 15px/1.25 'Nunito',sans-serif;color:#3a2210;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .rg-row+.rg-row{border-top:1px solid rgba(192,137,47,.25)}
+   .rg-row small{display:block;font:600 12px/1.35 'Nunito',sans-serif;color:#7d6a56;margin-top:2px}
+   .rg-row span{flex:1;min-width:0}
+   .rg-row::after{content:'';width:8px;height:8px;border:solid #C9962E;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px}
+   .rg-t{font:500 14.5px/1.55 'Nunito',sans-serif;color:#3a2210;overflow-wrap:anywhere}
+   .rg-t h3{margin:20px 0 6px;font:italic 700 18px/1.25 'Playfair Display',serif;color:#5a3418}
+   .rg-t h3:first-child{margin-top:0}
+   .rg-t p{margin:0 0 8px}
+   .rg-t ul{margin:0 0 8px;padding:0 0 0 18px;list-style:disc}
+   .rg-t li{margin:0 0 4px}
+   .mf-seller{width:100%;max-width:400px;margin:18px auto 0;padding:0 8px;box-sizing:border-box;text-align:center;font:500 12px/1.6 'Nunito',sans-serif;color:#7d6a56;overflow-wrap:anywhere}
+   .mf-seller b{display:block;font:800 10.5px/1.2 'Nunito',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#A8741E;margin-bottom:6px}
+   .mf-seller p{margin:0 0 6px}
+   .rg-t img{display:block;max-width:100%;border-radius:12px;margin:8px 0}
+   .mf-seller mark,.rg-t mark{background:#FBE3A6;color:#7a3d06;border-radius:6px;padding:1px 6px;font-weight:700}
+   .rg-ko{position:fixed;left:14px;right:14px;z-index:56;max-width:480px;margin:0 auto;background:radial-gradient(120% 160% at 15% 0%,#7a4a26,#4a2a12);border-radius:24px;padding:18px 18px 16px;box-shadow:0 14px 34px rgba(40,20,6,.45);color:#FFF1DC;font:600 13.5px/1.45 'Nunito',sans-serif}
+   .rg-ko::after{content:'';position:absolute;inset:5px;border:1px solid rgba(243,199,102,.45);border-radius:19px;pointer-events:none}
+   .rg-ko b{display:block;font:italic 700 20px/1.15 'Playfair Display',serif;color:#F3C766;margin-bottom:6px}
+   .rg-ko div{display:flex;gap:10px;margin-top:12px;position:relative;z-index:1}
+   .rg-ko button{flex:1;height:44px;border-radius:99px;font:800 14px 'Nunito',sans-serif;border:0;background:linear-gradient(135deg,#F5C451,#E39E1E);color:#3a2210;cursor:pointer}
+   .rg-ko button+button{background:none;border:1.5px solid rgba(243,199,102,.6);color:#F3C766}
+   body:not(.tabbar-on) .rg-ko,body.sheet-on .rg-ko,#lk-sheet.on~.rg-ko{display:none!important}
    .lk-sh-h{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7d6a56;margin:20px 4px 8px}
    .lk-sw-row{display:flex;align-items:center;gap:14px}
    .lk-sw-row b{display:block;font-size:16px;font-weight:800}
@@ -1925,11 +1964,13 @@
   </style>
   <div id="lk-sheet" role="dialog" aria-modal="true" aria-labelledby="lk-sh-t">
    <div class="lk-sh-top">
-    <button type="button" data-action="lkClose" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button>
+    <button type="button" data-action="lkBack" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button>
     <h2 id="lk-sh-t"></h2>
    </div>
    <div class="lk-sh-body" id="lk-sh-body"></div>
   </div>
+  <!-- Уведомление о памяти телефона: один раз, пока не нажали кнопку -->
+  <div id="rg-ko" class="rg-ko" role="region" aria-label="Файлы cookie и память телефона" style="display:none;"><b>Только нужное</b>Храним на телефоне избранное, контакт и историю заказов, чтобы приложение работало. Рекламных cookie нет.<div><button type="button" data-action="koOk">Понятно</button><button type="button" data-action="koMore">Подробнее</button></div></div>
 
   <!-- Нижняя панель -->
   <nav id="tabbar" class="tabbar" aria-label="Разделы">
@@ -4718,13 +4759,21 @@
         var tv = document.getElementById('preorder-time').value;
         if (!tv) return 'Выберите время';
         if (tv < '07:00' || tv > '11:00') return 'Время 07:00–11:00';
-        return '';
+        return _offerOn() ? '' : 'Примите условия';
       }
       if (deliveryMethod === 'delivery') {
         if (!(document.getElementById('checkout-address').value || '').trim()) return 'Укажите адрес';
         if (!document.getElementById('checkout-payment').value) return 'Выберите оплату';
       } else if (!document.getElementById('checkout-pickup-time').value) return 'Выберите время';
-      return '';
+      return _offerOn() ? '' : 'Примите условия';
+    }
+    // Отметка об оферте в окне оформления
+    function _offerOn() { return document.getElementById('co-offer').getAttribute('aria-checked') === 'true'; }
+    function _offerSet(on) { document.getElementById('co-offer').setAttribute('aria-checked', !!on); }
+    function _offerMissing(resetBtn) {
+      if (_offerOn()) return false;
+      resetBtn(); showToast('Отметьте, что ознакомились с офертой', '⚠️');
+      return true;
     }
     function _syncCheckoutBtn() {
       var btn = document.getElementById('submit-checkout-btn');
@@ -5065,6 +5114,8 @@
         [['checkout-apartment', c.apt], ['checkout-entrance', c.ent], ['checkout-floor', c.floor], ['checkout-intercom', c.icom]].forEach(function (f) { document.getElementById(f[0]).value = f[1] || ''; });
       }
       _coSavedRows(c);
+      // эту редакцию оферты уже принимали на этом телефоне — отметка стоит
+      _offerSet(_docs().offer === DOC_VER);
       document.getElementById('co-note-add').style.display = 'flex';
       document.getElementById('co-note-f').style.display = 'none';
       const dd = document.getElementById('address-dropdown');
@@ -5147,6 +5198,7 @@
         if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', '⚠️'); return; }
         if (deliveryMethod === 'delivery' && !address) { resetBtn(); showToast('Пожалуйста, укажите адрес доставки', '⚠️'); return; }
         if (deliveryMethod === 'pickup' && !pickupTime) { resetBtn(); showToast('Пожалуйста, выберите время получения', '⚠️'); return; }
+        if (_offerMissing(resetBtn)) return;
         btn.disabled = true; document.getElementById('co-btn-text').textContent = 'Отправляем…';
         let cartSnapshot;
         cartSnapshot = _coSnapshot('now');
@@ -5201,6 +5253,7 @@
         if (timeVal < '07:00' || timeVal > '11:00') { resetBtn(); showToast('Время получения: 07:00–11:00', '⚠️'); return; }
         if (!name || !phone) { resetBtn(); showToast('Пожалуйста, укажите имя и телефон', '⚠️'); return; }
         if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', '⚠️'); return; }
+        if (_offerMissing(resetBtn)) return;
         btn.disabled = true; document.getElementById('co-btn-text').textContent = 'Отправляем…';
         const when = dateVal + ' в ' + timeVal;
         let cartSnapshot;
@@ -6114,6 +6167,8 @@
       document.getElementById('lk-contacts').textContent = sub;
       document.getElementById('lk-contacts').style.display = sub ? 'block' : 'none';
       _lkFavSub();
+      _lkHero();
+      _regSync();
     }
 
     // ── ЛК: избранное, личные данные, уведомления ─────────────────────────────
@@ -6157,22 +6212,39 @@
       var on = lkFavs().indexOf(id) !== -1;
       return '<button type="button" class="cd-fav' + (on ? ' on' : '') + '" data-action="pdFav" data-fav="' + escHtml(id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Убрать из избранного' : 'В избранное') + '">' + _HEART + '</button>';
     }
-    var _lk = { kind: null, notify: null, busy: false };
-    var LK_TITLES = { fav: 'Избранное', me: 'Личные данные', notify: 'Уведомления' };
-    function lkOpen(kind) {
+    var _lk = { kind: null, notify: null, busy: false, stack: [] };
+    var LK_TITLES = { fav: 'Избранное', me: 'Личные данные', notify: 'Уведомления',
+      reg: 'Регистрация', docs: 'Документы', clear: 'Очистить данные', del: 'Удалить профиль',
+      'd-offer': 'Публичная оферта', 'd-policy': 'Политика данных', 'd-pd': 'Согласие', 'd-cookie': 'Память телефона', 'd-seller': 'О продавце' };
+    // back — вернуться сюда же кнопкой «Назад» (документ из регистрации, строка из «Документов»)
+    function lkOpen(kind, back) {
       if (!LK_TITLES[kind]) return;
+      if (back && _lk.kind) _lk.stack.push([_lk.kind, document.getElementById('lk-sh-body').scrollTop]);
+      else {
+        _lk.stack = [];
+        if (kind === 'reg') _regStart();
+        document.getElementById('lk-sheet').classList.toggle('lk-top', document.body.classList.contains('sheet-on'));
+      }
       _lk.kind = kind;
       document.getElementById('lk-sh-t').textContent = LK_TITLES[kind];
       _lkRender();
       var sh = document.getElementById('lk-sheet');
       sh.classList.remove('on'); void sh.offsetWidth; sh.classList.add('on');
       document.getElementById('lk-sh-body').scrollTop = 0;
-      if (kind === 'notify') _lkNotify();
+      if (kind === 'notify' || kind === 'docs') _lkNotify();
+    }
+    function lkBack() {
+      var prev = _lk.stack.pop();
+      if (!prev) { lkClose(); return; }
+      _lk.kind = prev[0];
+      document.getElementById('lk-sh-t').textContent = LK_TITLES[prev[0]];
+      _lkRender();
+      document.getElementById('lk-sh-body').scrollTop = prev[1];
     }
     function lkClose() {
       var sh = document.getElementById('lk-sheet');
-      if (sh) sh.classList.remove('on');
-      _lk.kind = null;
+      if (sh) sh.classList.remove('on', 'lk-top');
+      _lk.kind = null; _lk.stack = [];
     }
     function _lkRender() {
       var body = document.getElementById('lk-sh-body'), k = _lk.kind;
@@ -6220,7 +6292,8 @@
               return '<button type="button" role="radio" data-action="lkPay" data-arg="' + o[0] + '" aria-checked="' + (c.pay === o[0]) + '">' + o[1] + '</button>';
             }).join('') + '</div>'
           + '<p class="lk-sh-note">Подставим в заказ, чтобы не вводить заново. Хранится только на этом телефоне.</p>'
-          + '<div style="text-align:center;margin-top:18px"><button type="button" class="lk-btn" data-action="lkSaveMe" style="width:100%">Сохранить</button></div>';
+          + '<div style="text-align:center;margin-top:18px"><button type="button" class="lk-btn" data-action="lkSaveMe" style="width:100%">Сохранить</button></div>'
+          + '<div class="lk-sh-card" style="padding-top:6px;padding-bottom:6px;margin-top:20px"><button type="button" class="rg-row" data-action="docOpen" data-arg="docs"><span>Документы и согласия<small>Оферта, политика, удаление данных</small></span></button></div>';
         document.getElementById('lk-me-phone').addEventListener('input', function () { formatPhone(this); });
       } else if (k === 'notify') {
         var st = _lk.notify, busy = _lk.busy || st === null;
@@ -6229,8 +6302,8 @@
           + '<button type="button" class="lk-sw" role="switch" data-action="lkNotifyTgl" aria-checked="' + (st === true) + '" aria-label="Акции и «Счастливый час»"' + (busy || st === 'na' ? ' disabled' : '') + '></button></div></div>'
           + '<p class="lk-sh-note">' + (st === 'na' ? 'Настройка доступна, когда приложение открыто из Telegram-бота.'
             : st === 'err' ? 'Не удалось загрузить настройку. Попробуйте позже.'
-            : 'Сообщения о ваших заказах приходят всегда — их не отключить.') + '</p>';
-      }
+            : 'Включая, вы соглашаетесь получать от нас рекламные сообщения. Отключить можно в любой момент.<br>Сообщения о ваших заказах приходят всегда — их не отключить.') + '</p>';
+      } else _lkRenderDocs(body, k);
     }
     function lkSaveMe() {
       var n = document.getElementById('lk-me-name'), ph = document.getElementById('lk-me-phone');
@@ -6250,13 +6323,13 @@
       showToast('Сохранено', 'ℹ️');
       lkClose();
     }
-    // Подписка на акции: сервер хранит отписавшихся (bot_state.hh_optout), личность — из подписанного initData
+    // Подписка на акции: согласие хранит сервер (журнал bot_consent), личность — из подписанного initData
     function _lkNotifyReq(on) {
       var data = (typeof _tgInitData !== 'undefined' && _tgInitData) || '';
       if (!data) { _lk.notify = 'na'; _lk.busy = false; _lkRender(); return; }
       var payload = { tgInitData: data };
-      if (typeof on === 'boolean') payload.on = on;
-      _lk.busy = true; if (_lk.kind === 'notify') _lkRender();
+      if (typeof on === 'boolean') { payload.on = on; payload.version = DOC_VER; }
+      _lk.busy = true; _lkNotifyDraw();
       fetch('/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
@@ -6268,13 +6341,292 @@
           if (typeof on === 'boolean') showToast('Не удалось сохранить. Попробуйте ещё раз', '⚠️');
           else _lk.notify = 'err';
         })
-        .then(function () { _lk.busy = false; if (_lk.kind === 'notify') _lkRender(); });
+        .then(function () { _lk.busy = false; _lkNotifyDraw(); });
     }
+    function _lkNotifyDraw() { if (_lk.kind === 'notify' || _lk.kind === 'docs') _lkRender(); }
     function _lkNotify() { _lk.notify = null; _lkNotifyReq(); }
     function lkNotifyTgl() {
       if (_lk.busy || typeof _lk.notify !== 'boolean') return;
       try { Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {}
       _lkNotifyReq(!_lk.notify);
+    }
+
+    // ── Регистрация, согласия, документы ──────────────────────────────────────
+    // Редакция документов. Меняете текст — ставьте новую дату: клиента попросят принять оферту заново,
+    // а сервер запишет, с какой именно редакцией он согласился.
+    var DOC_VER = '2026-12-23';
+    // Реквизиты продавца. Пустые поля видны в документах жёлтой пометкой — без них приложение клиентам не показывать.
+    var SELLER = {
+      name: '',      // полное наименование юрлица или «ИП Фамилия Имя Отчество»
+      address: '',   // юридический адрес
+      unp: '',       // УНП
+      reg: '',       // дата и орган государственной регистрации
+      regNum: '',    // номер в Едином государственном регистре (ЕГР)
+      trade: '',     // дата включения в Торговый реестр
+      tradeNum: '',  // регистрационный номер в Торговом реестре
+      maker: '',     // изготовитель товаров: полное название и адрес
+      receipt: '',   // образец кассового чека: путь к картинке, например /images/receipt-sample.webp
+      claim: '',     // срок ответа на жалобу покупателя
+      refund: '',    // срок возврата денег
+      email: '',     // почта для обращений и отзыва согласия
+      office: '',    // отдел торговли местного исполкома: название и телефон
+      book: '',      // где лежит книга замечаний и предложений
+      keep: '',      // сколько хранятся данные заказов
+      country: ''    // страна, где стоит сервер
+    };
+    var SELLER_PHONE = '+375 (29) 722-20-22';
+    function _sv(key, label) { return SELLER[key] ? escHtml(SELLER[key]) : '<mark>указать: ' + label + '</mark>'; }
+    function _docDate(d) { d = new Date(d); return isNaN(d) ? '' : d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+    function _docLink(kind, text) { return '<u role="link" tabindex="0" data-action="docOpen" data-arg="' + kind + '">' + text + '</u>'; }
+
+    // [заголовок, абзац | [пункты списка], …]
+    function _docText(kind) {
+      var who = _sv('name', 'наименование продавца'), adr = _sv('address', 'юридический адрес'), mail = _sv('email', 'эл. почта');
+      var contacts = 'Телефон ' + SELLER_PHONE + ', эл. почта ' + mail + '.';
+      if (kind === 'd-offer') return [
+        ['1. О чём этот документ',
+          'Это предложение ' + who + ' (дальше — «Пекарня») заключить договор розничной купли-продажи выпечки, десертов и напитков через приложение «Мамин Хлеб».',
+          'Договор заключён, когда вы отметили согласие с офертой, нажали «Подтвердить заказ» и приложение показало номер заказа.'],
+        ['2. Заказ',
+          'Вы выбираете товары, способ получения и время, указываете имя и телефон. Для доставки нужен ещё адрес.',
+          'Описание, вес или размер и цена указаны в карточке товара.',
+          'Предзаказ к утру можно сделать не больше чем на 30 дней вперёд, получение — с 07:00 до 11:00.'],
+        ['3. Цена и оплата',
+          'Цены указаны в белорусских рублях. Сумму заказа вы видите до подтверждения.',
+          'Оплата при получении: наличными или картой. В приложении деньги не списываются, данные карт мы не запрашиваем.',
+          'В «Счастливый час» действует скидка 30% на хлеб, пироги, пирожки, пиццу и глазированный пончик: Пн–Пт 19:00–20:00, Сб–Вс 17:00–18:00.'],
+        ['4. Получение и доставка',
+          ['Самовывоз: г. Витебск, ул. Ленина, 74, бесплатно.', 'Доставка по Витебску: ' + DELIVERY_COST.toFixed(2) + ' BYN, обычно 30–40 минут. Стоимость доставки входит в сумму заказа и оплачивается вместе с ним.'],
+          'Проверьте заказ при получении: состав, упаковку и сумму в чеке.'],
+        ['5. Отказ от заказа и возврат денег',
+          'Пока пекарня не приняла заказ, его можно отменить кнопкой «Отменить» в сообщении бота. Если заказ уже приняли или вы заказывали не из Telegram, позвоните: ' + SELLER_PHONE + '.',
+          'Заказ оплачивается при получении, поэтому при отказе до передачи товара возвращать ничего не нужно.',
+          'Если деньги за товар нужно вернуть, сделаем это в срок: ' + _sv('refund', 'срок возврата денег') + '.'],
+        ['6. Если что-то не так',
+          'Если товар оказался некачественным, вы вправе по своему выбору потребовать замены, снижения цены или возврата денег. Сохраните чек и товар и свяжитесь с нами.',
+          'Продукты питания надлежащего качества обмену и возврату не подлежат.',
+          'Остальные права покупателя определяет закон Республики Беларусь «О защите прав потребителей». Эта оферта их не ограничивает.'],
+        ['7. Жалобы',
+          'Обратиться можно по телефону ' + SELLER_PHONE + ', по эл. почте ' + mail + ' или в пекарне: г. Витебск, ул. Ленина, 74. Назовите номер заказа и опишите, что случилось.',
+          'Ответим в срок: ' + _sv('claim', 'срок ответа на жалобу') + '.',
+          'Можно обратиться и в местный исполком: ' + _sv('office', 'отдел и телефон') + '.'],
+        ['8. Персональные данные',
+          'Имя, телефон и адрес нужны, чтобы выполнить заказ. Подробно — в документе ' + _docLink('d-policy', '«Политика обработки данных»') + '.'],
+        ['9. Изменения и контакты',
+          'К заказу применяется та редакция оферты, с которой вы согласились при его оформлении.', contacts, 'Реквизиты — в разделе ' + _docLink('d-seller', '«О продавце»') + '.']
+      ];
+      if (kind === 'd-policy') return [
+        ['1. Кто отвечает за данные', 'Оператор: ' + who + ', ' + adr + '.', contacts],
+        ['2. Какие данные и зачем',
+          ['Заказ: имя, телефон, состав и сумма, время, комментарий, адрес для доставки, Telegram ID, если заказ сделан из Telegram. Чтобы выполнить заказ. Основание — договор с вами, отдельное согласие не требуется.',
+           'Статус заказа: Telegram ID. Чтобы бот присылал сообщения о вашем заказе.',
+           'Профиль: Telegram ID, дата и редакция согласия. Основание — ваше согласие. Имя, телефон и адрес профиля хранятся только на вашем телефоне, пока вы не сделаете заказ.',
+           'Карточка клиента: имя, телефон, Telegram ID, история заказов, метки и заметки сотрудников, день рождения, если вы его сообщили. Чтобы обслуживать постоянных клиентов.',
+           'Акции: Telegram ID. Чтобы подобрать предложение, учитываем историю заказов, метки и день рождения. Только если вы сами согласились получать рассылку.',
+           'Отзыв: имя, текст, оценка, если вы его оставили. Чтобы улучшать работу.']],
+        ['3. Кто ещё получает данные',
+          ['Сотрудники пекарни и курьер — чтобы собрать и привезти заказ.',
+           'Telegram — через него бот отправляет вам сообщения.',
+           'Railway — сервер и база данных приложения.',
+           'Google (Gemini) — анализ продаж в программе учёта: состав, сумма и статус заказов.'],
+          'Продавать данные или передавать их для чужой рекламы мы не будем.'],
+        ['4. Данные за границей',
+          'Сервер находится за пределами Беларуси: ' + _sv('country', 'страна') + '. Telegram и Google тоже обрабатывают данные за границей. В некоторых странах защита персональных данных слабее, чем в Беларуси: выше риск, что к ним получат доступ посторонние или что защитить свои права там будет сложнее.'],
+        ['5. Сколько храним',
+          ['Данные заказов: ' + _sv('keep', 'срок') + '.',
+           'Карточка клиента: ' + _sv('keep', 'срок') + '.',
+           'Профиль и подписка на акции — пока вы не отзовёте согласие.',
+           'Записи о том, что согласие дали или отозвали, храним как доказательство: ' + _sv('keep', 'срок') + '.']],
+        ['6. Ваши права',
+          ['отозвать согласие в любой момент;', 'узнать, какие ваши данные есть у нас и кому их передавали;', 'исправить неточные данные;', 'потребовать прекратить обработку и удалить данные, если для неё больше нет оснований;', 'пожаловаться в Национальный центр защиты персональных данных.'],
+          'Отозвать согласие можно в приложении: Кабинет → «Личные данные» → «Документы и согласия». По остальным вопросам напишите или позвоните нам.',
+          'Удалим данные и сообщим вам об этом в течение 15 дней.'],
+        ['7. Если вам нет 16 лет', 'Согласие на профиль и рассылку за вас даёт родитель или другой законный представитель.'],
+        ['8. Память телефона', 'Что приложение хранит на вашем устройстве — в документе ' + _docLink('d-cookie', '«Файлы cookie и память телефона»') + '.']
+      ];
+      if (kind === 'd-pd') return [
+        ['Кому даёте согласие', who + ', ' + adr + '. ' + contacts],
+        ['На что',
+          'Вести ваш профиль в приложении «Мамин Хлеб».',
+          ['Данные: Telegram ID, дата и редакция согласия.',
+           'Действия: запись, хранение, использование, удаление — автоматически.',
+           'Кому поручена обработка: Railway (сервер, ' + _sv('country', 'страна') + ').',
+           'Срок: пока вы не отзовёте согласие.'],
+          'Имя, телефон и адрес профиля остаются на вашем телефоне. Пекарня получает их, когда вы отправляете заказ.'],
+        ['Акции и скидки', 'Это отдельное согласие, его можно не давать. Если дали, бот присылает рекламные сообщения, например о начале «Счастливого часа». Для этого используем ваш Telegram ID, а чтобы подобрать предложение — историю заказов, метки и день рождения, если вы его сообщили.'],
+        ['Если согласиться', 'Приложение запомнит, что вы зарегистрированы. Сервер стоит за границей, где данные могут быть защищены слабее, чем в Беларуси.'],
+        ['Если отказаться', 'Профиля не будет, но заказывать можно как раньше.'],
+        ['Как отозвать', 'В любой момент: Кабинет → «Личные данные» → «Документы и согласия» → выключите «Данные профиля». Профиль перестанет действовать сразу. Другие права описаны в документе ' + _docLink('d-policy', '«Политика обработки данных»') + '.'],
+        ['Если вам нет 16 лет', 'Согласие за вас даёт родитель или другой законный представитель.']
+      ];
+      if (kind === 'd-cookie') return [
+        ['Коротко', 'Своих cookie приложение не ставит. Рекламных и аналитических cookie нет. Чтобы не вводить всё заново, часть данных хранится в памяти телефона.'],
+        ['Что хранится на телефоне',
+          ['имя, телефон, адрес и способ оплаты курьеру;', 'избранное;', 'последние 10 заказов;', 'номер текущего заказа и его статус;', 'выбранный режим «Сейчас» или «К утру»;', 'отметки о согласиях и о том, что вы видели это уведомление.'],
+          'Эти записи лежат на телефоне, пока вы их не удалите. Контакты и адрес уходят в пекарню, только когда вы отправляете заказ.'],
+        ['Telegram', 'Приложение загружает служебный файл с telegram.org. Он на время сеанса запоминает параметры запуска. Свои файлы Telegram обрабатывает по собственным правилам.'],
+        ['Как удалить', 'Кабинет → «Личные данные» → «Документы и согласия» → «Очистить данные на этом телефоне». Приложение продолжит работать, но контакт и адрес придётся ввести заново.']
+      ];
+      if (kind === 'd-seller') return [
+        ['Продавец', who, ['Адрес: ' + adr, 'УНП: ' + _sv('unp', 'УНП'), 'Регистрация: ' + _sv('reg', 'дата и орган') + ', номер в ЕГР ' + _sv('regNum', 'номер'), 'Торговый реестр: ' + _sv('trade', 'дата включения') + ', номер ' + _sv('tradeNum', 'номер')]],
+        ['Изготовитель товаров', _sv('maker', 'название и адрес')],
+        ['Пекарня', 'г. Витебск, ул. Ленина, 74', ['Пн–Пт 09:00–20:00', 'Сб–Вс 09:00–18:00']],
+        ['Оплата и доставка', ['Наличными или картой при получении', 'Самовывоз бесплатно, доставка ' + DELIVERY_COST.toFixed(2) + ' BYN']],
+        ['Образец чека', SELLER.receipt ? '<img src="' + escHtml(SELLER.receipt) + '" alt="Образец кассового чека" loading="lazy">' : _sv('receipt', 'фото кассового чека')],
+        ['Вопросы и жалобы', contacts, 'Срок ответа: ' + _sv('claim', 'срок ответа на жалобу') + '.', 'Книга замечаний и предложений: ' + _sv('book', 'где находится') + '.', 'Обращения покупателей рассматривает также местный исполком: ' + _sv('office', 'отдел и телефон') + '.']
+      ];
+      return [];
+    }
+    function _docHtml(kind) {
+      return '<div class="lk-sh-card"><div class="rg-t">' + _docText(kind).map(function (sec) {
+        return '<h3>' + sec[0] + '</h3>' + sec.slice(1).map(function (p) {
+          return Array.isArray(p) ? '<ul>' + p.map(function (li) { return '<li>' + li + '</li>'; }).join('') + '</ul>' : '<p>' + p + '</p>';
+        }).join('');
+      }).join('') + '</div></div><p class="lk-sh-note" style="text-align:center">Редакция от ' + _docDate(DOC_VER) + '</p>';
+    }
+
+    // Сведения о продавце внизу главной: правила дистанционной торговли требуют их на стартовой странице
+    function _sellerFoot() {
+      document.getElementById('mf-seller').innerHTML = '<b>Продавец</b>'
+        + '<p>' + _sv('name', 'наименование') + ', ' + _sv('address', 'адрес') + ', УНП ' + _sv('unp', 'УНП') + '</p>'
+        + '<p>Регистрация: ' + _sv('reg', 'дата и орган') + ', номер в ЕГР ' + _sv('regNum', 'номер') + '</p>'
+        + '<p>Торговый реестр: ' + _sv('trade', 'дата') + ', номер ' + _sv('tradeNum', 'номер') + '</p>'
+        + '<p>Вопросы и жалобы: ' + SELLER_PHONE + ', ' + _sv('email', 'эл. почта') + '</p>'
+        + '<p>Исполком: ' + _sv('office', 'отдел и телефон') + '</p>'
+        + '<p>Пн–Пт 09:00–20:00, Сб–Вс 09:00–18:00</p>'
+        + '<p>Оплата при получении: наличными или картой. Самовывоз или доставка за ' + DELIVERY_COST.toFixed(2) + ' BYN</p>';
+    }
+
+    // Согласия на этом телефоне: { offer: редакция, pd: редакция, since: дата }
+    function _docs() { try { return JSON.parse(localStorage.getItem('mh_docs') || '{}') || {}; } catch (e) { return {}; } }
+    function _docsSave(patch) { try { localStorage.setItem('mh_docs', JSON.stringify(Object.assign(_docs(), patch))); } catch (e) {} }
+    function _isReg() { return !!_docs().pd; }
+    function _lkHero() {
+      var on = _isReg();
+      document.getElementById('lk-hero-reg').style.display = on ? 'none' : '';
+      document.getElementById('lk-hero-bonus').style.display = on ? '' : 'none';
+    }
+    function _profileReq(body) {
+      return fetch('/api/profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ tgInitData: _tgInitData, version: DOC_VER }, body)) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (!d || !d.ok) throw new Error('bad'); return d; });
+    }
+    // Один раз за запуск: профиль мог быть создан или удалён с другого телефона
+    var _regSynced = false;
+    function _regSync() {
+      if (_regSynced || !_tgInitData) return;
+      _regSynced = true;
+      _profileReq({}).then(function (d) {
+        if (d.registered && !_isReg()) _docsSave({ pd: DOC_VER, since: d.since });
+        else if (d.withdrawn && _isReg()) _docsSave({ pd: '', since: '' });
+        else return;
+        _lkHero();
+        if (_lk.kind === 'docs') _lkRender();
+      }).catch(function () { _regSynced = false; });
+    }
+
+    var _reg = {};
+    function _regStart() {
+      var c = {}, tgName = '';
+      try { c = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e) {}
+      try { tgName = (Telegram.WebApp.initDataUnsafe.user || {}).first_name || ''; } catch (e) {}
+      _reg = { name: c.name || tgName, phone: c.phone || '', offer: false, pd: false, promo: false, busy: false };
+    }
+    function _regTick(key, html) {
+      return '<div class="rg-ck" role="checkbox" tabindex="0" aria-checked="' + !!_reg[key] + '" data-action="rgTick" data-arg="' + key + '"><i></i><span>' + html + '</span></div>';
+    }
+    function regSubmit(btn) {
+      if (_reg.busy) return;
+      var name = (_reg.name || '').trim().slice(0, 100), phone = (_reg.phone || '').trim().slice(0, 30);
+      if (!name) { showToast('Укажите имя', '⚠️'); document.getElementById('rg-name').focus(); return; }
+      if (!validatePhone(phone)) { showToast('Проверьте номер телефона', '⚠️'); document.getElementById('rg-phone').focus(); return; }
+      if (!_reg.offer || !_reg.pd) { showToast('Отметьте оферту и согласие на обработку данных', '⚠️'); return; }
+      _reg.busy = true; btn.disabled = true;
+      // Без Telegram серверу некого записать — профиль остаётся на этом телефоне
+      (_tgInitData ? _profileReq({ action: 'register', offer: true, pd: true, promo: _reg.promo }) : Promise.resolve({}))
+        .then(function (d) {
+          var c = {};
+          try { c = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e) {}
+          c.name = name; c.phone = phone;
+          try { localStorage.setItem('mh_contact', JSON.stringify(c)); } catch (e) {}
+          _docsSave({ offer: DOC_VER, pd: DOC_VER, since: d.since || new Date().toISOString() });
+          _renderProfile();
+          if (_lk.kind) lkClose();
+          showToast('Профиль создан', 'ℹ️');
+        })
+        .catch(function () { showToast('Не удалось сохранить. Попробуйте ещё раз', '⚠️'); })
+        .then(function () { _reg.busy = false; btn.disabled = false; });
+    }
+    function lkClear() {
+      try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('mh_') === 0) localStorage.removeItem(k); }); } catch (e) {}
+      location.reload();
+    }
+    function lkDelete(btn) {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      (_tgInitData ? _profileReq({ action: 'withdraw' }) : Promise.resolve())
+        .then(function () {
+          try { localStorage.removeItem('mh_contact'); } catch (e) {}
+          _docsSave({ pd: '', since: '' });
+          _lk.notify = null;
+          _renderProfile();
+          lkClose();
+          showToast('Профиль удалён', 'ℹ️');
+        })
+        .catch(function () { btn.disabled = false; showToast('Не удалось удалить. Попробуйте ещё раз', '⚠️'); });
+    }
+    function _lkRenderDocs(body, k) {
+      if (k.indexOf('d-') === 0) { body.innerHTML = _docHtml(k); return; }
+      if (k === 'reg') {
+        body.innerHTML = '<div class="lk-sh-card">'
+          + '<label class="lk-f"><span>Имя</span><input id="rg-name" type="text" maxlength="100" autocomplete="name" value="' + escHtml(_reg.name) + '"></label>'
+          + '<label class="lk-f" style="margin-bottom:4px"><span>Телефон</span><input id="rg-phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+375 (__) ___-__-__" value="' + escHtml(_reg.phone) + '"></label>'
+          + '</div><div class="lk-sh-h">Документы</div><div class="lk-sh-card" style="padding-top:8px;padding-bottom:8px">'
+          + _regTick('offer', 'Ознакомлен(а) с ' + _docLink('d-offer', 'публичной офертой') + ' и принимаю её условия')
+          + _regTick('pd', 'Даю ' + _docLink('d-pd', 'согласие на обработку персональных данных') + ' для ведения профиля')
+          + (_tgInitData ? _regTick('promo', 'Хочу получать акции и скидки<small>По желанию. Можно отключить в любой момент</small>') : '')
+          + '</div><button type="button" class="lk-btn" data-action="regSubmit" style="width:100%;margin-top:18px">Зарегистрироваться</button>'
+          + '<p class="lk-sh-note" style="text-align:center">Без регистрации тоже можно заказать</p>';
+        document.getElementById('rg-name').addEventListener('input', function () { _reg.name = this.value; });
+        document.getElementById('rg-phone').addEventListener('input', function () { formatPhone(this); _reg.phone = this.value; });
+        return;
+      }
+      if (k === 'clear') {
+        body.innerHTML = '<div class="lk-sh-card"><div class="rg-t"><p>С этого телефона удалятся имя, телефон, адрес, избранное, история заказов и карточка текущего заказа.</p>'
+          + '<p>Сами заказы не отменятся. Профиль и согласия, записанные у нас, останутся.</p></div></div>'
+          + '<button type="button" class="lk-btn" data-action="lkClear" style="width:100%;margin-top:18px">Очистить</button>';
+        return;
+      }
+      if (k === 'del') {
+        body.innerHTML = '<div class="lk-sh-card"><div class="rg-t"><p>Вы отзовёте согласие на обработку данных профиля и подписку на акции. Имя, телефон и адрес удалятся с этого телефона.</p>'
+          + '<p>Данные прошлых заказов останутся у пекарни. Чтобы удалить и их, позвоните: ' + SELLER_PHONE + '. Ответим в течение 15 дней.</p></div></div>'
+          + '<button type="button" class="lk-btn" data-action="lkDelete" style="width:100%;margin-top:18px">Удалить профиль</button>';
+        return;
+      }
+      var row = function (kind, t, s) { return '<button type="button" class="rg-row" data-action="docOpen" data-arg="' + kind + '"><span>' + t + (s ? '<small>' + s + '</small>' : '') + '</span></button>'; };
+      var sw = function (t, s, on, act, off) { return '<div class="lk-sw-row"><span style="flex:1;min-width:0"><b>' + t + '</b><small>' + s + '</small></span><button type="button" class="lk-sw" role="switch" ' + act + ' aria-checked="' + on + '" aria-label="' + t + '"' + (off ? ' disabled' : '') + '></button></div>'; };
+      var reg = _isReg(), n = _lk.notify, since = _docDate(_docs().since || '');
+      body.innerHTML = '<div class="lk-sh-card" style="padding-top:6px;padding-bottom:6px">'
+        + row('d-offer', 'Публичная оферта', 'Заказ, оплата, доставка, возврат') + row('d-policy', 'Политика обработки данных')
+        + row('d-cookie', 'Файлы cookie и память телефона') + row('d-seller', 'О продавце', 'Реквизиты, режим работы, книга замечаний') + '</div>'
+        + '<div class="lk-sh-h">Мои согласия</div><div class="lk-sh-card">'
+        + sw('Данные профиля', reg ? 'Согласие дано' + (since ? ' ' + since : '') : 'Вы не зарегистрированы', reg, reg ? 'data-action="docOpen" data-arg="del"' : 'data-action="lkOpen" data-arg="reg"')
+        + '<div style="height:16px"></div>'
+        + sw('Акции и скидки', n === 'na' ? 'Доступно в Telegram' : n === 'err' ? 'Не удалось загрузить' : n === null ? 'Загружаем…' : n ? 'Вы подписаны' : 'Не подписаны', n === true, 'data-action="lkNotifyTgl"', _lk.busy || typeof n !== 'boolean')
+        + '</div><div class="lk-sh-h">Мои данные</div><div class="lk-sh-card" style="padding-top:6px;padding-bottom:6px">'
+        + row('clear', 'Очистить данные на этом телефоне') + (reg ? row('del', 'Удалить профиль', 'Отзыв согласия') : '') + '</div>';
+    }
+
+    // Уведомление о памяти телефона — над нижней панелью, один раз
+    function _koShow() {
+      try { if (localStorage.getItem('mh_ck')) return; } catch (e) { return; }
+      var ko = document.getElementById('rg-ko'), bar = document.getElementById('tabbar').getBoundingClientRect();
+      ko.style.bottom = Math.max(90, window.innerHeight - bar.top + 12) + 'px';
+      ko.style.display = 'block';
+    }
+    function _koHide() {
+      try { localStorage.setItem('mh_ck', DOC_VER); } catch (e) {}
+      document.getElementById('rg-ko').style.display = 'none';
     }
 
     function _setTabbarBadge(count) {
@@ -7217,12 +7569,14 @@
                     payment: order.payment || "",
                     items: typeof order.items === 'string' ? order.items : JSON.stringify(order.items),
                     total: order.total,
-                    note: order.note || ""
+                    note: order.note || "",
+                    offerVersion: DOC_VER
                 })
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             // Настоящий номер заказа (как в CRM) — для чека и QR
             const data = await res.json().catch(() => ({}));
+            _docsSave({ offer: DOC_VER });
             return data && data.orderNum ? String(data.orderNum) : true;
         } catch (error) {
             console.error('Ошибка отправки заказа:', error);
@@ -7238,6 +7592,8 @@
     _syncQrDot();
     _renderSmartBar();
     _pollOrderStatus();
+    _koShow();
+    _sellerFoot();
     // Открыто кнопкой «Открыть заказ / Показать код» из «живого» сообщения в чате (?order=7189)
     (function () {
       var num = null;
@@ -7303,7 +7659,15 @@
         closeQrSheet:           function ()      { closeQrSheet(); },
         closeOrderHistory:      function ()      { closeOrderHistory(); },
         lkOpen:                 function (el)    { lkOpen(el.dataset.arg); },
-        lkClose:                function ()      { lkClose(); },
+        lkBack:                 function ()      { lkBack(); },
+        docOpen:                function (el)    { lkOpen(el.dataset.arg, true); },
+        rgTick:                 function (el)    { _reg[el.dataset.arg] = !_reg[el.dataset.arg]; el.setAttribute('aria-checked', _reg[el.dataset.arg]); },
+        regSubmit:              function (el)    { regSubmit(el); },
+        lkClear:                function ()      { lkClear(); },
+        lkDelete:               function (el)    { lkDelete(el); },
+        coOffer:                function ()      { _offerSet(!_offerOn()); _syncCheckoutBtn(); },
+        koOk:                   function ()      { _koHide(); },
+        koMore:                 function ()      { _koHide(); lkOpen('d-cookie'); },
         lkSaveMe:               function ()      { lkSaveMe(); },
         lkPay:                  function (el)    { var on = el.getAttribute('aria-checked') !== 'true'; el.parentNode.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', b === el && on); }); },
         lkNotifyTgl:            function ()      { lkNotifyTgl(); },
@@ -7318,6 +7682,12 @@
         if (!el) return;
         var fn = _act[el.dataset.action];
         if (fn) fn(el, e);
+      });
+      // отметки и ссылки в согласиях — не кнопки, клавиши обрабатываем сами
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (!e.target.closest || !e.target.closest('.rg-ck,.rg-t')) return;
+        e.preventDefault(); e.target.click();
       });
       var _f;
       _f = document.getElementById('checkout-form'); if (_f) _f.addEventListener('submit', submitCheckout);
