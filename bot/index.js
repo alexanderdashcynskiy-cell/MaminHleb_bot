@@ -49,6 +49,7 @@ app.use((req, res, next) => {
 
 const orderLimiter = rateLimit({ windowMs: 60 * 1000, max: 10,  standardHeaders: true, legacyHeaders: false });
 const stockLimiter = rateLimit({ windowMs: 60 * 1000, max: 30,  standardHeaders: true, legacyHeaders: false });
+const photoLimiter = rateLimit({ windowMs: 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false });
 const perkLimiter  = rateLimit({ windowMs: 60 * 1000, max: 60,  standardHeaders: true, legacyHeaders: false });
 const hhLimiter    = rateLimit({ windowMs: 60 * 1000, max: 60,  standardHeaders: true, legacyHeaders: false });
 
@@ -176,9 +177,10 @@ const HAPPY_HOUR = {
 // Торты, остальные десерты и кофе — без скидки. Должно совпадать с happyPrice() в Mini App.
 const HH_CATEGORIES = new Set(['Хлеб', 'Пироги', 'Пирожки', 'Пицца']);
 const HH_EXTRA_NAMES = new Set(['пончик глазированный']);
-function hhEligible(name, category) { return HH_CATEGORIES.has(category) || HH_EXTRA_NAMES.has(String(name).toLowerCase()); }
+function hhEligible(p) { return HH_CATEGORIES.has(p.category) || HH_EXTRA_NAMES.has(p.key); }
 
-// Bot Арх #5: shared catalog schema with frontend — server is the canonical source
+// Стартовый набор товаров. Название, цену, категорию и наличие дальше ведёт дашборд (таблица "Product"),
+// а здесь — с чем сравнивать, чтобы узнать «свой» товар и подставить ему описание и фото из приложения.
 const CATALOG = [
   { name: 'Круассан Французский',    price: 3.50,  category: 'Пирожки',  emoji: '🥐', desc: 'Классический французский круассан с хрустящей слоёной корочкой' },
   { name: 'Пончик Глазированный',    price: 2.20,  category: 'Десерты',  emoji: '🍩', desc: 'Воздушный пончик с сахарной глазурью' },
@@ -223,74 +225,140 @@ const CATALOG = [
   { name: 'Трубочки со сгущёнкой', price: 2.50,  category: 'Десерты',  emoji: '🥮', desc: 'Хрустящие трубочки с нежной начинкой из сгущёнки' },
 ];
 
-// Категории, у которых нет складского учёта — всегда в наличии.
-const UNTRACKED_CATEGORIES = new Set(['Кофе']);
-const untrackedNames = new Set(
-  CATALOG.filter(p => UNTRACKED_CATEGORIES.has(p.category)).map(p => p.name.toLowerCase())
-);
+// Кофе готовят под заказ: остатка у него нет (так же считает CRM).
+const UNTRACKED_CATEGORY = 'Кофе';
+// Как сравнивает названия CRM: без регистра, лишних пробелов и разницы «ё/е».
+const nameKey = (s) => String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+const CATALOG_BY_KEY = new Map(CATALOG.map(p => [nameKey(p.name), p]));
+// Разделы меню приложения. Товар из другой категории («Другое») в приложение не попадает.
+const APP_CATEGORIES = new Map(CATALOG.map(p => [nameKey(p.category), p.category]));
 
 async function syncCatalogToWarehouse() {
   if (!pgPool) return;
   try {
     // Колонки могут отсутствовать в схеме (таблицу могла создать CRM) — добавляем безопасно.
-    await pgPool.query(`ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS category VARCHAR(64)`);
-    await pgPool.query(`ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "isNew" BOOLEAN NOT NULL DEFAULT false`);
-    await pgPool.query(`ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "isBestSeller" BOOLEAN NOT NULL DEFAULT false`);
+    // appKey — исходное название товара: по нему приложение узнаёт его и после переименования.
+    await pgPool.query(`ALTER TABLE "Product"
+      ADD COLUMN IF NOT EXISTS category VARCHAR(64),
+      ADD COLUMN IF NOT EXISTS image TEXT NOT NULL DEFAULT '📦',
+      ADD COLUMN IF NOT EXISTS weight TEXT NOT NULL DEFAULT '',
+      ADD COLUMN IF NOT EXISTS "isNew" BOOLEAN NOT NULL DEFAULT false,
+      ADD COLUMN IF NOT EXISTS "isBestSeller" BOOLEAN NOT NULL DEFAULT false,
+      ADD COLUMN IF NOT EXISTS "appKey" TEXT`);
     // Способ оплаты заказа — CRM показывает его курьеру и в «живом» сообщении.
     try { await pgPool.query(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "paymentMethod" TEXT`); }
     catch (e) { console.error('Order.paymentMethod column:', e.message); }
     // Комментарий клиента к заказу — CRM показывает его в карточке заказа и курьеру.
     try { await pgPool.query(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "comment" TEXT`); }
     catch (e) { console.error('Order.comment column:', e.message); }
+    await pgPool.query('CREATE SEQUENCE IF NOT EXISTS order_number_seq');
 
-    // Batch: раньше здесь было 2 запроса × 41 позиция = 82 round-trip при каждом
-    // холодном старте (2-5 сек блокировки readiness). Теперь 2 запроса на весь каталог.
-    const names      = CATALOG.map(p => p.name);
-    const prices     = CATALOG.map(p => p.price);
-    const categories = CATALOG.map(p => p.category);
-
+    // Набор кладём только в пустую базу: удалённое в дашборде не должно возвращаться после перезапуска.
     await pgPool.query(
       `INSERT INTO "Product" (name, stock, price, category)
        SELECT t.n, 0, t.p, t.c
        FROM unnest($1::text[], $2::float8[], $3::text[]) AS t(n, p, c)
-       WHERE NOT EXISTS (SELECT 1 FROM "Product" pr WHERE pr.name = t.n)`,
-      [names, prices, categories]
+       WHERE NOT EXISTS (SELECT 1 FROM "Product")`,
+      [CATALOG.map(p => p.name), CATALOG.map(p => p.price), CATALOG.map(p => p.category)]
     );
-    await pgPool.query(
-      `UPDATE "Product" pr SET category = t.c
-       FROM unnest($1::text[], $2::text[]) AS t(n, c)
-       WHERE pr.name = t.n AND pr.category IS DISTINCT FROM t.c`,
-      [names, categories]
-    );
-    console.log(`Product synced: ${CATALOG.length} items (с категориями)`);
+    // Узнаём свои товары, пока название ещё прежнее
+    const { rows } = await pgPool.query('SELECT id, name, category, "appKey" FROM "Product" ORDER BY id');
+    const known = new Set(rows.map(r => r.appKey).filter(Boolean));
+    for (const r of rows) {
+      const key = nameKey(r.name), base = CATALOG_BY_KEY.get(key);
+      if (!base || r.appKey || known.has(key)) continue;
+      known.add(key);
+      await pgPool.query(`UPDATE "Product" SET "appKey" = $2, category = COALESCE(NULLIF(category, ''), $3) WHERE id = $1`, [r.id, key, base.category]);
+    }
+    console.log(`Product: ${rows.length} товаров, из них с описанием в приложении ${known.size}`);
   } catch(e) {
     console.error('syncCatalogToWarehouse:', e.message);
   }
 }
 
+function toProduct(r, key) {
+  const base = CATALOG_BY_KEY.get(key);
+  // Цена из дашборда относится к размеру, который раньше стоил столько же, сколько сам товар
+  const sizes = base && SIZE_PRICES[key]
+    ? Object.entries(SIZE_PRICES[key]).map(([size, price]) => ({ size, price: price === base.price ? r.price : price })) : null;
+  return { ...r, key: base ? key : null, category: APP_CATEGORIES.get(nameKey(r.category)), sizes };
+}
+
+// Что сейчас продаётся: товары из дашборда с ценой и разделом, который есть в приложении.
+async function loadProducts() {
+  if (!pgPool) return CATALOG.map(p => toProduct({ ...p, id: null, stock: 0, weight: '', image: p.emoji }, nameKey(p.name)));
+  // Загруженное фото — мегабайты base64: здесь только его отпечаток, само фото отдаёт /api/product-photo
+  const { rows } = await pgPool.query(
+    `SELECT id, name, stock, price::float8 AS price, category, weight, "isNew", "isBestSeller", "appKey",
+            CASE WHEN image LIKE 'data:%' THEN 'data:' || CASE WHEN "appKey" IS NULL THEN md5(image) ELSE '' END ELSE image END AS image
+     FROM "Product" ORDER BY id`);
+  const taken = new Set(rows.map(r => r.appKey).filter(Boolean)), names = new Set();
+  const out = [];
+  for (const { appKey, ...r } of rows) {
+    const own = nameKey(r.name);
+    let key = appKey;
+    if (!key && CATALOG_BY_KEY.has(own) && !taken.has(own)) { key = own; taken.add(own); }
+    const p = toProduct(r, key);
+    if (!p.category || !(p.price > 0) || !own || names.has(own)) continue;
+    names.add(own);
+    out.push(p);
+  }
+  return out;
+}
+
+// Причина отказа, которую можно показать клиенту: разобрали, сняли с продажи, сменилась цена.
+class OrderRefused extends Error {}
+
+// Списывает товар внутри транзакции заказа. Не хватает хотя бы одного — отказ, ничего не списано.
+// soft — предзаказ при CRM старой версии: списываем сколько есть, без отказа.
+async function takeStock(db, lines, soft) {
+  const need = new Map();
+  for (const { product, qty } of lines) {
+    if (product.category !== UNTRACKED_CATEGORY) need.set(product.id, (need.get(product.id) || 0) + qty);
+  }
+  if (!need.size) return;
+  const ids = [...need.keys()];
+  // По возрастанию id, как в CRM: два заказа с одними товарами не заблокируют друг друга
+  const { rows } = await db.query('SELECT id, name, stock FROM "Product" WHERE id = ANY($1::int[]) ORDER BY id FOR UPDATE', [ids]);
+  if (rows.length < ids.length) throw new OrderRefused('Один из товаров сняли с продажи. Проверьте корзину');
+  if (soft) rows.forEach(r => need.set(r.id, Math.min(r.stock, need.get(r.id))));
+  const short = rows.find(r => r.stock < need.get(r.id));
+  if (short) {
+    throw new OrderRefused(short.stock > 0
+      ? `«${short.name}»: осталось ${short.stock} шт. Уменьшите количество`
+      : `«${short.name}» уже разобрали. Уберите из корзины`);
+  }
+  await db.query('UPDATE "Product" p SET stock = p.stock - t.q FROM unnest($1::int[], $2::int[]) AS t(id, q) WHERE p.id = t.id', [ids, ids.map(id => need.get(id))]);
+}
+
 // P2 #16: возвращает true/false — вызывающий код подтверждает запись перед выдачей чека
-// perks — промокод и бонусы: они записываются одной транзакцией с заказом.
-async function saveOrderToDB(body, isPreorder, total, orderNum, clientId, perks) {
+// Заказ, списание товара, промокод и бонусы записываются одной транзакцией.
+// 'taken' — номер занят: нужен следующий.
+async function saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks) {
   if (!pgPool) return true; // БД не настроена (dev): не блокируем заказ, считаем «нечего терять»
-  let db = pgPool, broken;
+  let db, broken, total = priced.total;
   try {
+    db = await pgPool.connect();
+    await db.query('BEGIN');
+    // К утру пекут отдельно: предзаказ сегодняшний товар не трогает, его спишет CRM, когда заказ соберут.
+    // Нет колонки — CRM старой версии: она ждёт, что бот списал сам.
+    const later = isPreorder && (await db.query(
+      `SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'Order' AND column_name = 'stockLater'`)).rowCount > 0;
     let taken = { customerId: null, promoId: null, promoCents: 0, bonusCents: 0 };
     if (perks) {
-      db = await pgPool.connect();
-      await db.query('BEGIN');
       taken = await takePerks(db, perks);
       total = Math.round(total * 100 - taken.promoCents - taken.bonusCents) / 100;
     }
-    const content = (typeof body.items === 'string' ? body.items : JSON.stringify(body.items || []));
+    if (!later) await takeStock(db, priced.lines, isPreorder);
     console.log('saveOrderToDB → Order', { orderNum, total, isPreorder });
     const { rows: [row] } = await db.query(
-      `INSERT INTO "Order" ("orderNumber","customerName","phone","content","amount","status","address","isPreorder","telegramId","paymentMethod","comment"${perks ? ',"customerId","promoId","promoCents","bonusCents"' : ''})
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11${perks ? ',$12,$13,$14,$15' : ''}) RETURNING id`,
+      `INSERT INTO "Order" ("orderNumber","customerName","phone","content","amount","status","address","isPreorder","telegramId","paymentMethod","comment"${perks ? ',"customerId","promoId","promoCents","bonusCents"' : ''}${later ? ',"stockLater"' : ''})
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11${perks ? ',$12,$13,$14,$15' : ''}${later ? ',true' : ''}) RETURNING id`,
       [
         String(orderNum),
         body.name    || 'Гость',
         body.phone   || null,
-        content,
+        JSON.stringify(priced.items),
         parseFloat(total) || 0,
         'Новый',
         // P2 #6: встраиваем время самовывоза в поле address чтобы CRM мог показать pickupTime
@@ -313,20 +381,20 @@ async function saveOrderToDB(body, isPreorder, total, orderNum, clientId, perks)
         ...(perks ? [taken.customerId, taken.promoId, taken.promoCents, taken.bonusCents] : [])
       ]
     );
-    if (perks) {
-      if (taken.bonusCents) await spendBonus(db, taken.customerId, row.id, taken.bonusCents);
-      await db.query('COMMIT');
-    }
+    if (taken.bonusCents) await spendBonus(db, taken.customerId, row.id, taken.bonusCents);
+    await db.query('COMMIT');
+    invalidateStockCache();
     console.log('saveOrderToDB ✓ saved to Order');
     return { total };
   } catch(e) {
-    if (db !== pgPool) await db.query('ROLLBACK').catch(err => { broken = err; });
-    if (e instanceof PerkError) throw e;
+    if (db) await db.query('ROLLBACK').catch(err => { broken = err; });
+    if (e instanceof PerkError || e instanceof OrderRefused) throw e;
+    if (e.code === '23505' && /orderNumber/.test(e.constraint)) return 'taken';
     console.error('saveOrderToDB FAILED:', e.message);
     console.error('  code:', e.code, '| detail:', e.detail);
     return false;
   } finally {
-    if (db !== pgPool) db.release(broken);
+    if (db) db.release(broken);
   }
 }
 
@@ -334,22 +402,21 @@ function getProp(key)        { return storageAdapter.get(key); }
 function setProp(key, value) { storageAdapter.set(key, value); }
 function delProp(key)        { storageAdapter.del(key); }
 
-// Счётчик заказов. С pgPool — атомарный INSERT … ON CONFLICT … RETURNING,
-// корректный и при нескольких инстансах (каждый со своим in-memory кэшем).
-// Без БД — синхронный fallback на кэш (гонок в одном event loop нет).
+// Номер заказа. Счётчик order_number_seq общий с кассой CRM: у каждого свой номер, одинаковых нет.
+// Отстал (заказы записала старая версия) — догоняем самый большой номер в базе.
 async function getNextOrderNum() {
   if (pgPool) {
     try {
-      const { rows } = await pgPool.query(
-        `INSERT INTO bot_state (key, value, updated_at) VALUES ('order_counter', '1', NOW())
-         ON CONFLICT (key) DO UPDATE
-           SET value = (COALESCE(NULLIF(bot_state.value, ''), '0')::bigint + 1)::text,
-               updated_at = NOW()
-         RETURNING value`
-      );
-      // НЕ вызываем setProp: повторная неатомарная запись вернула бы гонку.
-      // order_counter читается только здесь, причём из БД, так что кэш не нужен.
-      return parseInt(rows[0].value, 10);
+      const { rows: [r] } = await pgPool.query(
+        `SELECT nextval('order_number_seq')::int AS n, GREATEST(
+           (SELECT MAX("orderNumber"::int) FROM "Order" WHERE "orderNumber" ~ '^[0-9]{1,9}$'),
+           (SELECT NULLIF(value, '')::int FROM bot_state WHERE key = 'order_counter')) AS top`);
+      if (r.n <= r.top) {
+        r.n = r.top + 1;
+        await pgPool.query(`SELECT setval('order_number_seq', $1)`, [r.n]);
+      }
+      setProp('order_counter', String(r.n));
+      return r.n;
     } catch (e) {
       console.error('getNextOrderNum DB error, fallback to cache:', e.message);
     }
@@ -522,17 +589,13 @@ const COFFEE_ADDONS = {
   'корица': ['cin', 0.3],
 };
 function _hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
-// Цена позиции и пометки для сотрудников (размер, объём, добавки) — только из белых списков выше
-function priceItem(name, basePrice, category, item) {
-  let price = basePrice;
-  const notes = [];
-  const sizes = SIZE_PRICES[name.toLowerCase()];
+// Цена позиции: размер, объём и добавки — только из белых списков выше
+function priceItem(product, item) {
+  let price = product.price;
   const size = String(item.selected_size || '').trim();
-  if (sizes && size && _hasOwn(sizes, size)) {
-    price = sizes[size];
-    notes.push(size.replace(/^(\d+)g$/, '$1 г'));
-  }
-  if (category === 'Кофе' && item.addons) {
+  const option = product.sizes && product.sizes.find(s => s.size === size);
+  if (option) price = option.price;
+  if (product.category === 'Кофе' && item.addons) {
     const used = new Set();
     String(item.addons).slice(0, 200).split(',').forEach(t => {
       const key = t.trim();
@@ -541,10 +604,9 @@ function priceItem(name, basePrice, category, item) {
       if (used.has(group)) return;
       used.add(group);
       price += extra;
-      notes.push(key);
     });
   }
-  return { price: Math.round(price * 100) / 100, notes };
+  return Math.round(price * 100) / 100;
 }
 
 // Доставка: та же цена, что DELIVERY_COST в Mini App; скидка счастливого часа на неё не действует.
@@ -554,59 +616,36 @@ function isDeliveryOrder(body, isPreorder) {
   return !isPreorder && addr !== '' && addr !== 'Самовывоз';
 }
 
-// P0 #5: серверные цены из CATALOG; P3 #14: скидка happy hour на стороне сервера.
-// Возвращает { itemsText, total, totalStr, hhActive, goods, full } без побочных эффектов; total включает доставку.
-function priceOrder(body, isPreorder) {
-  const catalogPriceMap = {}, catalogCatMap = {};
-  CATALOG.forEach(p => { catalogPriceMap[p.name.toLowerCase()] = p.price; catalogCatMap[p.name.toLowerCase()] = p.category; });
+// Цена заказа по товарам из дашборда; скидку счастливого часа тоже считает сервер, как happyPrice() в Mini App:
+// с округлением за штуку. items — состав для базы: названия и цены серверные, а не присланные клиентом.
+// missing — чего уже нет в продаже; total включает доставку, goods и full — товары без неё, в копейках.
+function priceOrder(body, isPreorder, products) {
+  let parsed = null;
+  try { parsed = typeof body.items === 'string' ? JSON.parse(body.items) : body.items; } catch { /* не JSON */ }
+  // DoS-защита: без лимита атакующий может прислать 100 000 позиций
+  if (!Array.isArray(parsed) || parsed.length > 50) parsed = [];
 
-  // Скидка счастливого часа — по hhEligible(), как happyPrice() в Mini App.
-  // Цена со скидкой округляется за штуку — так же, как в приложении.
+  const byName = new Map(products.filter(p => p.key).map(p => [p.key, p])); // прежнее название: корзина и «Повторить заказ»
+  products.forEach(p => byName.set(nameKey(p.name), p));
   const hhActive = !isPreorder && isHappyHourNow();
   const hhFactor = 1 - HAPPY_HOUR.discount;
-  let itemsText = '';
-  let total = 0, fullTotal = 0;
-  try {
-    const parsed = typeof body.items === 'string' ? JSON.parse(body.items) : body.items;
-    if (Array.isArray(parsed)) {
-      // DoS-защита: без лимита атакующий может прислать 100 000 позиций —
-      // O(N) цикл здесь + O(N) SQL в decrementStock
-      if (parsed.length > 50) throw new Error(`too many items: ${parsed.length}`);
-      itemsText = parsed.flatMap(i => {
-        const name = (i.product_name || '').trim();
-        const qty  = Math.floor(Number(i.quantity));
-        if (!name || !Number.isFinite(qty) || qty <= 0 || qty > 500) return [];
-        const serverPrice = catalogPriceMap[name.toLowerCase()];
-        if (serverPrice === undefined) {
-          console.warn(`priceOrder: unknown product "${name.replace(/[\r\n\t]/g, ' ')}" — rejected (not in CATALOG)`);
-          return [];
-        }
-        const category = catalogCatMap[name.toLowerCase()];
-        const { price, notes } = priceItem(name, serverPrice, category, i);
-        const unit = (hhActive && hhEligible(name, category)) ? Math.round(price * hhFactor * 100) / 100 : price;
-        fullTotal += price * qty;
-        total += unit * qty;
-        return [`◆ ${name}${notes.length ? ` (${notes.join(', ')})` : ''} x${qty} — ${(price * qty).toFixed(2)} Br`];
-      }).join('\n');
-    } else {
-      itemsText = String(body.items || '');
-    }
-  } catch(e) {
-    itemsText = String(body.items || '');
+  const lines = [], items = [], missing = [];
+  let goods = 0, full = 0;
+  for (const i of parsed) {
+    const name = String(i?.product_name || '').trim();
+    const qty = Math.floor(Number(i?.quantity));
+    if (!name || !Number.isFinite(qty) || qty <= 0 || qty > 500) continue;
+    const product = byName.get(nameKey(name));
+    if (!product) { missing.push(name.slice(0, 100)); continue; }
+    const price = priceItem(product, i);
+    const unit = hhActive && hhEligible(product) ? Math.round(price * hhFactor * 100) / 100 : price;
+    goods += Math.round(unit * 100) * qty;
+    full += Math.round(price * 100) * qty;
+    lines.push({ product, qty });
+    items.push({ ...i, product_name: product.name, price: unit, quantity: qty });
   }
-
-  const goods = Math.round(total * 100), full = Math.round(fullTotal * 100); // товары без доставки, в копейках
-  if (isDeliveryOrder(body, isPreorder)) {
-    fullTotal += DELIVERY_COST;
-    total += DELIVERY_COST;
-  }
-  total = Math.round(total * 100) / 100;
-  fullTotal = Math.round(fullTotal * 100) / 100;
-  const hhPct = Math.round(HAPPY_HOUR.discount * 100);
-  const hhSaved = hhActive && total < fullTotal;
-  const totalStr = (hhSaved ? `~~${fullTotal.toFixed(2)}~~ ` : '') + total.toFixed(2) + ' Br' + (hhSaved ? ` 🎉 -${hhPct}% Счастливый час` : '');
-
-  return { itemsText, total, totalStr, hhActive, goods, full };
+  const delivery = isDeliveryOrder(body, isPreorder) ? Math.round(DELIVERY_COST * 100) : 0;
+  return { lines, items, missing, total: (goods + delivery) / 100, goods, full };
 }
 
 // Формат блока доставки/самовывоза/предзаказа. P2 #15: валидируем формат "YYYY-MM-DD в HH:MM".
@@ -623,35 +662,6 @@ function buildDeliveryBlock(body, isPreorder) {
     return `*САМОВЫВОЗ:*\n📍 г. Витебск, ул. Ленина 74\n🕐 Время: ${body.time}`;
   }
   return `*САМОВЫВОЗ:*\n📍 г. Витебск, ул. Ленина 74`;
-}
-
-async function decrementStock(body) {
-  if (!pgPool) return;
-  try {
-    const parsed = typeof body.items === 'string' ? JSON.parse(body.items) : body.items;
-    if (!Array.isArray(parsed)) return;
-    const names = [], qtys = [];
-    for (const i of parsed) {
-      const name = (i.product_name || '').trim();
-      const qty  = Math.floor(Number(i.quantity));
-      if (!name || !Number.isFinite(qty) || qty <= 0) continue;
-      if (untrackedNames.has(name.toLowerCase())) continue;
-      names.push(name);
-      qtys.push(qty);
-    }
-    if (names.length === 0) return;
-    // Один batch-UPDATE вместо N последовательных round-trip к PG
-    await pgPool.query(
-      `UPDATE "Product" pr SET stock = GREATEST(0, pr.stock - t.q)
-       FROM unnest($1::text[], $2::int[]) AS t(n, q)
-       WHERE pr.name = t.n`,
-      [names, qtys]
-    );
-    console.log(`decrementStock: stock updated for ${names.length} items`);
-    invalidateStockCache();
-  } catch(e) {
-    console.error('decrementStock:', e.message);
-  }
 }
 
 // Первое «живое» сообщение заказа (статус «Оформлен»). Дальше его текст и кнопки
@@ -690,32 +700,45 @@ function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
 
 async function handleOrder(body) {
   if (isDuplicateOrder(body)) { console.log('Duplicate order ignored'); return { ok: true, duplicate: true }; }
+  try {
+    const result = await placeOrder(body);
+    // Заказа в базе нет: повторная попытка клиента — не дубль, её нужно записать
+    if (!result.ok) delProp(orderDupKey(body));
+    return result;
+  } catch (e) {
+    delProp(orderDupKey(body));
+    if (e instanceof PerkError) return { ok: false, error: 'perks', message: e.message };
+    if (!(e instanceof OrderRefused)) throw e;
+    invalidateStockCache(); // приложение сразу перечитает остатки и цены
+    return { ok: false, error: 'cart', message: e.message };
+  }
+}
+
+async function placeOrder(body) {
   const isPreorder = body.type === 'Предзаказ';
 
   const clientId = resolveClientId(body);
-  const priced = priceOrder(body, isPreorder);
+  const priced = priceOrder(body, isPreorder, await loadProducts());
+  if (priced.missing.length) throw new OrderRefused(`«${priced.missing[0]}» больше не продаём. Уберите из корзины`);
+  if (!priced.lines.length) return { ok: false, error: 'empty_order' };
+  // goodsCents — сумма товаров на экране клиента; открытые до обновления приложения её не присылают
+  if (body.goodsCents !== undefined && body.goodsCents !== priced.goods) throw new OrderRefused('Цены обновились. Проверьте сумму и подтвердите ещё раз');
   const perks = body.promo || body.bonusCents ? {
     phone: verifiedPhone(perkUser(body)), orderPhone: body.phone, name: body.name, telegramId: clientId,
     promo: body.promo, bonusCents: body.bonusCents, expected: body.perkOff, goods: priced.goods, full: priced.full,
   } : null;
-  const orderNum  = await getNextOrderNum();
 
-  let saved;
-  try { saved = await saveOrderToDB(body, isPreorder, priced.total, orderNum, clientId, perks); }
-  catch (e) {
-    if (!(e instanceof PerkError)) throw e;
-    delProp(orderDupKey(body));
-    return { ok: false, error: 'perks', message: e.message };
+  let orderNum, saved;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    orderNum = await getNextOrderNum();
+    saved = await saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks);
+    if (saved !== 'taken') break;
   }
-  if (!saved) {
-    console.error(`handleOrder: order #${orderNum} NOT persisted — aborting`);
-    // Заказа в базе нет: повторная попытка клиента — не дубль, её нужно записать
-    delProp(orderDupKey(body));
+  if (!saved || saved === 'taken') {
+    console.error(`placeOrder: order #${orderNum} NOT persisted — aborting`);
     return { ok: false, error: 'save_failed' };
   }
   const total = saved.total ?? priced.total;
-
-  await decrementStock(body);
 
   if (clientId !== '0') {
     // Сохраняем clientId для /api/order/done (рейтинг при выдаче заказа)
@@ -987,7 +1010,7 @@ app.post('/order', orderLimiter, async (req, res) => {
     if (result && result.ok) {
       return res.json({ ok: true, orderNum: result.orderNum });
     }
-    if (result && result.error === 'perks') return res.status(409).json(result);
+    if (result && (result.error === 'perks' || result.error === 'cart')) return res.status(409).json(result);
     return res.status(502).json({ ok: false, error: (result && result.error) || 'order_failed' });
   } catch(e) {
     console.error('order err:', e);
@@ -1116,7 +1139,7 @@ app.post('/api/perks', perkLimiter, async (req, res) => {
   if (!id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
   if (!pgPool) return res.json({ ok: true, on: false, codes: false });
   try {
-    const { goods, full } = priceOrder({ items: req.body.items }, req.body.type === 'Предзаказ');
+    const { goods, full } = priceOrder({ items: req.body.items }, req.body.type === 'Предзаказ', await loadProducts());
     res.json({ ok: true, goods, ...await previewPerks(pgPool, { phone: verifiedPhone(id), promo: req.body.promo, goods, full }) });
   } catch(e) {
     console.error('/api/perks:', e.message);
@@ -1163,7 +1186,19 @@ app.post('/review', orderLimiter, async (req, res) => {
 
 // Кэш /api/stock: каждое открытие Mini App дёргает этот endpoint, без кэша
 // 50 одновременных пользователей = 50 SELECT и исчерпание пула соединений.
-// TTL 30 с; при заказе кэш сбрасывается (см. decrementStock).
+// TTL 30 с: за это время в приложение доходят и правки из дашборда. При заказе кэш сбрасывается.
+// Как товар видит приложение. Фото из дашборда нужно только новым товарам: у остальных в приложении своё.
+function publicProduct(p) {
+  const out = { id: p.id, key: p.key, name: p.name.trim(), price: p.price, category: p.category };
+  if (p.sizes) out.sizes = p.sizes;
+  if (p.key) return out;
+  const img = String(p.image || '').trim();
+  if (img.startsWith('data:')) out.photo = `/api/product-photo/${p.id}?v=${img.slice(5)}`;
+  else if (img.startsWith('/products/')) { if (/^https:\/\//.test(config.CRM_PUBLIC_URL)) out.photo = config.CRM_PUBLIC_URL + encodeURI(img); }
+  else if (img && img.length <= 16) out.emoji = img;
+  if (p.weight) out.weight = String(p.weight).slice(0, 30);
+  return out;
+}
 const _stockCache = { payload: null, ts: 0 };
 const STOCK_CACHE_TTL = 30_000;
 function invalidateStockCache() { _stockCache.payload = null; _stockCache.ts = 0; }
@@ -1176,16 +1211,15 @@ app.get('/api/stock', stockLimiter, async (req, res) => {
     return res.json(_stockCache.payload);
   }
   try {
-    const result = await pgPool.query('SELECT name, stock, "isNew", "isBestSeller" FROM "Product"');
+    const products = await loadProducts();
     const stock = {};
     const flags = {};
-    result.rows.forEach(r => {
-      if (!untrackedNames.has(r.name.toLowerCase())) stock[r.name.toLowerCase()] = r.stock;
-      if (r.isNew || r.isBestSeller) {
-        flags[r.name.toLowerCase()] = { isNew: !!r.isNew, bestseller: !!r.isBestSeller };
-      }
+    products.forEach(p => {
+      if (p.category !== UNTRACKED_CATEGORY) stock[p.name.trim().toLowerCase()] = p.stock;
+      if (p.isNew || p.isBestSeller) flags[p.name.trim().toLowerCase()] = { isNew: !!p.isNew, bestseller: !!p.isBestSeller };
     });
-    const payload = { ok: true, stock, catalog: CATALOG, flags };
+    // catalog пустой намеренно: приложение, открытое до обновления, заводило из него товар-призрак
+    const payload = { ok: true, stock, catalog: [], products: products.map(publicProduct), flags };
     _stockCache.payload = payload;
     _stockCache.ts = Date.now();
     res.json(payload);
@@ -1195,9 +1229,21 @@ app.get('/api/stock', stockLimiter, async (req, res) => {
   }
 });
 
-// Bot Арх #5: canonical catalog endpoint — server is the single source of truth
-app.get('/api/catalog', stockLimiter, (req, res) => {
-  res.json({ ok: true, catalog: CATALOG });
+// Фото нового товара, загруженное в дашборде
+app.get('/api/product-photo/:id', photoLimiter, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!pgPool || !Number.isInteger(id) || id <= 0 || id > 2147483647) return res.sendStatus(404);
+  try {
+    const { rows } = await pgPool.query('SELECT image FROM "Product" WHERE id = $1', [id]);
+    const m = /^data:image\/(jpeg|jpg|png|webp|gif|avif);base64,/i.exec(rows[0]?.image || '');
+    if (!m) return res.sendStatus(404);
+    const type = m[1].toLowerCase();
+    res.set({ 'Content-Type': `image/${type === 'jpg' ? 'jpeg' : type}`, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=604800' });
+    res.send(Buffer.from(rows[0].image.slice(m[0].length), 'base64'));
+  } catch(e) {
+    console.error('/api/product-photo:', e.message);
+    res.sendStatus(500);
+  }
 });
 
 // P2 #13: happy hour статус по серверному времени (UTC+3, Минск)
