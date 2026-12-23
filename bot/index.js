@@ -625,6 +625,11 @@ function isDeliveryOrder(body, isPreorder) {
   const addr = String(body.address || '').trim();
   return !isPreorder && addr !== '' && addr !== 'Самовывоз';
 }
+// Есть ли в адресе номер дома, как _hasHouse() в Mini App: цифры в подъезде, квартире и в названии микрорайона не считаются.
+function hasHouse(address) {
+  const street = String(address || '').trim().toLowerCase().split(/, (?:подъезд|этаж|кв\.|домофон) /)[0];
+  return /\d/.test(street.replace(/^мкр\. (?:билево-[123]|юг-7)/, ''));
+}
 
 // Цена заказа по товарам из дашборда; скидку счастливого часа тоже считает сервер, как happyPrice() в Mini App:
 // с округлением за штуку. items — состав для базы: названия и цены серверные, а не присланные клиентом.
@@ -739,6 +744,7 @@ async function runOrder(body, key) {
 async function placeOrder(body) {
   const isPreorder = body.type === 'Предзаказ';
   if (!isPreorder && !isOpenNow()) throw new OrderRefused(`Пекарня закрыта, откроемся в ${String(WORK_HOURS.open).padStart(2, '0')}:00. К утру можно оформить предзаказ`);
+  if (isDeliveryOrder(body, isPreorder) && !hasHouse(body.address)) throw new OrderRefused('Укажите номер дома в адресе доставки');
 
   const clientId = resolveClientId(body);
   const priced = priceOrder(body, isPreorder, await loadProducts());
@@ -1024,7 +1030,8 @@ app.post('/order', orderLimiter, async (req, res) => {
     if (!(orderAt > minskNow().getTime())) {
       return res.status(400).json({ ok: false, error: 'preorder_date_in_past', message: 'Это время уже прошло. Выберите другое' });
     }
-    if (orderAt > minskNow().getTime() + 31 * 86400_000) {
+    // Предел — по календарным дням: 30-й день ещё можно, 31-й уже нет
+    if (Math.floor(orderAt / 86400_000) - Math.floor(minskNow().getTime() / 86400_000) > 30) {
       return res.status(400).json({ ok: false, error: 'preorder_date_too_far', message: 'Дата предзаказа не может быть позже чем через 30 дней' });
     }
   }
@@ -1196,7 +1203,7 @@ app.post('/review', orderLimiter, async (req, res) => {
   try {
     const { rowCount } = await pgPool.query(
       `UPDATE "Order" SET review=$1, rating=COALESCE($2, rating) WHERE id = (
-         SELECT id FROM "Order" WHERE "telegramId"=$3 AND (review IS NULL OR review='Без комментария') AND status NOT IN ('Отменен','Отклонен')
+         SELECT id FROM "Order" WHERE "telegramId"=$3 AND (review IS NULL OR review='Без комментария') AND replace(lower(trim(status)), 'ё', 'е') NOT IN ('отменен', 'отклонен')
          ORDER BY "createdAt" DESC LIMIT 1
        )`,
       [`${name}: ${text}`.slice(0, 2000), rating, tgId]
