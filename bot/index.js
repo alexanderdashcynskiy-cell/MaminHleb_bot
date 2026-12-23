@@ -433,9 +433,12 @@ function verifyTgInitData(initData, botToken, maxAgeSec = INIT_DATA_MAX_AGE_SEC)
   } catch(e) { return null; }
 }
 
-function isDuplicateOrder(body) {
+function orderDupKey(body) {
   const raw = String(body.items || '').replace(/\s+/g, '').slice(0, 80);
-  const key = `dup_${body.phone}_${String(body.total)}_${raw}`;
+  return `dup_${body.phone}_${String(body.total)}_${raw}`;
+}
+function isDuplicateOrder(body) {
+  const key = orderDupKey(body);
   const now = Date.now();
   const last = parseInt(getProp(key) || '0');
   if (last && now - last < 20000) return true;
@@ -665,6 +668,8 @@ async function handleOrder(body) {
   const saved = await saveOrderToDB(body, isPreorder, total, orderNum, clientId);
   if (!saved) {
     console.error(`handleOrder: order #${orderNum} NOT persisted — aborting`);
+    // Заказа в базе нет: повторная попытка клиента — не дубль, её нужно записать
+    delProp(orderDupKey(body));
     return { ok: false, error: 'save_failed' };
   }
 
