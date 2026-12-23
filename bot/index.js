@@ -87,7 +87,7 @@ const storageAdapter = (() => {
     set(key, value) {
       _store.set(key, value);
       if (pgPool) {
-        pgPool.query(
+        return pgPool.query(
           'INSERT INTO bot_state (key, value, updated_at) VALUES ($1, $2, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()',
           [key, String(value)]
         ).catch(e => console.error('[storage] set failed:', e.message));
@@ -99,6 +99,12 @@ const storageAdapter = (() => {
         pgPool.query('DELETE FROM bot_state WHERE key = $1', [key])
           .catch(e => console.error('[storage] del failed:', e.message));
       }
+    },
+    // Перечитать ключ из БД: bot_state общий с CRM, она тоже может его менять
+    async reload(key) {
+      if (!pgPool) return;
+      const { rows } = await pgPool.query('SELECT value FROM bot_state WHERE key = $1', [key]);
+      if (rows.length) _store.set(key, rows[0].value); else _store.delete(key);
     },
     // Эфемерные служебные ключи (дедуп заказов/сообщений, разовые receipt/done_msg)
     // только пишутся и больше не читаются — без очистки bot_state растёт бесконечно
@@ -158,6 +164,23 @@ async function initDB() {
       )
     `);
   } catch(e) { console.error('CREATE Product:', e.message); }
+  // Журнал согласий: только дописываем, старые записи не меняем — это доказательство,
+  // кто, когда, на какую редакцию документа и откуда согласился или отозвал согласие.
+  try {
+    await pgPool.query(`
+      CREATE TABLE IF NOT EXISTS bot_consent (
+        id           BIGSERIAL PRIMARY KEY,
+        client_id    VARCHAR(32),
+        order_number VARCHAR(32),
+        kind         VARCHAR(16) NOT NULL,
+        granted      BOOLEAN NOT NULL,
+        doc_version  VARCHAR(16),
+        source       VARCHAR(16) NOT NULL,
+        created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    await pgPool.query('CREATE INDEX IF NOT EXISTS bot_consent_client_idx ON bot_consent (client_id, kind, id DESC)');
+  } catch(e) { console.error('CREATE bot_consent:', e.message); }
   // Дамп схемы БД в логи убран: Railway-логи доступны через dashboard/API,
   // полный список таблиц и колонок — подарок атакующему
 }
@@ -307,7 +330,7 @@ async function saveOrderToDB(body, isPreorder, total, orderNum, clientId, itemsT
 }
 
 function getProp(key)        { return storageAdapter.get(key); }
-function setProp(key, value) { storageAdapter.set(key, value); }
+function setProp(key, value) { return storageAdapter.set(key, value); }
 function delProp(key)        { storageAdapter.del(key); }
 
 // Счётчик заказов. С pgPool — атомарный INSERT … ON CONFLICT … RETURNING,
@@ -650,6 +673,67 @@ function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
   };
 }
 
+// ─── Согласия клиентов ────────────────────────────────────────────────────────
+// kind: offer — условия оферты, pd — персональные данные профиля, promo — рассылка акций.
+// Действует последняя запись клиента по каждому виду. Без БД — только в памяти (для разработки).
+const _consentMem = [];
+function docVersion(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null; }
+// rows: [{ kind, granted, version }]. Ошибка записи пробрасывается: согласие без записи не считаем полученным.
+async function logConsent({ clientId = null, orderNumber = null, source }, rows) {
+  if (!pgPool) { rows.forEach(r => _consentMem.push({ clientId, orderNumber, source, ...r, at: new Date() })); return; }
+  const vals = [], args = [];
+  rows.forEach(r => {
+    const n = args.length;
+    vals.push(`($${n + 1},$${n + 2},$${n + 3},$${n + 4},$${n + 5},$${n + 6})`);
+    args.push(clientId, orderNumber, r.kind, r.granted, r.version || null, source);
+  });
+  await pgPool.query(`INSERT INTO bot_consent (client_id, order_number, kind, granted, doc_version, source) VALUES ${vals.join(',')}`, args);
+}
+// Действующие согласия клиента: { pd: { granted, version, at }, … }
+async function getConsents(clientId) {
+  const out = {};
+  if (!pgPool) {
+    _consentMem.filter(r => r.clientId === clientId).forEach(r => { out[r.kind] = { granted: r.granted, version: r.version || null, at: r.at }; });
+    return out;
+  }
+  const { rows } = await pgPool.query(
+    'SELECT DISTINCT ON (kind) kind, granted, doc_version, created_at FROM bot_consent WHERE client_id = $1 ORDER BY kind, id DESC', [clientId]);
+  rows.forEach(r => { out[r.kind] = { granted: r.granted, version: r.doc_version, at: r.created_at }; });
+  return out;
+}
+// Кому можно слать акции: согласие дано и не отозвано (в приложении или кнопкой под рассылкой)
+async function promoRecipients() {
+  let ids;
+  if (pgPool) {
+    const { rows } = await pgPool.query(
+      `SELECT client_id FROM (
+         SELECT DISTINCT ON (client_id) client_id, granted FROM bot_consent
+         WHERE kind = 'promo' AND client_id IS NOT NULL ORDER BY client_id, id DESC
+       ) t WHERE granted`);
+    ids = rows.map(r => r.client_id);
+  } else {
+    const last = new Map();
+    _consentMem.filter(r => r.kind === 'promo' && r.clientId).forEach(r => last.set(r.clientId, r.granted));
+    ids = [...last].filter(([, g]) => g).map(([id]) => id);
+  }
+  await storageAdapter.reload('hh_optout');
+  const optout = hhOptout();
+  return ids.filter(id => !optout.has(id));
+}
+// Включить / выключить акции клиенту. По очереди: список отписок читается и пишется целиком.
+let _promoQueue = Promise.resolve();
+function setPromo(id, on, source, version) {
+  const run = _promoQueue.then(async () => {
+    await logConsent({ clientId: id, source }, [{ kind: 'promo', granted: on, version }]);
+    await storageAdapter.reload('hh_optout');
+    const set = hhOptout();
+    if (on) set.delete(id); else set.add(id);
+    await setProp('hh_optout', JSON.stringify([...set].slice(-10000)));
+  });
+  _promoQueue = run.catch(() => {});
+  return run;
+}
+
 async function handleOrder(body) {
   if (isDuplicateOrder(body)) { console.log('Duplicate order ignored'); return { ok: true, duplicate: true }; }
   const isPreorder = body.type === 'Предзаказ';
@@ -666,12 +750,19 @@ async function handleOrder(body) {
 
   await decrementStock(body);
 
+  // Принятие оферты при оформлении — запись рядом с номером заказа. Приложение без отметки
+  // заказ не отправит; старая открытая версия поля не пришлёт — заказ принимаем, записи не будет.
+  const offerVersion = docVersion(body.offerVersion);
+  if (offerVersion) {
+    try {
+      await logConsent({ clientId: clientId !== '0' ? clientId : null, orderNumber: String(orderNum), source: 'order' },
+        [{ kind: 'offer', granted: true, version: offerVersion }]);
+    } catch (e) { console.error(`offer consent for order #${orderNum}:`, e.message); }
+  }
+
   if (clientId !== '0') {
     // Сохраняем clientId для /api/order/done (рейтинг при выдаче заказа)
     setProp(`client_id_${orderNum}`, clientId);
-
-    // Запомнить для happy hour уведомлений.
-    rememberClient(clientId);
 
     // «Живое» сообщение заказа: бот создаёт его, CRM дальше редактирует на месте
     // при каждом статусе (id сохраняем в "Order"."crmMessageId").
@@ -721,8 +812,7 @@ async function handleCallback(cb) {
   // ── Отписка / подписка на рассылку счастливого часа ───────────────────────
   if (action === 'hhoff' || action === 'hhon') {
     const id = String(cb.from && cb.from.id || '');
-    const set = hhOptout();
-    if (id) { if (action === 'hhoff') set.add(id); else set.delete(id); setProp('hh_optout', JSON.stringify([...set].slice(-10000))); }
+    if (/^\d{5,}$/.test(id)) await setPromo(id, action === 'hhon', 'bot');
     await tg('answerCallbackQuery', {
       callback_query_id: String(cb.id), show_alert: false,
       text: action === 'hhoff' ? 'Готово, акции больше не пришлём. Уведомления о заказах приходят как обычно.' : 'Снова будем присылать акции'
@@ -1018,26 +1108,63 @@ app.post('/api/orders/history', stockLimiter, async (req, res) => {
   }
 });
 
-// Кабинет → «Уведомления»: подписка на рассылку счастливого часа.
-// Клиент — только из верифицированного initData. Без поля on — просто вернуть состояние.
-// Включение добавляет клиента в known_clients: рассылка идёт только по этому списку.
-// Отписка — тот же список bot_state.hh_optout, что и у кнопки «Не присылать акции» в рассылке.
-app.post('/api/notify', hhLimiter, (req, res) => {
+// Клиент из подписанного initData для /api/notify и /api/profile; null — ответ с ошибкой уже отправлен
+function consentClient(req, res) {
   const tgUser = verifyTgInitData(req.body?.tgInitData || '', BOT_TOKEN, ORDER_STATUS_INIT_DATA_MAX_AGE_SEC);
-  if (!tgUser || !tgUser.id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
+  if (!tgUser || !tgUser.id) { res.status(401).json({ ok: false, error: 'initData verification failed' }); return null; }
   const id = String(tgUser.id);
-  if (!/^\d{5,}$/.test(id)) return res.status(400).json({ ok: false, error: 'bad id' });
-  const set = hhOptout();
-  const on = req.body?.on;
-  if (on === true || on === false) {
-    if (on) { set.delete(id); rememberClient(id); } else set.add(id);
-    setProp('hh_optout', JSON.stringify([...set].slice(-10000)));
+  if (!/^\d{5,}$/.test(id)) { res.status(400).json({ ok: false, error: 'bad id' }); return null; }
+  return id;
+}
+async function profileState(id) {
+  const c = await getConsents(id);
+  await storageAdapter.reload('hh_optout');
+  return {
+    ok: true,
+    registered: !!(c.pd && c.pd.granted),
+    withdrawn: !!(c.pd && !c.pd.granted),
+    since: c.pd && c.pd.granted ? c.pd.at : null,
+    promo: !!(c.promo && c.promo.granted) && !hhOptout().has(id),
+  };
+}
+
+// Кабинет → «Уведомления»: акции приходят только тем, кто сам согласился.
+// Без поля on — просто вернуть состояние.
+app.post('/api/notify', hhLimiter, async (req, res) => {
+  const id = consentClient(req, res);
+  if (!id) return;
+  try {
+    const on = req.body.on;
+    if (on === true || on === false) await setPromo(id, on, 'app', docVersion(req.body.version));
+    res.json({ ok: true, on: (await profileState(id)).promo });
+  } catch (e) {
+    console.error('/api/notify:', e.message);
+    res.status(500).json({ ok: false, error: 'internal' });
   }
-  // Рассылка идёт только тем, кто есть в known_clients (делал заказ или включил здесь)
-  let known = [];
-  try { known = JSON.parse(getProp('known_clients') || '[]'); } catch(e) {}
-  const isKnown = Array.isArray(known) && known.map(String).includes(id);
-  res.json({ ok: true, on: isKnown && !set.has(id) });
+});
+
+// Регистрация в кабинете. Имя, телефон и адрес сюда не приходят — они остаются на телефоне клиента;
+// сервер хранит только Telegram ID и согласия. action: register | withdraw, без него — состояние.
+app.post('/api/profile', hhLimiter, async (req, res) => {
+  const id = consentClient(req, res);
+  if (!id) return;
+  const { action, offer, pd, promo } = req.body;
+  try {
+    if (action === 'register') {
+      const version = docVersion(req.body.version);
+      if (offer !== true || pd !== true || !version) return res.status(400).json({ ok: false, error: 'consent_required' });
+      await logConsent({ clientId: id, source: 'register' }, [
+        { kind: 'offer', granted: true, version }, { kind: 'pd', granted: true, version }]);
+      if (promo === true) await setPromo(id, true, 'register', version);
+    } else if (action === 'withdraw') {
+      await logConsent({ clientId: id, source: 'app' }, [{ kind: 'pd', granted: false, version: docVersion(req.body.version) }]);
+      await setPromo(id, false, 'app');
+    } else if (action !== undefined) return res.status(400).json({ ok: false, error: 'bad action' });
+    res.json(await profileState(id));
+  } catch (e) {
+    console.error('/api/profile:', e.message);
+    res.status(500).json({ ok: false, error: 'internal' });
+  }
 });
 
 // BOT-M3: приём отзыва из Mini App. Текст экранируется и пересылается админу.
@@ -1216,30 +1343,14 @@ function hhKeyboard(subscribed) {
     : { text: 'Снова присылать акции', callback_data: 'hhon' }]);
   return { inline_keyboard: rows };
 }
-// Получатели рассылки счастливого часа.
-// Лимит MAX_KNOWN_CLIENTS: без него массив растёт бесконечно — каждый
-// getProp/setProp (де)сериализует сотни КБ JSON и блокирует event loop.
-const MAX_KNOWN_CLIENTS = 5000;
-function rememberClient(clientId) {
-  let clients = [];
-  try { clients = JSON.parse(getProp('known_clients') || '[]'); } catch(e) {}
-  if (!Array.isArray(clients)) clients = [];
-  if (!clients.includes(clientId) && /^\d{5,}$/.test(String(clientId))) {
-    clients.push(clientId);
-    if (clients.length > MAX_KNOWN_CLIENTS) clients = clients.slice(-MAX_KNOWN_CLIENTS);
-    setProp('known_clients', JSON.stringify(clients));
-  }
-}
 function hhOptout() {
   try { const a = JSON.parse(getProp('hh_optout') || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); } catch(e) { return new Set(); }
 }
 async function sendHappyHourNotifications() {
-  let clients = [];
-  try { clients = JSON.parse(getProp('known_clients') || '[]'); } catch(e) {}
-  const optout = hhOptout();
-  const targets = clients.filter(c => !optout.has(String(c)));
-  if (!targets.length) { console.log('happyHour: no clients'); return; }
-  console.log(`happyHour: sending to ${targets.length} clients (${optout.size} unsubscribed)`);
+  // Только те, кто дал согласие на рассылку (журнал bot_consent) и не отписался
+  const targets = await promoRecipients();
+  if (!targets.length) { console.log('happyHour: no consented clients'); return; }
+  console.log(`happyHour: sending to ${targets.length} consented clients`);
 
   const msk = new Date(Date.now() + 3 * 3600 * 1000);
   const isWeekend = msk.getUTCDay() === 0 || msk.getUTCDay() === 6;
@@ -1272,8 +1383,8 @@ async function sendHappyHourNotifications() {
     return tg('sendMessage', { chat_id: String(cid), text: caption, parse_mode: 'HTML', reply_markup });
   };
 
-  const deadIds = new Set(); // 403 = bot blocked, 400 = chat not found
-  const handle = (cid, r) => { if (r && !r.ok && (r.error_code === 403 || r.error_code === 400)) deadIds.add(cid); return r; };
+  const deadIds = new Set(); // 403 = bot blocked, 400 = chat not found (другие 400 — ошибка нашего запроса, а не клиента)
+  const handle = (cid, r) => { if (r && !r.ok && (r.error_code === 403 || (r.error_code === 400 && /chat not found|deactivated/i.test(r.description || '')))) deadIds.add(cid); return r; };
   // первому — отдельно: проверяем фото и получаем file_id до массовой отправки
   handle(targets[0], await sendOne(targets[0]).catch(e => { console.error('happyHour first:', e.message); return { ok: false }; }));
   const rest = targets.slice(1);
@@ -1294,9 +1405,8 @@ async function sendHappyHourNotifications() {
     if (i + BATCH < rest.length) await new Promise(r => setTimeout(r, 1100));
   }
   if (deadIds.size > 0) {
-    const cleaned = clients.filter(c => !deadIds.has(c));
-    setProp('known_clients', JSON.stringify(cleaned));
-    console.log(`happyHour: removed ${deadIds.size} dead client IDs`);
+    for (const cid of deadIds) await setPromo(cid, false, 'blocked');
+    console.log(`happyHour: unsubscribed ${deadIds.size} clients who blocked the bot`);
   }
 }
 
