@@ -1155,6 +1155,18 @@ app.post('/api/perks', perkLimiter, async (req, res) => {
   }
 });
 
+// Ссылка на бота для экрана «Поделиться с другом». Имя бота берём у Telegram и помним до перезапуска.
+let inviteUrl = '';
+app.get('/api/invite', perkLimiter, async (_req, res) => {
+  if (!inviteUrl) {
+    const me = await tg('getMe', {}).catch(() => null);
+    const bot = me?.result;
+    if (bot?.username) inviteUrl = `https://t.me/${bot.username}${bot.has_main_web_app ? '?startapp' : ''}`;
+  }
+  if (!inviteUrl) return res.status(503).json({ ok: false });
+  res.json({ ok: true, url: inviteUrl });
+});
+
 // Экран «Написать нам». peek — только число непрочитанных ответов; text — отправить сообщение; иначе вся переписка.
 app.post('/api/chat', chatLimiter, async (req, res) => {
   const user = verifyTgInitData(String(req.body?.tgInitData || ''), BOT_TOKEN, ORDER_STATUS_INIT_DATA_MAX_AGE_SEC);

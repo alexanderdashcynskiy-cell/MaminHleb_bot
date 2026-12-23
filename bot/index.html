@@ -889,34 +889,24 @@
    <div id="screen-referral" style="display:none;overflow-y:auto;background:#FFFEFC;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;">
     <header class="bg-warmWhite px-4 py-4 sticky top-0 z-10 shadow-sm flex items-center gap-3">
      <button data-action="showScreen" data-arg="main" class="w-11 h-11 bg-beige rounded-xl flex items-center justify-center"><svg class="w-6 h-6 text-coffee" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg></button>
-     <h2 class="text-xl font-bold text-coffee">Реферальная программа</h2>
+     <h2>Поделиться с другом</h2>
     </header>
-    <div class="px-4 py-6 pb-24">
-     <div class="bg-gradient-to-br from-gold/20 to-caramel/20 rounded-3xl p-6 mb-6 border-2 border-gold/30">
-      <div class="text-center mb-4">
-       <p class="text-4xl mb-2">☕</p>
-       <h3 class="font-playfair font-bold text-coffee text-2xl mb-2">Ваш баланс кофе</h3>
-       <p class="text-4xl font-bold text-gold" id="coffee-balance">0</p>
-       <p class="text-sm text-caramel mt-2">1 кофе = 1 напиток на выбор</p>
+    <div class="rf">
+     <div class="rf-card">
+      <div class="rf-ph"><span>Приглашение</span><b id="rf-who">Вас приглашают в пекарню</b></div>
+      <div class="rf-in">
+       <img src="/images/logo-round.webp" width="84" height="84" alt="Alexandroff bakery">
+       <p>Свежий хлеб и выпечка<br>Самовывоз и доставка<br>Витебск, ул. Ленина, 74</p>
+      </div>
+      <div class="rf-bon" id="rf-bon" style="display:none"></div>
+      <div class="rf-cut" aria-hidden="true"></div>
+      <div class="rf-stub">
+       <div class="rf-qr" id="rf-qr"></div>
+       <p><b>Друг рядом?</b>Пусть наведёт камеру телефона на код</p>
       </div>
      </div>
-     <h3 class="font-montserrat font-bold text-coffee mb-4">КАК ЭТО РАБОТАЕТ?</h3>
-     <div class="space-y-3 mb-8">
-      <div class="bg-white rounded-2xl p-4 border border-beige flex gap-3"><div class="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center text-lg flex-shrink-0">1️⃣</div><div><p class="font-semibold text-coffee text-sm">Поделитесь кодом</p><p class="text-xs text-coffee/70">Дайте друзьям ваш персональный код</p></div></div>
-      <div class="bg-white rounded-2xl p-4 border border-beige flex gap-3"><div class="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center text-lg flex-shrink-0">2️⃣</div><div><p class="font-semibold text-coffee text-sm">Друг делает заказ</p><p class="text-xs text-coffee/70">Он использует ваш код при оформлении</p></div></div>
-      <div class="bg-white rounded-2xl p-4 border border-beige flex gap-3"><div class="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center text-lg flex-shrink-0">3️⃣</div><div><p class="font-semibold text-coffee text-sm">Получите кофе</p><p class="text-xs text-coffee/70">Оба получите по ☕ на первый заказ!</p></div></div>
-     </div>
-     <h3 class="font-montserrat font-bold text-coffee mb-4">ВАШ КОД</h3>
-     <div class="bg-white rounded-2xl p-4 border-2 border-gold mb-6">
-      <div class="flex items-center gap-3">
-       <div class="flex-1"><p class="text-xs text-caramel/70 font-semibold mb-1">Код приглашения</p><p id="referral-code" class="text-2xl font-bold text-coffee font-montserrat tracking-wider">MAMA2024</p></div>
-       <button data-action="copyReferralCode" class="px-4 py-3 bg-gradient-to-r from-gold to-caramel text-white rounded-xl font-bold text-sm hover:shadow-lg transition-all active:scale-95">📋 Скопировать</button>
-      </div>
-     </div>
-     <h3 class="font-montserrat font-bold text-coffee mb-4">ПРИГЛАШЁННЫЕ ДРУЗЬЯ</h3>
-     <div id="referrals-list" class="space-y-3">
-      <div class="text-center py-8 text-caramel/60"><p class="text-lg mb-2">😊</p><p class="text-sm">Ещё нет приглашённых друзей</p><p class="text-xs mt-1">Начните делиться кодом!</p></div>
-     </div>
+     <button type="button" class="rf-go" data-action="refShare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>Отправить другу</button>
+     <button type="button" class="rf-copy" data-action="refCopy">Скопировать ссылку</button>
     </div>
    </div>
 
@@ -1460,15 +1450,15 @@
    #lk-name{display:block;font:900 26px/1.1 'Nunito',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#FFF7EA;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
    #screen-profile #lk-contacts{color:rgba(255,241,220,.85);font-size:13px;font-weight:700;margin-top:4px}
 
-#lk-sheet .lk-sh-card,#screen-referral .space-y-3>div,#screen-referral .border-2.border-gold,#order-history-list>div[style*="background:#fff"]{position:relative;background:#FFF8EE!important;border:none!important;box-shadow:0 8px 20px rgba(61,31,10,.08)!important}
-#lk-sheet .lk-sh-card::after,#screen-referral .space-y-3>div::after,#screen-referral .border-2.border-gold::after,#order-history-list>div[style*="background:#fff"]::after{content:'';position:absolute;border:1px solid rgba(192,137,47,.38);pointer-events:none;inset:5px;border-radius:19px}
+#lk-sheet .lk-sh-card,#order-history-list>div[style*="background:#fff"]{position:relative;background:#FFF8EE!important;border:none!important;box-shadow:0 8px 20px rgba(61,31,10,.08)!important}
+#lk-sheet .lk-sh-card::after,#order-history-list>div[style*="background:#fff"]::after{content:'';position:absolute;border:1px solid rgba(192,137,47,.38);pointer-events:none;inset:5px;border-radius:19px}
 #lk-sheet .lk-seg{background:#FFF8EE;box-shadow:0 8px 20px rgba(61,31,10,.08),inset 0 0 0 1px rgba(192,137,47,.3)}
-#lk-sheet .lk-f span,#lk-sheet .lk-sh-h,#screen-referral h3.font-montserrat{font:800 10.5px/1.2 'Nunito',sans-serif!important;letter-spacing:.14em;text-transform:uppercase;color:#A8741E!important}
-#lk-sheet .lk-sh-h,#screen-referral h3.font-montserrat{font-size:11.5px!important;margin-left:6px}
+#lk-sheet .lk-f span,#lk-sheet .lk-sh-h{font:800 10.5px/1.2 'Nunito',sans-serif!important;letter-spacing:.14em;text-transform:uppercase;color:#A8741E!important}
+#lk-sheet .lk-sh-h{font-size:11.5px!important;margin-left:6px}
 #lk-sheet .lk-f input{background:#FFFDF8;border-color:rgba(192,137,47,.32)}
 #lk-sheet .lk-f input:focus{border-color:#C9962E;box-shadow:0 0 0 3px rgba(243,199,102,.25)}
 #lk-sheet .lk-seg button[aria-checked="true"]{background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418);color:#F3C766;box-shadow:0 4px 12px rgba(74,42,18,.3)}
-#lk-sheet .lk-btn,#screen-referral [data-action="copyReferralCode"]{background:linear-gradient(135deg,#F5C451,#E39E1E)!important;color:#3a2210!important}
+#lk-sheet .lk-btn{background:linear-gradient(135deg,#F5C451,#E39E1E)!important;color:#3a2210!important}
 #lk-sheet .lk-sw[aria-checked="true"]{background:linear-gradient(135deg,#F5C451,#E39E1E)}
 #lk-sheet .lk-sw-row b{font:italic 700 18px/1.2 'Playfair Display',serif;color:#5a3418}
 #lk-sheet .lk-empty b{font-style:italic;color:#5a3418}
@@ -1480,18 +1470,6 @@
 #lk-sheet .pq .card-btn-zone{position:absolute!important;right:-10px;bottom:-10px;margin:0!important;z-index:5}
 #lk-sheet .pq .card-btn-zone>button{width:36px!important;height:36px!important}
 #screen-referral,#order-history-overlay{background:var(--app-bg)!important}
-#screen-referral .px-4>div:first-child{position:relative;background:radial-gradient(130% 160% at 15% 0%,#7a4a26,#4a2a12)!important;border:none!important;box-shadow:0 14px 30px rgba(61,31,10,.32)}
-#screen-referral .px-4>div:first-child::after{content:'';position:absolute;border:1px solid rgba(192,137,47,.38);pointer-events:none;inset:6px;border-color:rgba(255,240,214,.5);border-radius:23px}
-#screen-referral .px-4>div:first-child .text-4xl.mb-2{display:none}
-#screen-referral .px-4>div:first-child h3{font-style:italic;color:#FFF7EA!important}
-#screen-referral #coffee-balance{font:italic 700 54px/1 'Playfair Display',serif!important;color:#F3C766!important}
-#screen-referral .px-4>div:first-child .text-caramel{color:rgba(255,241,220,.8)!important}
-#screen-referral .space-y-3{counter-reset:st}
-#screen-referral .space-y-3>div>div:first-child{font-size:0!important;background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418)!important;box-shadow:0 0 0 2px #FFF8EE,0 0 0 3px rgba(192,137,47,.45)}
-#screen-referral .space-y-3>div>div:first-child::before{counter-increment:st;content:counter(st);font:italic 700 19px 'Playfair Display',serif;color:#F3C766}
-#screen-referral .space-y-3 .font-semibold{font:italic 700 16px/1.2 'Playfair Display',serif!important;color:#5a3418!important}
-#screen-referral #referral-code{color:#5a3418!important}
-#screen-referral .border-2.border-gold .text-xs{color:#A8741E!important;text-transform:uppercase;letter-spacing:.12em;font-size:10px!important;font-weight:800}
 #order-history-list>div span[style*="font-size:11px"],#order-history-list>div>div[style*="font-size:15px"]{font:800 10px/1.3 'Nunito',sans-serif!important;letter-spacing:.12em;text-transform:uppercase;color:#A8741E!important}
 #order-history-list>div>div:first-child>span{font:italic 700 24px/1 'Playfair Display',serif!important;color:#5a3418!important}
 #order-history-list>div [style*="background:#F2EDE8"]{background:#F2E8D8!important}
@@ -1529,7 +1507,15 @@
    #screen-profile .lk-hero{background:radial-gradient(130% 160% at 15% 0%,#7a4a26,#4a2a12);box-shadow:0 14px 30px rgba(61,31,10,.32)}
    #screen-profile .lk-hero .lk-cap{color:#F3C766;opacity:1!important}
    #screen-profile .lk-hero .lk-serif{color:#F3C766}
-   #screen-profile .lk-pill{background:linear-gradient(135deg,#F5C451,#E39E1E);color:#3a2210;font-weight:800}
+   #screen-profile .lk-pill{background:linear-gradient(135deg,#F5C451,#E39E1E);color:#3a2210;font-weight:800;margin-top:20px;font-size:16px}
+   #screen-profile .lk-hero{flex:1.3 1 auto;padding:30.6px 22px 28.7px;display:flex;align-items:center}
+   #screen-profile .lk-hero-in{position:relative}
+   #screen-profile .lk-hero .lk-cap{font-size:14px;letter-spacing:.12em}
+   #screen-profile .lk-hero-img::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(74,42,18,.75) 30%,rgba(74,42,18,0) 75%)}
+   @media (max-width:500px){#screen-profile .lk-hero-img{right:-44px}}
+   .lk-bal{display:flex;align-items:center;gap:16px;margin-top:14px}
+   #lk-bon{font:700 58px/1 'Playfair Display',serif;font-variant-numeric:lining-nums;color:#F3C766;white-space:nowrap}
+   #lk-bon-sub{padding-left:16px;border-left:1px solid rgba(243,199,102,.45);font-size:16px;font-weight:600;line-height:1.3;color:#FFF7EA;white-space:nowrap;text-shadow:0 1px 6px rgba(50,25,8,.7)}
   </style>
   <div id="screen-profile" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch;">
    <div class="lk-wrap">
@@ -1545,12 +1531,11 @@
     </span>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3C766" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="m9 6 6 6-6 6"/></svg>
    </button>
-   <div class="lk-hero" style="flex:1.3 1 auto;display:flex;align-items:center;">
+   <div class="lk-hero">
     <span class="lk-hero-img" aria-hidden="true"></span>
-    <div style="position:relative;max-width:62%;">
-     <div class="lk-cap" style="opacity:.85;">Бонусный счёт</div>
-     <div id="lk-bon" class="lk-serif" style="font-size:50px;line-height:1.05;margin-top:12px;">Скоро</div>
-     <div id="lk-bon-sub" style="font-size:15px;font-weight:500;line-height:1.35;margin-top:8px;opacity:.92;">Копите баллы за каждый заказ</div>
+    <div class="lk-hero-in">
+     <div class="lk-cap">Бонусный счёт</div>
+     <div class="lk-bal"><span id="lk-bon">Скоро</span><span id="lk-bon-sub">Копите баллы<br>за каждый заказ</span></div>
      <button id="lk-bon-phone" type="button" class="lk-tap lk-pill" style="display:none;" onclick="confirmPhone()">Подтвердить номер</button>
      <button id="lk-bon-ref" type="button" class="lk-tap lk-pill" data-action="showScreen" data-arg="referral">Пригласить друга <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
@@ -2121,32 +2106,71 @@
    </div>
   </div>
 
+  <!-- «Поделиться с другом»: пригласительный билет -->
+  <style>
+   #screen-referral{font-family:'Nunito',sans-serif;color:#2a1a0e}
+   #screen-referral>header{position:relative}
+   .rf{padding:4px 16px calc(max(env(safe-area-inset-bottom,0px),10px) + 18px)}
+   .rf-card{position:relative;border-radius:28px;background:#FFF8EE;filter:drop-shadow(0 12px 20px rgba(61,31,10,.16));
+     -webkit-mask:radial-gradient(circle 13px at 0 calc(100% - 164px),transparent 12.5px,#000 13px) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% calc(100% - 164px),transparent 12.5px,#000 13px) right/51% 100% no-repeat;
+     mask:radial-gradient(circle 13px at 0 calc(100% - 164px),transparent 12.5px,#000 13px) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% calc(100% - 164px),transparent 12.5px,#000 13px) right/51% 100% no-repeat}
+   .rf-ph{position:relative;height:clamp(230px,calc(100vh - 720px),420px);box-sizing:border-box;padding:24px;border-radius:28px 28px 0 0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
+     background:linear-gradient(180deg,rgba(40,20,6,.1) 30%,rgba(40,20,6,.86)),url(/images/hero-bread.webp) 50% 74%/cover no-repeat,#3a2210}
+   .rf-ph::after{content:'';position:absolute;inset:8px;border:1px solid rgba(255,240,214,.5);border-radius:21px;pointer-events:none}
+   .rf-ph span{font-size:14px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#F3C766}
+   .rf-ph b{margin-top:6px;font:italic 700 32px/1.12 'Playfair Display',serif;color:#FFF7EA;overflow-wrap:anywhere}
+   .rf-in{display:flex;align-items:center;gap:18px;padding:18px 24px}
+   .rf-in p{margin:0;font-size:17px;font-weight:600;line-height:1.45;color:#4a2f18}
+   .rf-bon{margin:0 24px 18px;padding:12px 16px;border-radius:16px;background:rgba(243,199,102,.22);font-size:17px;font-weight:700;line-height:1.35;color:#5a3418;text-align:center}
+   .rf-cut{margin:0 22px;border-top:2px dashed rgba(192,137,47,.5)}
+   .rf-stub{height:162px;box-sizing:border-box;display:flex;align-items:center;gap:18px;padding:0 24px}
+   .rf-qr{width:122px;height:122px;flex-shrink:0;box-sizing:border-box;padding:9px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(192,137,47,.38)}
+   .rf-qr svg{display:block;width:100%;height:100%}
+   .rf-stub p{margin:0;font-size:17px;line-height:1.4;color:#6b5540}
+   .rf-stub b{display:block;margin-bottom:4px;font:italic 700 23px/1.15 'Playfair Display',serif;color:#5a3418}
+   .rf-go,.rf-copy{width:100%;height:58px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:10px;font:800 18px 'Nunito',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .rf-go{margin-top:18px;border:none;background:linear-gradient(135deg,#F5C451,#E39E1E);color:#3a2210;box-shadow:0 10px 22px rgba(201,130,30,.28)}
+   .rf-copy{margin-top:10px;height:50px;border:1.5px solid #D9B23A;background:transparent;color:#5a3418;font-size:17px}
+   .rf-go:active,.rf-copy:active{transform:scale(.98)}
+  </style>
   <!-- «Написать нам»: переписка с пекарней. Отвечают сотрудники из CRM -->
   <style>
    #chat{position:fixed;top:0;left:0;right:0;height:100%;z-index:156;display:none;flex-direction:column;background:var(--app-bg);font-family:'Nunito',sans-serif;color:#2a1a0e}
    #chat.on{display:flex}
-   .ch-top{display:flex;align-items:center;gap:14px;padding:max(var(--safe-top,16px),16px) 20px 12px;flex-shrink:0}
-   .ch-top button{width:42px;height:42px;flex-shrink:0;border-radius:50%;border:none;background:radial-gradient(120% 140% at 20% 0%,#7a4a26,#5a3418);color:#F3C766;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #FFF8EE,0 0 0 4px rgba(192,137,47,.45),0 6px 14px rgba(74,42,18,.3);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-   .ch-top h2{margin:0;font:italic 700 28px/1.1 'Playfair Display',serif;color:#5a3418}
-   .ch-top p{margin:4px 0 0;font-size:15px;line-height:1.35;color:#6b5540}
-   #ch-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px 16px;display:flex;flex-direction:column;gap:10px}
-   .ch-m{max-width:82%;align-self:flex-start;background:#FFF8EE;border:1px solid rgba(192,137,47,.3);border-radius:18px 18px 18px 6px;padding:11px 15px;font-size:18px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
-   .ch-m.me{align-self:flex-end;background:#5a3418;border-color:#5a3418;color:#FFF7EA;border-radius:18px 18px 6px 18px}
-   .ch-m small{display:block;margin-top:4px;font-size:14px;color:#6b5540}
-   .ch-m.me small{color:rgba(255,241,220,.85);text-align:right}
-   .ch-day{align-self:center;font-size:14px;font-weight:700;color:#6b5540}
-   .ch-empty{margin:auto;text-align:center;padding:20px;max-width:320px}
-   .ch-empty b{display:block;font:italic 700 22px/1.2 'Playfair Display',serif;color:#5a3418}
-   .ch-empty p{font-size:17px;line-height:1.45;color:#6b5540;margin:10px 0 0}
+   .ch-top{position:relative;flex-shrink:0;display:flex;align-items:center;gap:14px;padding:calc(max(var(--safe-top,16px),16px) + 14px) 18px 20px;border-radius:0 0 30px 30px;overflow:hidden;background:linear-gradient(90deg,rgba(40,20,6,.9),rgba(40,20,6,.62) 55%,rgba(40,20,6,.15)),url(/images/preorder-hero.webp) 100% 60%/cover no-repeat,#3a2210;box-shadow:0 10px 24px rgba(61,31,10,.22)}
+   .ch-top button{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid rgba(243,199,102,.5);background:rgba(255,248,238,.14);color:#F3C766;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .ch-top img{width:60px;height:60px;flex-shrink:0;box-sizing:border-box;padding:3px;border-radius:50%;background:#FFF8EE;box-shadow:0 0 0 2px rgba(243,199,102,.85)}
+   .ch-top h2{margin:0;font:italic 700 27px/1.1 'Playfair Display',serif;color:#FFF7EA}
+   .ch-top p{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:16px;font-weight:600;line-height:1.25;color:#FBE9CC}
+   .ch-top p::before{content:'';width:9px;height:9px;flex-shrink:0;border-radius:50%;background:#C9B79E}
+   .ch-top p.on::before{background:#9CCB6B}
+   #ch-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px;display:flex;flex-direction:column}
+   .ch-m{position:relative;box-sizing:border-box;max-width:80%;align-self:flex-start;margin:12px 0 0 46px;background:#FFF8EE;border-radius:22px 22px 22px 6px;padding:13px 17px;font-size:18px;line-height:1.4;overflow-wrap:anywhere;box-shadow:0 6px 16px rgba(61,31,10,.09),inset 0 0 0 1px rgba(192,137,47,.3)}
+   .ch-m>span{white-space:pre-wrap}
+   .ch-m>img{position:absolute;left:-46px;bottom:0;width:38px;height:38px;box-sizing:border-box;padding:2px;border-radius:50%;background:#FFF8EE;box-shadow:0 0 0 1px rgba(192,137,47,.5)}
+   .ch-m.me{align-self:flex-end;margin-left:0;background:radial-gradient(140% 180% at 10% 0%,#85522c,#5a3418);color:#FFF7EA;border-radius:22px 22px 6px 22px;box-shadow:0 6px 16px rgba(61,31,10,.2)}
+   .ch-m.same{margin-top:5px}
+   .ch-m small{display:block;margin-top:5px;font-size:14px;font-weight:600;color:#7a6350}
+   .ch-m.me small{color:#F0D9B5;text-align:right}
+   .ch-o{display:flex;align-items:center;gap:7px;margin:0 0 7px;padding-bottom:7px;border-bottom:1px dashed rgba(192,137,47,.5);font-size:15px;font-weight:800;color:#8a5a12}
+   .me .ch-o{color:#F3C766;border-color:rgba(243,199,102,.4)}
+   .ch-day{align-self:center;margin-top:14px;padding:5px 14px;border-radius:99px;background:rgba(255,248,238,.75);font-size:14px;font-weight:800;color:#6b5540}
+   .ch-day:first-child{margin-top:0}
+   .ch-empty{margin:auto;text-align:center;padding:12px 8px;width:100%;max-width:430px;box-sizing:border-box}
+   .ch-empty>img{width:210px;display:block;margin:0 auto 14px}
+   .ch-empty b{display:block;font:italic 700 28px/1.15 'Playfair Display',serif;color:#5a3418}
+   .ch-empty p{font-size:17px;line-height:1.45;color:#6b5540;margin:8px auto 0;max-width:340px}
+   .ch-empty .ch-q{display:block;width:100%;margin:10px 0 0;padding:15px 18px;border-radius:18px;background:#FFF8EE;box-shadow:0 6px 16px rgba(61,31,10,.08),inset 0 0 0 1px rgba(192,137,47,.35);font:700 17px/1.3 'Nunito',sans-serif;color:#4a2f18;text-align:left;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .ch-empty .ch-q:first-of-type{margin-top:20px}
    .ch-empty a,.ch-empty button{display:inline-block;margin-top:14px;padding:6px;border:none;background:none;font:800 19px 'Nunito',sans-serif;color:#8a5a12;text-decoration:underline;text-underline-offset:3px}
-   #ch-form{flex-shrink:0;padding:10px 16px calc(max(env(safe-area-inset-bottom,0px),10px) + 4px);border-top:1px solid rgba(192,137,47,.25)}
+   #ch-form{flex-shrink:0;padding:10px 16px calc(max(env(safe-area-inset-bottom,0px),10px) + 6px)}
    .ch-about{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;font-size:16px;font-weight:700;color:#5a3418}
    .ch-about button{width:40px;height:32px;border:none;background:none;color:#6b5540;font-size:20px;line-height:1;cursor:pointer}
    #ch-err{margin:0 2px 8px;font-size:16px;font-weight:700;line-height:1.35;color:#A8321F}
    #ch-err:empty{display:none}
-   .ch-row{display:flex;align-items:flex-end;gap:10px}
-   .ch-row textarea{flex:1;min-width:0;box-sizing:border-box;height:50px;max-height:130px;resize:none;border:1.5px solid rgba(192,137,47,.4);border-radius:20px;background:#FFFDF8;padding:12px 16px;font:500 18px/1.3 'Nunito',sans-serif;color:#2a1a0e;outline:none}
-   .ch-row textarea:focus{border-color:#C9962E;box-shadow:0 0 0 3px rgba(243,199,102,.25)}
+   .ch-row{display:flex;align-items:flex-end;gap:6px;padding:5px;border-radius:32px;background:#FFFDF8;box-shadow:0 8px 20px rgba(61,31,10,.12),inset 0 0 0 1.5px rgba(192,137,47,.4)}
+   .ch-row:focus-within{box-shadow:0 8px 20px rgba(61,31,10,.12),inset 0 0 0 1.5px #C9962E}
+   .ch-row textarea{flex:1;min-width:0;box-sizing:border-box;height:50px;max-height:130px;resize:none;border:none;background:transparent;padding:13px 8px 13px 18px;font:500 18px/1.3 'Nunito',sans-serif;color:#2a1a0e;outline:none}
    .ch-row button{flex-shrink:0;width:50px;height:50px;border:none;border-radius:50%;background:linear-gradient(135deg,#F5C451,#E39E1E);color:#3a2210;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    .ch-row button:disabled{opacity:.45}
    .ch-n{position:absolute;top:8px;right:10px;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#C0392B;color:#fff;font:800 13px/22px 'Nunito',sans-serif;text-align:center}
@@ -2156,7 +2180,7 @@
   <div id="chat" role="dialog" aria-modal="true" aria-labelledby="ch-t">
    <div class="ch-top">
     <button type="button" data-action="chatClose" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button>
-    <div><h2 id="ch-t">Написать нам</h2><p>Отвечаем Пн–Пт 09:00–20:00, Сб–Вс 09:00–18:00</p></div>
+    <img src="/images/logo-round.webp" alt=""><div><h2 id="ch-t">Написать нам</h2><p id="ch-hours"></p></div>
    </div>
    <div id="ch-list" aria-live="polite"></div>
    <form id="ch-form">
@@ -2768,8 +2792,6 @@
       { name: 'Алексей', rating: 5, text: 'Замечательное место! Быстрая доставка и очень вежливый сервис.' },
       { name: 'Елена', rating: 5, text: 'Пироги просто объедение! Рекомендую всем друзьям.' }
     ];
-    let coffeeBalance = 0;
-    let referrals = [];
     // Предзаказ «к утру» оформляется из общей корзины; к утру готовим только эти категории
     var MORNING_CATS = ['pastries', 'pizza', 'bread', 'pies', 'buns'];
     // В корзине два блока: «заказ сейчас» (товары из меню) и «предзаказ к утру» (с экрана предзаказа, mode: 'morning').
@@ -2838,7 +2860,6 @@
       updateHappyHourBanner();
       startCarousel();
       renderReviews();
-      updateCoffeeBalance();
       setupSwipeBack();
       setupProductModalSwipe();
       setupKeyboardDismiss();
@@ -3211,6 +3232,7 @@
             targetScreen.style.display = 'block';
           }
           _slideScreens(_prev, _prevDisp, targetScreen);
+          if (screenName === 'referral') _refRender();
           if (screenName === 'main') {
             fetchStock(); // обновляем остатки каждый раз при возврате на главный экран
           }
@@ -4536,9 +4558,9 @@
       if (!_perksOn()) return;
       var has = !!_perks.phone;
       document.getElementById('lk-bon').textContent = has ? _perks.balance.toLocaleString('ru-RU') : _perks.percent + '%';
-      document.getElementById('lk-bon-sub').textContent = has
-        ? _bonusWord(_perks.balance) + ' = ' + (_perks.balance * BONUS_VALUE).toFixed(2) + ' BYN. С заказа вернём ' + _perks.percent + '%'
-        : 'с заказа вернём бонусами';
+      document.getElementById('lk-bon-sub').innerHTML = has
+        ? _bonusWord(_perks.balance) + '<br>= ' + (_perks.balance * BONUS_VALUE).toFixed(2) + BYN
+        : 'с каждого заказа<br>вернём бонусами';
       document.getElementById('lk-bon-phone').style.display = has ? 'none' : '';
       document.getElementById('lk-bon-ref').style.display = has ? '' : 'none';
     }
@@ -6142,7 +6164,7 @@
       } else if (mins >= hhEnd) {
         s = { icon: 'sun', title: 'Завтрак к утру?', sub: 'Оформите предзаказ на завтра', act: 'preorder' };
       } else {
-        s = { icon: 'gift', title: 'Приведи друга', sub: 'Подарок вам обоим', act: 'referral' };
+        s = { icon: 'gift', title: 'Приведи друга', sub: 'Поделитесь пекарней', act: 'referral' };
       }
       var hhLive = s.act === 'hh' && mins >= hhStart && mins < hhEnd;
       // Счастливый час — прежняя плашка (до начала золотая, во время — розовая); остальное — в рамке-бирке
@@ -7338,33 +7360,41 @@
     }
 
     // ── Referral ───────────────────────────────────────────────────────────────
-    function copyReferralCode() {
-      const code = document.getElementById('referral-code').textContent;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(code).then(() => showToast(`Код скопирован: ${code}`, '📋')).catch(() => showToast(`Код: ${code}`, '📋'));
-      } else {
-        showToast(`Код: ${code}`, '📋');
-      }
+    // ── «Поделиться с другом» ─────────────────────────────────────────────────
+    var _refUrl = '';
+    function _refRender() {
+      var u = ((window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe) || {}).user;
+      var name = String((u && u.first_name) || '').trim();
+      document.getElementById('rf-who').textContent = name ? name + ' приглашает в пекарню' : 'Вас приглашают в пекарню';
+      var b = document.getElementById('rf-bon');
+      b.style.display = _perksOn() ? '' : 'none';
+      if (_perksOn()) b.textContent = 'С каждого заказа ' + _perks.percent + '% вернётся бонусами';
+      _refLoad().catch(function () {});
     }
-    function updateCoffeeBalance() {
-      const el = document.getElementById('coffee-balance');
-      if (el) el.textContent = coffeeBalance;
-      renderReferrals();
+    function _refLoad() {
+      if (_refUrl) return Promise.resolve(_refUrl);
+      return fetch('/api/invite').then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.url) throw new Error('no url');
+        _refUrl = d.url;
+        qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+        var qr = qrcode(0, 'M'), p = ''; qr.addData(_refUrl); qr.make();
+        var n = qr.getModuleCount();
+        for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (qr.isDark(y, x)) p += 'M' + x + ' ' + y + 'h1v1h-1z';
+        document.getElementById('rf-qr').innerHTML = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR-код со ссылкой на приложение"><path fill="#3a2210" d="' + p + '"/></svg>';
+        return _refUrl;
+      });
     }
-    function renderReferrals() {
-      const container = document.getElementById('referrals-list');
-      if (!container) return;
-      if (referrals.length === 0) {
-        container.innerHTML = `<div class="text-center py-8 text-caramel/60"><p class="text-lg mb-2">😊</p><p class="text-sm">Ещё нет приглашённых друзей</p><p class="text-xs mt-1">Начните делиться кодом!</p></div>`;
-        return;
-      }
-      container.innerHTML = referrals.map(f => `
-        <div class="bg-white rounded-2xl p-4 border border-beige">
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex-1"><h4 class="font-semibold text-coffee text-sm">👤 ${escHtml(f.name)}</h4><p class="text-xs text-caramel/70 mt-1">Заказов: ${escHtml(String(f.orders))}</p></div>
-            <div class="text-right"><p class="text-xl">☕</p><p class="text-sm font-bold text-gold">${escHtml(String(f.totalCoffee))}</p></div>
-          </div>
-        </div>`).join('');
+    function _refFail() { showToast('Не удалось получить ссылку. Проверьте связь и нажмите ещё раз', '⚠️'); }
+    function refShare() {
+      _refLoad().then(function (url) {
+        var link = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent('Заказываю здесь хлеб и выпечку: Alexandroff bakery, Витебск');
+        if (_tgInitData && Telegram.WebApp.openTelegramLink) Telegram.WebApp.openTelegramLink(link); else window.open(link, '_blank');
+      }).catch(_refFail);
+    }
+    function refCopy() {
+      _refLoad().then(function (url) {
+        return navigator.clipboard.writeText(url).then(function () { showToast('Ссылка скопирована', '📋'); }, function () { showToast(url, 'ℹ'); });
+      }).catch(_refFail);
     }
 
     // ── Toast ──────────────────────────────────────────────────────────────────
@@ -7467,7 +7497,7 @@
       _chat.open = true; _chat.err = ''; document.getElementById('ch-err').textContent = '';
       _chat.order = /^[A-Za-z0-9_-]{1,32}$/.test(order || '') ? String(order) : '';
       document.getElementById('chat').classList.add('on');
-      _chatFit(); _chatAbout(); _chatBadge(0); _chat.sig = ''; _chatRender(); _chatLoad();
+      _chatHours(); _chatFit(); _chatAbout(); _chatBadge(0); _chat.sig = ''; _chatRender(); _chatLoad();
       clearInterval(_chat.timer);
       _chat.timer = setInterval(function () { if (document.visibilityState === 'visible') _chatLoad(); }, 8000);
     }
@@ -7475,6 +7505,13 @@
       _chat.open = false; clearInterval(_chat.timer);
       document.getElementById('ch-text').blur();
       document.getElementById('chat').classList.remove('on');
+    }
+    // Те же часы, что в «Как нас найти», по времени Витебска (UTC+3)
+    function _chatHours() {
+      var d = new Date(Date.now() + 3 * 3600 * 1000), day = d.getUTCDay(), h = d.getUTCHours();
+      var close = day === 0 || day === 6 ? 18 : 20, on = h >= 9 && h < close, el = document.getElementById('ch-hours');
+      el.textContent = on ? 'Отвечаем до ' + close + ':00' : 'Ответим ' + (h < 9 ? 'сегодня' : 'завтра') + ' с 09:00';
+      el.classList.toggle('on', on);
     }
     function _chatAbout() {
       document.getElementById('ch-about').style.display = _chat.order ? 'flex' : 'none';
@@ -7503,13 +7540,20 @@
       _chat.sig = sig;
       if (!_tgInitData) box.innerHTML = '<div class="ch-empty"><b>Откройте из Telegram</b><p>Переписка работает, когда приложение открыто из нашего бота. Или просто позвоните.</p><a href="tel:+375297222022">+375 (29) 722-20-22</a></div>';
       else if (!l) box.innerHTML = '<div class="ch-empty"><p>' + (_chat.err ? escHtml(_chat.err) + '</p><button type="button" data-action="chatRetry">Повторить</button>' : 'Загружаем…</p>') + '</div>';
-      else if (!l.length) box.innerHTML = '<div class="ch-empty"><b>Задайте вопрос</b><p>Ответит сотрудник пекарни. Ответ придёт сюда и в Telegram.</p><p>Срочно? Позвоните:</p><a href="tel:+375297222022">+375 (29) 722-20-22</a></div>';
+      else if (!l.length) box.innerHTML = '<div class="ch-empty"><img src="/images/ob-morning.webp" alt=""><b>Чем помочь?</b><p>Ответит сотрудник пекарни. Ответ придёт сюда и в Telegram.</p>'
+        + (_chat.order ? ['Можно изменить время?', 'Хочу добавить к заказу'] : ['Что сегодня свежее?', 'Хочу заказать торт к празднику', 'Вопрос о доставке']).map(function (q) { return '<button type="button" class="ch-q" data-action="chatHint">' + q + '</button>'; }).join('')
+        + '<a href="tel:+375297222022">Позвонить +375 (29) 722-20-22</a></div>';
       else {
         var day = '';
-        box.innerHTML = l.map(function (m) {
-          var d = new Date(m.at), dd = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }), h = dd !== day ? '<div class="ch-day">' + dd + '</div>' : '';
+        box.innerHTML = l.map(function (m, i) {
+          var d = new Date(m.at), dd = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }), nd = dd !== day, nx = l[i + 1];
           day = dd;
-          return h + '<div class="ch-m' + (m.me ? ' me' : '') + '">' + escHtml(m.text) + '<small>' + (m.order ? 'Заказ №' + escHtml(m.order) + ' · ' : '') + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</small></div>';
+          var last = !nx || nx.me || new Date(nx.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) !== dd;
+          return (nd ? '<div class="ch-day">' + dd + '</div>' : '')
+            + '<div class="ch-m' + (m.me ? ' me' : '') + (!nd && l[i - 1].me === m.me ? ' same' : '') + '">'
+            + (!m.me && last ? '<img src="/images/logo-round.webp" alt="">' : '')
+            + (m.order ? '<div class="ch-o">' + OB_ICONS.bag + 'Заказ №' + escHtml(m.order) + '</div>' : '')
+            + '<span>' + escHtml(m.text) + '</span><small>' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</small></div>';
         }).join('');
       }
       box.scrollTop = box.scrollHeight;
@@ -7518,6 +7562,10 @@
       var t = document.getElementById('ch-text');
       t.style.height = '50px'; t.style.height = Math.min(130, Math.max(50, t.scrollHeight + 3)) + 'px';
       document.getElementById('ch-send').disabled = _chat.sending || !t.value.trim();
+    }
+    function chatHint(el) {
+      var t = document.getElementById('ch-text');
+      t.value = el.textContent; _chatInput(); t.focus();
     }
     function chatSend(e) {
       e.preventDefault();
@@ -7587,7 +7635,8 @@
         startCheckout:          function (el)    { startCheckout(el.dataset.arg); },
         selectPayment:          function (el)    { selectPayment(el.dataset.arg); },
         togglePickupTimePicker: function ()      { togglePickupTimePicker(); },
-        copyReferralCode:       function ()      { copyReferralCode(); },
+        refShare:               function ()      { refShare(); },
+        refCopy:                function ()      { refCopy(); },
         goBackFromDetail:       function ()      { goBackFromDetail(); },
         addProductFromDetail:   function ()      { addProductFromDetail(); },
         detailChangeQty:        function (el)    { detailChangeQty(+el.dataset.arg); },
@@ -7624,6 +7673,7 @@
         lkOpen:                 function (el)    { lkOpen(el.dataset.arg); },
         chatOpen:               function (el)    { chatOpen(el.dataset.arg); },
         chatClose:              function ()      { chatClose(); },
+        chatHint:               function (el)    { chatHint(el); },
         chatNoOrder:            function ()      { _chat.order = ''; _chatAbout(); },
         chatRetry:              function ()      { _chat.err = ''; _chatRender(); _chatLoad(); },
         lkClose:                function ()      { lkClose(); },
