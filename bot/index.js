@@ -260,6 +260,9 @@ async function syncCatalogToWarehouse() {
     // Способ оплаты заказа — CRM показывает его курьеру и в «живом» сообщении.
     try { await pgPool.query(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "paymentMethod" TEXT`); }
     catch (e) { console.error('Order.paymentMethod column:', e.message); }
+    // Комментарий клиента к заказу — CRM показывает его в карточке заказа и курьеру.
+    try { await pgPool.query(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "comment" TEXT`); }
+    catch (e) { console.error('Order.comment column:', e.message); }
 
     // Batch: раньше здесь было 2 запроса × 41 позиция = 82 round-trip при каждом
     // холодном старте (2-5 сек блокировки readiness). Теперь 2 запроса на весь каталог.
@@ -293,8 +296,8 @@ async function saveOrderToDB(body, isPreorder, total, orderNum, clientId, itemsT
     const content = itemsText || (typeof body.items === 'string' ? body.items : JSON.stringify(body.items || []));
     console.log('saveOrderToDB → Order', { orderNum, total, isPreorder });
     await pgPool.query(
-      `INSERT INTO "Order" ("orderNumber","customerName","phone","content","amount","status","address","isPreorder","telegramId","paymentMethod")
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      `INSERT INTO "Order" ("orderNumber","customerName","phone","content","amount","status","address","isPreorder","telegramId","paymentMethod","comment")
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
       [
         String(orderNum),
         body.name    || 'Гость',
@@ -317,7 +320,8 @@ async function saveOrderToDB(body, isPreorder, total, orderNum, clientId, itemsT
         // Формат как в CRM: «Картой» / «Наличными» / «При получении»
         isDeliveryOrder(body, isPreorder)
           ? (body.payment === 'card' ? 'Картой' : body.payment === 'cash' ? 'Наличными' : 'При получении')
-          : 'При получении'
+          : 'При получении',
+        body.note    || null
       ]
     );
     console.log('saveOrderToDB ✓ saved to Order');
@@ -452,9 +456,12 @@ function verifyTgInitData(initData, botToken, maxAgeSec = INIT_DATA_MAX_AGE_SEC)
   } catch(e) { return null; }
 }
 
-function isDuplicateOrder(body) {
+function orderDupKey(body) {
   const raw = String(body.items || '').replace(/\s+/g, '').slice(0, 80);
-  const key = `dup_${body.phone}_${String(body.total)}_${raw}`;
+  return `dup_${body.phone}_${String(body.total)}_${raw}`;
+}
+function isDuplicateOrder(body) {
+  const key = orderDupKey(body);
   const now = Date.now();
   const last = parseInt(getProp(key) || '0');
   if (last && now - last < 20000) return true;
@@ -701,25 +708,6 @@ async function getConsents(clientId) {
   rows.forEach(r => { out[r.kind] = { granted: r.granted, version: r.doc_version, at: r.created_at }; });
   return out;
 }
-// Кому можно слать акции: согласие дано и не отозвано (в приложении или кнопкой под рассылкой)
-async function promoRecipients() {
-  let ids;
-  if (pgPool) {
-    const { rows } = await pgPool.query(
-      `SELECT client_id FROM (
-         SELECT DISTINCT ON (client_id) client_id, granted FROM bot_consent
-         WHERE kind = 'promo' AND client_id IS NOT NULL ORDER BY client_id, id DESC
-       ) t WHERE granted`);
-    ids = rows.map(r => r.client_id);
-  } else {
-    const last = new Map();
-    _consentMem.filter(r => r.kind === 'promo' && r.clientId).forEach(r => last.set(r.clientId, r.granted));
-    ids = [...last].filter(([, g]) => g).map(([id]) => id);
-  }
-  await storageAdapter.reload('hh_optout');
-  const optout = hhOptout();
-  return ids.filter(id => !optout.has(id));
-}
 // Включить / выключить акции клиенту. По очереди: список отписок читается и пишется целиком.
 let _promoQueue = Promise.resolve();
 function setPromo(id, on, source, version) {
@@ -745,6 +733,8 @@ async function handleOrder(body) {
   const saved = await saveOrderToDB(body, isPreorder, total, orderNum, clientId);
   if (!saved) {
     console.error(`handleOrder: order #${orderNum} NOT persisted — aborting`);
+    // Заказа в базе нет: повторная попытка клиента — не дубль, её нужно записать
+    delProp(orderDupKey(body));
     return { ok: false, error: 'save_failed' };
   }
 
@@ -757,7 +747,11 @@ async function handleOrder(body) {
     try {
       await logConsent({ clientId: clientId !== '0' ? clientId : null, orderNumber: String(orderNum), source: 'order' },
         [{ kind: 'offer', granted: true, version: offerVersion }]);
-    } catch (e) { console.error(`offer consent for order #${orderNum}:`, e.message); }
+    } catch (e) {
+      // Заказ уже записан, отказывать нельзя: клиент отправит его второй раз. Отметку кладём в bot_state
+      console.error(`offer consent for order #${orderNum}:`, e.message);
+      await setProp(`offer_${orderNum}`, JSON.stringify({ version: offerVersion, clientId, at: new Date().toISOString() }));
+    }
   }
 
   if (clientId !== '0') {
@@ -1321,17 +1315,9 @@ async function setWebhook() {
   console.log('setWebhook:', JSON.stringify(res));
 }
 
-function mskDateKey() {
-  const msk = new Date(Date.now() + 3 * 3600 * 1000);
-  return `${msk.getUTCFullYear()}-${String(msk.getUTCMonth()+1).padStart(2,'0')}-${String(msk.getUTCDate()).padStart(2,'0')}`;
-}
-
-// ─── Happy Hour уведомления ───────────────────────────────────────────────────
-// Рассылка в начале счастливого часа: баннер, короткий текст и кнопки
-// «Открыть меню» / «Не присылать акции». Отписавшиеся — в bot_state.hh_optout.
-// Баннеры hh-weekday.jpg / hh-weekend.jpg с нарисованным временем: при смене
-// расписания HAPPY_HOUR их нужно перерисовать и поменять HH_PHOTO_VER.
-const HH_PHOTO_VER = 1;
+// ─── Подписка на акции ────────────────────────────────────────────────────────
+// Сам бот акции не рассылает (решение владельца): рассылку запускают из CRM.
+// Здесь только согласия, CRM их читает: последняя запись promo в bot_consent и bot_state.hh_optout.
 function appBaseUrl() {
   return /^https:\/\//.test(config.WEBHOOK_BASE_URL) ? config.WEBHOOK_BASE_URL.replace(/\/+$/, '') : null;
 }
@@ -1346,70 +1332,6 @@ function hhKeyboard(subscribed) {
 function hhOptout() {
   try { const a = JSON.parse(getProp('hh_optout') || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); } catch(e) { return new Set(); }
 }
-async function sendHappyHourNotifications() {
-  // Только те, кто дал согласие на рассылку (журнал bot_consent) и не отписался
-  const targets = await promoRecipients();
-  if (!targets.length) { console.log('happyHour: no consented clients'); return; }
-  console.log(`happyHour: sending to ${targets.length} consented clients`);
-
-  const msk = new Date(Date.now() + 3 * 3600 * 1000);
-  const isWeekend = msk.getUTCDay() === 0 || msk.getUTCDay() === 6;
-  const win = isWeekend ? HAPPY_HOUR.weekend : HAPPY_HOUR.weekday;
-  const pct = Math.round(HAPPY_HOUR.discount * 100);
-  const caption =
-    `<b>−${pct}% на хлеб, пироги, пиццу и пончики до ${String(win.end).padStart(2, '0')}:00</b> ⏰\n\n` +
-    `Счастливый час уже начался: заходите на ул. Ленина, 74 или закажите в приложении.`;
-  const reply_markup = hhKeyboard(true);
-  // Фото: первый раз — по ссылке, дальше — по file_id из Telegram (не качает картинку заново)
-  const kind = isWeekend ? 'weekend' : 'weekday';
-  const photoKey = `hh_photo_v${HH_PHOTO_VER}_${kind}`;
-  const base = appBaseUrl();
-  let photo = getProp(photoKey) || (base ? `${base}/images/hh-${kind}.jpg` : null);
-
-  const sendOne = async (cid) => {
-    if (photo) {
-      const r = await tg('sendPhoto', { chat_id: String(cid), photo, caption, parse_mode: 'HTML', reply_markup });
-      if (r.ok) {
-        const ph = r.result && r.result.photo;
-        if (ph && ph.length && !getProp(photoKey)) { photo = ph[ph.length - 1].file_id; setProp(photoKey, photo); }
-        return r;
-      }
-      // картинка не загрузилась — шлём текстом, а не считаем получателя «мёртвым»
-      if (r.error_code === 400 && /photo|file|url|image|wrong type/i.test(r.description || '')) {
-        console.warn('happyHour: photo failed, sending text only:', r.description);
-        photo = null; setProp(photoKey, '');
-      } else return r;
-    }
-    return tg('sendMessage', { chat_id: String(cid), text: caption, parse_mode: 'HTML', reply_markup });
-  };
-
-  const deadIds = new Set(); // 403 = bot blocked, 400 = chat not found (другие 400 — ошибка нашего запроса, а не клиента)
-  const handle = (cid, r) => { if (r && !r.ok && (r.error_code === 403 || (r.error_code === 400 && /chat not found|deactivated/i.test(r.description || '')))) deadIds.add(cid); return r; };
-  // первому — отдельно: проверяем фото и получаем file_id до массовой отправки
-  handle(targets[0], await sendOne(targets[0]).catch(e => { console.error('happyHour first:', e.message); return { ok: false }; }));
-  const rest = targets.slice(1);
-  const BATCH = 25;
-  for (let i = 0; i < rest.length; i += BATCH) {
-    const batch = rest.slice(i, i + BATCH);
-    const results = await Promise.all(batch.map(cid =>
-      sendOne(cid).then(r => handle(cid, r)).catch(e => { console.error(`happyHour ${cid}:`, e.message); return { ok: false }; })
-    ));
-    // Flood limit Telegram: при 429 ждём retry_after, иначе бот блокируется
-    // на N секунд, а мы продолжаем слать запросы впустую
-    const flood = results.find(r => r && r.error_code === 429 && r.parameters && r.parameters.retry_after);
-    if (flood) {
-      const waitSec = Math.min(flood.parameters.retry_after, 60);
-      console.warn(`happyHour: flood limit, waiting ${waitSec}s`);
-      await new Promise(r => setTimeout(r, waitSec * 1000));
-    }
-    if (i + BATCH < rest.length) await new Promise(r => setTimeout(r, 1100));
-  }
-  if (deadIds.size > 0) {
-    for (const cid of deadIds) await setPromo(cid, false, 'blocked');
-    console.log(`happyHour: unsubscribed ${deadIds.size} clients who blocked the bot`);
-  }
-}
-
 // ─── Запуск ───────────────────────────────────────────────────────────────────
 validateConfig();
 
@@ -1418,22 +1340,4 @@ app.listen(PORT, async () => {
   await initDB();             // состояние загружено из PostgreSQL
   await syncCatalogToWarehouse();
   await setWebhook();
-
-  // Таймеры запускаются ПОСЛЕ initDB(), чтобы happy_hour_sent_date
-  // был уже загружен — рестарт в нужный час
-  // не вызовет повторную отправку.
-
-  // ─── Happy Hour уведомления ──────────────────────────────────────
-  setInterval(() => {
-    const msk = new Date(Date.now() + 3 * 3600 * 1000);
-    const day = msk.getUTCDay();
-    const h   = msk.getUTCHours();
-    const dateKey   = mskDateKey();
-    const isWeekend = day === 0 || day === 6;
-    const startH    = isWeekend ? HAPPY_HOUR.weekend.start : HAPPY_HOUR.weekday.start;
-    if (h === startH && getProp('happy_hour_sent_date') !== dateKey) {
-      setProp('happy_hour_sent_date', dateKey);
-      sendHappyHourNotifications().catch(e => console.error('happyHour err:', e));
-    }
-  }, 60000);
 });
