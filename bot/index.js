@@ -1203,17 +1203,9 @@ async function setWebhook() {
   console.log('setWebhook:', JSON.stringify(res));
 }
 
-function mskDateKey() {
-  const msk = new Date(Date.now() + 3 * 3600 * 1000);
-  return `${msk.getUTCFullYear()}-${String(msk.getUTCMonth()+1).padStart(2,'0')}-${String(msk.getUTCDate()).padStart(2,'0')}`;
-}
-
-// ─── Happy Hour уведомления ───────────────────────────────────────────────────
-// Рассылка в начале счастливого часа: баннер, короткий текст и кнопки
-// «Открыть меню» / «Не присылать акции». Отписавшиеся — в bot_state.hh_optout.
-// Баннеры hh-weekday.jpg / hh-weekend.jpg с нарисованным временем: при смене
-// расписания HAPPY_HOUR их нужно перерисовать и поменять HH_PHOTO_VER.
-const HH_PHOTO_VER = 1;
+// ─── Подписка на акции ────────────────────────────────────────────────────────
+// Сам бот акции не рассылает (решение владельца): рассылку запускают из CRM.
+// Здесь только списки, CRM их читает: bot_state.known_clients и bot_state.hh_optout.
 function appBaseUrl() {
   return /^https:\/\//.test(config.WEBHOOK_BASE_URL) ? config.WEBHOOK_BASE_URL.replace(/\/+$/, '') : null;
 }
@@ -1242,73 +1234,6 @@ function rememberClient(clientId) {
 function hhOptout() {
   try { const a = JSON.parse(getProp('hh_optout') || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); } catch(e) { return new Set(); }
 }
-async function sendHappyHourNotifications() {
-  let clients = [];
-  try { clients = JSON.parse(getProp('known_clients') || '[]'); } catch(e) {}
-  const optout = hhOptout();
-  const targets = clients.filter(c => !optout.has(String(c)));
-  if (!targets.length) { console.log('happyHour: no clients'); return; }
-  console.log(`happyHour: sending to ${targets.length} clients (${optout.size} unsubscribed)`);
-
-  const msk = new Date(Date.now() + 3 * 3600 * 1000);
-  const isWeekend = msk.getUTCDay() === 0 || msk.getUTCDay() === 6;
-  const win = isWeekend ? HAPPY_HOUR.weekend : HAPPY_HOUR.weekday;
-  const pct = Math.round(HAPPY_HOUR.discount * 100);
-  const caption =
-    `<b>−${pct}% на хлеб, пироги, пиццу и пончики до ${String(win.end).padStart(2, '0')}:00</b> ⏰\n\n` +
-    `Счастливый час уже начался: заходите на ул. Ленина, 74 или закажите в приложении.`;
-  const reply_markup = hhKeyboard(true);
-  // Фото: первый раз — по ссылке, дальше — по file_id из Telegram (не качает картинку заново)
-  const kind = isWeekend ? 'weekend' : 'weekday';
-  const photoKey = `hh_photo_v${HH_PHOTO_VER}_${kind}`;
-  const base = appBaseUrl();
-  let photo = getProp(photoKey) || (base ? `${base}/images/hh-${kind}.jpg` : null);
-
-  const sendOne = async (cid) => {
-    if (photo) {
-      const r = await tg('sendPhoto', { chat_id: String(cid), photo, caption, parse_mode: 'HTML', reply_markup });
-      if (r.ok) {
-        const ph = r.result && r.result.photo;
-        if (ph && ph.length && !getProp(photoKey)) { photo = ph[ph.length - 1].file_id; setProp(photoKey, photo); }
-        return r;
-      }
-      // картинка не загрузилась — шлём текстом, а не считаем получателя «мёртвым»
-      if (r.error_code === 400 && /photo|file|url|image|wrong type/i.test(r.description || '')) {
-        console.warn('happyHour: photo failed, sending text only:', r.description);
-        photo = null; setProp(photoKey, '');
-      } else return r;
-    }
-    return tg('sendMessage', { chat_id: String(cid), text: caption, parse_mode: 'HTML', reply_markup });
-  };
-
-  const deadIds = new Set(); // 403 = bot blocked, 400 = chat not found
-  const handle = (cid, r) => { if (r && !r.ok && (r.error_code === 403 || r.error_code === 400)) deadIds.add(cid); return r; };
-  // первому — отдельно: проверяем фото и получаем file_id до массовой отправки
-  handle(targets[0], await sendOne(targets[0]).catch(e => { console.error('happyHour first:', e.message); return { ok: false }; }));
-  const rest = targets.slice(1);
-  const BATCH = 25;
-  for (let i = 0; i < rest.length; i += BATCH) {
-    const batch = rest.slice(i, i + BATCH);
-    const results = await Promise.all(batch.map(cid =>
-      sendOne(cid).then(r => handle(cid, r)).catch(e => { console.error(`happyHour ${cid}:`, e.message); return { ok: false }; })
-    ));
-    // Flood limit Telegram: при 429 ждём retry_after, иначе бот блокируется
-    // на N секунд, а мы продолжаем слать запросы впустую
-    const flood = results.find(r => r && r.error_code === 429 && r.parameters && r.parameters.retry_after);
-    if (flood) {
-      const waitSec = Math.min(flood.parameters.retry_after, 60);
-      console.warn(`happyHour: flood limit, waiting ${waitSec}s`);
-      await new Promise(r => setTimeout(r, waitSec * 1000));
-    }
-    if (i + BATCH < rest.length) await new Promise(r => setTimeout(r, 1100));
-  }
-  if (deadIds.size > 0) {
-    const cleaned = clients.filter(c => !deadIds.has(c));
-    setProp('known_clients', JSON.stringify(cleaned));
-    console.log(`happyHour: removed ${deadIds.size} dead client IDs`);
-  }
-}
-
 // ─── Запуск ───────────────────────────────────────────────────────────────────
 validateConfig();
 
@@ -1317,22 +1242,4 @@ app.listen(PORT, async () => {
   await initDB();             // состояние загружено из PostgreSQL
   await syncCatalogToWarehouse();
   await setWebhook();
-
-  // Таймеры запускаются ПОСЛЕ initDB(), чтобы happy_hour_sent_date
-  // был уже загружен — рестарт в нужный час
-  // не вызовет повторную отправку.
-
-  // ─── Happy Hour уведомления ──────────────────────────────────────
-  setInterval(() => {
-    const msk = new Date(Date.now() + 3 * 3600 * 1000);
-    const day = msk.getUTCDay();
-    const h   = msk.getUTCHours();
-    const dateKey   = mskDateKey();
-    const isWeekend = day === 0 || day === 6;
-    const startH    = isWeekend ? HAPPY_HOUR.weekend.start : HAPPY_HOUR.weekday.start;
-    if (h === startH && getProp('happy_hour_sent_date') !== dateKey) {
-      setProp('happy_hour_sent_date', dateKey);
-      sendHappyHourNotifications().catch(e => console.error('happyHour err:', e));
-    }
-  }, 60000);
 });
