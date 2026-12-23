@@ -2423,6 +2423,31 @@
 
     // ── Product lookup map (O(1) by id) ───────────────────────────────────────
     const productsById = new Map(products.map(p => [p.id, p]));
+    // Список выше — описания, состав и фото. Что продаётся, как называется и сколько стоит, приходит из дашборда.
+    function _nameKey(s) { return String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' '); }
+    const _ownProducts = products.slice();
+    const _ownByKey = new Map(_ownProducts.map(p => [_nameKey(p.name), p]));
+    const _APP_CAT = { 'Хлеб': 'bread', 'Пироги': 'pies', 'Торты': 'cakes', 'Пирожки': 'pastries', 'Пицца': 'pizza', 'Кофе': 'buns', 'Десерты': 'desserts' };
+    function _applyCatalog(list) {
+      const live = new Set();
+      list.forEach(d => {
+        const id = (d.category === 'Кофе' ? 'coffee-db-' : 'db-') + d.id;
+        const p = _ownByKey.get(d.key) || productsById.get(id) || { id: id, description: '' };
+        p.name = d.name; p.price = d.price; p.category = _APP_CAT[d.category] || p.category;
+        if (d.sizes) p.sizes = d.sizes;
+        if (!d.key) {
+          p.image = d.emoji || '🥐'; p.weight = d.weight || '';
+          if (d.photo) productImages[p.id] = d.photo; else delete productImages[p.id];
+        }
+        productsById.set(p.id, p);
+        live.add(p);
+      });
+      // снятые с продажи остаются только в избранном и истории — как закончившиеся
+      productsById.forEach(p => { p.gone = !live.has(p); if (p.gone) stockData[p.name.trim().toLowerCase()] = 0; });
+      // порядок в меню прежний, новые товары — в конце
+      const own = _ownProducts.filter(p => live.has(p));
+      products.splice(0, products.length, ...own, ...[...live].filter(p => !own.includes(p)));
+    }
 
     // ── Product Images ─────────────────────────────────────────────────────────
     const BASE = '/images/';
@@ -2720,20 +2745,7 @@
         const json = await res.json();
         if (json.ok && json.stock) {
           stockData = json.stock;
-          // Добавляем/обновляем динамические товары из листа Склад
-          if (Array.isArray(json.catalog)) {
-            json.catalog.forEach(dynProd => {
-              if (!productsById.has(dynProd.id)) {
-                products.push(dynProd);
-                productsById.set(dynProd.id, dynProd);
-              } else {
-                const existing = productsById.get(dynProd.id);
-                existing.price = dynProd.price;
-                if (dynProd.description) existing.description = dynProd.description;
-                if (dynProd.weight) existing.weight = dynProd.weight;
-              }
-            });
-          }
+          if (Array.isArray(json.products) && json.products.length) _applyCatalog(json.products);
           // Применяем флаги «Новинка» / «Хит продаж» из Склада
           if (json.flags && typeof json.flags === 'object') {
             _featuredNew = [];
@@ -2750,6 +2762,7 @@
           // Перерисовываем карточки, чтобы показать актуальный остаток и новые флаги
           renderBestsellers();
           renderProducts();
+          updateCartUI(); updateFloatingCart(); updateCheckoutTotal();
         }
       } catch(e) {
         console.log('fetchStock failed (offline?):', e.message);
@@ -3275,14 +3288,7 @@
 
 
     function renderProducts(animate = false) {
-      let filtered;
-      if (currentCategory === 'all') {
-        filtered = _featuredNew.length > 0
-          ? products.filter(p => _featuredNew.includes(p.id))
-          : products.filter(p => p.isNew === true);
-      } else {
-        filtered = products.filter(p => p.category === currentCategory);
-      }
+      const filtered = _shownProducts();
       const grid = document.getElementById('products-grid');
       const _lay = _jmLayout(filtered.length);
       const html = filtered.map((p, i) => productCardHTML(p, false, false, _lay[i])).join('');
@@ -3423,9 +3429,7 @@
       var sz = isCompact ? 24 : isBs ? 26 : 26;
       var fsz = isCompact ? 13 : isBs ? 14 : 14;
       var product = productsById.get(pid);
-      var stockKey = product ? (product.name || '').trim().toLowerCase() : '';
-      var stockLimit = (stockKey && stockKey in stockData) ? stockData[stockKey] : Infinity;
-      var atLimit = stockLimit !== Infinity && quantity >= stockLimit;
+      var atLimit = _pdLeft(product) <= 0;
       const _pid = escHtml(JSON.stringify(pid));
       if (quantity > 0) return `
         <div style="display:flex;align-items:center;gap:${isCompact?4:isBs?3:5}px;background:#FFFBF6;border-radius:50px;padding:${isCompact?'4px 5px':isBs?'3px 4px':'5px 7px'};border:1px solid rgba(61,31,10,0.08);box-shadow:0 2px 8px rgba(45,21,5,0.08);">
@@ -3481,9 +3485,7 @@
 
     function bsFloatBtnHTML(pid, quantity) {
       var product = productsById.get(pid);
-      var stockKey = product ? (product.name || '').trim().toLowerCase() : '';
-      var stockLimit = (stockKey && stockKey in stockData) ? stockData[stockKey] : Infinity;
-      var atLimit = stockLimit !== Infinity && quantity >= stockLimit;
+      var atLimit = _pdLeft(product) <= 0;
       if (quantity > 0) {
         return '<div style="display:flex;align-items:center;gap:2px;background:rgba(255,251,246,0.97);border-radius:50px;padding:3px;box-shadow:0 3px 14px rgba(45,21,5,0.13);border:1px solid rgba(61,31,10,0.08);">'
           + '<button class="qb" onclick="updateQuantity(' + escHtml(JSON.stringify(pid)) + ',-1)" style="width:23px;height:23px;border-radius:50%;background:#FDEFE2;color:#6B4423;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;">−</button>'
@@ -3654,16 +3656,14 @@
     function scrollBestsellersRight() { document.getElementById('bestsellers-carousel').scrollBy({ left: BS_CARD_W + BS_GAP, behavior: 'smooth' }); }
 
     // ── Search ─────────────────────────────────────────────────────────────────
-    function searchProducts() {
-      const query = document.getElementById('search-input').value.toLowerCase().trim();
-      const filtered = !query
-        ? (currentCategory === 'all'
-            ? (_featuredNew.length > 0 ? products.filter(p => _featuredNew.includes(p.id)) : products.filter(p => p.isNew))
-            : products.filter(p => p.category === currentCategory))
-        : products.filter(p => p.name.toLowerCase().includes(query) || p.description.toLowerCase().includes(query));
-      const _lay = _jmLayout(filtered.length);
-      document.getElementById('products-grid').innerHTML = filtered.map((p, i) => productCardHTML(p, false, false, _lay[i])).join('');
+    // Что показать в сетке: найденное по запросу или товары раздела
+    function _shownProducts() {
+      const query = _nameKey(document.getElementById('search-input').value);
+      if (query) return products.filter(p => _nameKey(p.name).includes(query) || _nameKey(p.description).includes(query));
+      if (currentCategory !== 'all') return products.filter(p => p.category === currentCategory);
+      return _featuredNew.length > 0 ? products.filter(p => _featuredNew.includes(p.id)) : products.filter(p => p.isNew === true);
     }
+    function searchProducts() { renderProducts(); }
 
     // ── Product detail ─────────────────────────────────────────────────────────
     function showProductDetail(productId) {
@@ -3778,7 +3778,12 @@
       if (addons != null) return cart.find(function (i) { return !_isM(i) && i.product_id === id && (i.addons || '') === addons && !i.selected_size; });
       return cart.find(function (i) { return !_isM(i) && i.product_id === id && ((!size && !i.selected_size) || i.selected_size === size); });
     }
-    function _pdLeft(p) { var k = (p.name || '').trim().toLowerCase(); return (k in stockData) ? stockData[k] : Infinity; }
+    // сколько ещё можно добавить: остаток в пекарне минус то, что уже в корзине (все размеры; предзаказ не в счёт)
+    function _pdLeft(p) {
+      var k = (p && p.name || '').trim().toLowerCase();
+      if (!(k in stockData)) return Infinity;
+      return Math.max(0, stockData[k] - cart.reduce(function (s, i) { return s + (!_isM(i) && i.product_id === p.id ? i.quantity : 0); }, 0));
+    }
     // Аллергены: из поля allergens товара, а если его нет — по ключевым словам в составе
     var PD_ALG = [
       ['Глютен', /мук|пшени|ржан|овсян|ячмен|манк|тесто|печенье|бисквит|сухар/],
@@ -3819,7 +3824,7 @@
         + '<button type="button" class="pd-mb" data-action="pdMore" aria-expanded="false">Подробнее<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
       var more = (n.protein != null ? '<h4>Б · Ж · У на 100 г</h4><p>' + escHtml(n.protein + ' · ' + n.fat + ' · ' + n.carbs + ' г') + '</p>' : '')
         + (p.ingredients ? '<h4>Состав</h4><p>' + escHtml(p.ingredients) + '</p>' : '')
-        + '<h4>Аллергены</h4>' + (al.length ? '<div class="pd-chips">' + al.map(function (x) { return '<span>' + escHtml(x) + '</span>'; }).join('') + '</div>' : '<p>Основных аллергенов в составе нет</p>')
+        + '<h4>Аллергены</h4>' + (al.length ? '<div class="pd-chips">' + al.map(function (x) { return '<span>' + escHtml(x) + '</span>'; }).join('') + '</div>' : '<p>' + (p.ingredients || p.allergens ? 'Основных аллергенов в составе нет' : 'Состав этого товара уточните у нас') + '</p>')
         + '<p class="pd-alg-note">Указано по основным ингредиентам. Если у вас аллергия, уточните у нас: <a href="tel:+375297222022">+375 (29) 722-20-22</a></p>';
       var pic = img ? '<img src="' + escHtml(img) + '" alt="" decoding="async">' : '';
       return '<article class="pd-card' + (cof ? ' pd-cof' : '') + '" data-id="' + escHtml(p.id) + '">'
@@ -3902,10 +3907,9 @@
     function pdAdd(el) {
       var id = _pdId(el), p = id && productsById.get(id); if (!p) return;
       var s = _pdSt(id), n = Math.min(s.qty, _pdLeft(p)); if (n <= 0) return;
-      var ad = _pdAddons(s), it = s.cf ? _pdItem(id, null, ad) : _pdItem(id, s.size), k = (p.name || '').trim().toLowerCase();
+      var ad = _pdAddons(s), it = s.cf ? _pdItem(id, null, ad) : _pdItem(id, s.size);
       if (it) it.quantity += n;
       else { var item = { product_id: id, product_name: p.name, price: _pdPrice(p, s), quantity: n }; if (s.size) item.selected_size = s.size; if (ad) item.addons = ad; cart.push(item); }
-      if (k in stockData) stockData[k] = Math.max(0, stockData[k] - n);
       cartView = 'now';
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(id);
       s.qty = 1;
@@ -3997,15 +4001,11 @@
 
       const product = productsById.get(productId);
       if (!product) return;
-      const stockKey = (product.name || '').trim().toLowerCase();
-      const stockLimit = (stockKey in stockData) ? stockData[stockKey] : Infinity;
       const existing = cart.find(i => !_isM(i) && i.product_id === productId && !i.selected_size);
-      const currentQty = existing ? existing.quantity : 0;
-      if (currentQty >= stockLimit) return;
+      if (_pdLeft(product) <= 0) { _qLimit(productId); return; }
       if (existing) { existing.quantity++; } else {
         cart.push({ product_id: productId, product_name: product.name, price: happyPrice(product), quantity: 1 });
       }
-      if (stockKey in stockData) stockData[stockKey] = Math.max(0, stockData[stockKey] - 1);
       cartView = 'now';
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId);
     }
@@ -4018,17 +4018,13 @@
       if (!product) return;
       const selectedSize = btn.dataset.selectedSize;
       const price = parseFloat(btn.dataset.price);
-      const stockKey = (product.name || '').trim().toLowerCase();
-      const stockLimit = (stockKey in stockData) ? stockData[stockKey] : Infinity;
       const existing = cart.find(i => !_isM(i) && i.product_id === productId && ((!selectedSize && !i.selected_size) || i.selected_size === selectedSize));
-      const currentQty = existing ? existing.quantity : 0;
-      if (currentQty >= stockLimit) return;
+      if (_pdLeft(product) <= 0) { _qLimit(productId); return; }
       if (existing) { existing.quantity++; } else {
         const item = { product_id: productId, product_name: product.name, price, quantity: 1 };
         if (selectedSize) item.selected_size = selectedSize;
         cart.push(item);
       }
-      if (stockKey in stockData) stockData[stockKey] = Math.max(0, stockData[stockKey] - 1);
       cartView = 'now';
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId); updateDetailQtyControls();
     }
@@ -4062,13 +4058,8 @@
       const idx = cart.findIndex(i => !_isM(i) && i.product_id === productId && ((!selectedSize && !i.selected_size) || i.selected_size === selectedSize));
       if (idx === -1) return;
       const product = productsById.get(productId);
-      const stockKey = product ? (product.name || '').trim().toLowerCase() : '';
-      if (delta > 0) {
-        const stockLimit = (stockKey in stockData) ? stockData[stockKey] : Infinity;
-        if (cart[idx].quantity >= stockLimit) return;
-      }
+      if (delta > 0 && _pdLeft(product) <= 0) return;
       cart[idx].quantity += delta;
-      if (stockKey in stockData) stockData[stockKey] = Math.max(0, stockData[stockKey] - delta);
       if (cart[idx].quantity <= 0) cart.splice(idx, 1);
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId); updateDetailQtyControls();
     }
@@ -4081,13 +4072,8 @@
       const item = cart.find(i => !_isM(i) && i.product_id === productId && ((!selectedSize && !i.selected_size) || i.selected_size === selectedSize));
       if (!item) return;
       const product = productsById.get(productId);
-      const stockKey = product ? (product.name || '').trim().toLowerCase() : '';
-      if (delta > 0) {
-        const stockLimit = (stockKey in stockData) ? stockData[stockKey] : Infinity;
-        if (item.quantity >= stockLimit) { _qLimit(productId); return; }
-      }
+      if (delta > 0 && _pdLeft(product) <= 0) { _qLimit(productId); return; }
       item.quantity += delta;
-      if (stockKey in stockData) stockData[stockKey] = Math.max(0, stockData[stockKey] - delta);
       if (item.quantity <= 0) cart = cart.filter(i => i !== item);
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId);
     }
@@ -4103,10 +4089,8 @@
         return;
       }
       var product = productsById.get(item.product_id);
-      var stockKey = product ? (product.name || '').trim().toLowerCase() : '';
-      if (delta > 0 && (stockKey in stockData) && item.quantity >= stockData[stockKey]) return;
+      if (delta > 0 && _pdLeft(product) <= 0) { _qLimit(item.product_id); return; }
       item.quantity += delta;
-      if (stockKey in stockData) stockData[stockKey] = Math.max(0, stockData[stockKey] - delta);
       if (item.quantity <= 0) cart.splice(idx, 1);
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(item.product_id);
     }
@@ -4123,15 +4107,18 @@
     }
 
     // Цены в корзине — как у сервера сейчас: счастливый час мог начаться или кончиться, а «Повторить заказ»
-    // приносит старые. Кофе с добавками не трогаем: на него скидки нет, а доплаты уже в цене.
+    // приносит старые. Доплаты за кофе — как в карточке товара и COFFEE_ADDONS на сервере.
+    var _CF_X = { '300 мл': 0.5, '400 мл': 1, 'сироп ваниль': 0.5, 'сироп карамель': 0.5, 'сироп лесной орех': 0.5, 'сироп кокос': 0.5, 'корица': 0.3 };
     function _repriceCart() {
       var changed = false;
       cart.forEach(function (i) {
         var p = productsById.get(i.product_id);
-        if (!p || i.addons) return;
+        if (!p) return;
+        if (!p.gone) i.product_name = p.name;
         var o = i.selected_size && p.sizes ? p.sizes.find(function (x) { return x.size === i.selected_size; }) : null;
         if (i.selected_size && !o) return;
         var base = o ? o.price : p.price, price = _isM(i) ? base : happyPrice(p, base);
+        if (i.addons) i.addons.split(', ').forEach(function (a) { price += _CF_X[a] || 0; });
         if (typeof price === 'number' && Math.abs(price - i.price) >= 0.005) { i.price = price; changed = true; }
       });
       return changed;
@@ -4996,19 +4983,17 @@
       let digits = input.value.replace(/\D/g, '');
       // Allow full deletion
       if (!digits) { input.value = ''; return; }
-      // Normalize prefix
-      if (!digits.startsWith('375')) {
-        if (digits.startsWith('80'))   digits = '375' + digits.slice(2); // 80XX→375XX (убираем оба символа '80')
-        else if (digits.startsWith('0')) digits = '375' + digits.slice(1); // 0XX→375XX
-        else                           digits = '375' + digits;            // XX→375XX
-      }
-      // Страховка: если вдруг получилось 3750XX (ошибочная нормализация) — убираем лишний 0
-      if (digits.startsWith('3750') && digits.length > 12) digits = '375' + digits.slice(4);
-      // If only prefix remains — let user clear it
-      if (digits.length <= 3) { input.value = ''; return; }
+      // Код страны и «восьмёрку» отбрасываем в любом виде: +375 29…, 375 29…, 8 029…, 80 29…, 029…
+      // Набор идёт по цифре, и «+375 (» уже стоит в поле, поэтому «375» и «80» ищем и после него.
+      let rest = digits.startsWith('375') ? digits.slice(3) : digits;
+      const code = /^(?:375|80|0)/.exec(rest);
+      if (code) rest = rest.slice(code[0].length);
+      // Остался один код: набранный — оставляем, стираемый — даём стереть
+      if (!rest) { input.value = code ? '+375 ' : ''; return; }
+      digits = '375' + rest;
       digits = digits.slice(0, 12);
       let fmt = '+375';
-      if (digits.length > 3) fmt += ' (' + digits.slice(3, 5);
+      fmt += ' (' + digits.slice(3, 5);
       if (digits.length > 5) fmt += ') ' + digits.slice(5, 8);
       if (digits.length > 8) fmt += '-' + digits.slice(8, 10);
       if (digits.length > 10) fmt += '-' + digits.slice(10, 12);
@@ -5321,7 +5306,7 @@
             items: JSON.stringify(cartSnapshot),
             total,
             note: note || "",
-            off,
+            off, goodsCents: Math.round(subtotal * 100),
         });
         if (!ok) { resetBtn(); return; }
         _receiptOff = { promo: off.promo, bonus: off.bonus, code: _promo };
@@ -5378,7 +5363,7 @@
             items: JSON.stringify(cartSnapshot),
             total,
             note: note || "",
-            off,
+            off, goodsCents: Math.round(subtotal * 100),
         });
         if (!ok) { resetBtn(); return; }
         _receiptOff = { promo: off.promo, bonus: off.bonus, code: _promo };
@@ -7205,13 +7190,17 @@
       var order = history.find(function(o) { return o.id == historyId; });
       if (!order || !order.items) return;
       var morning = order.type === 'preorder';
+      var less = false;
       cartView = morning ? 'morning' : 'now';
       order.items.forEach(function(item) {
         var product = productsById.get(item.product_id);
-        if (!product) return;
+        // чего нет или мало — кладём сколько есть
+        var qty = !product || product.gone ? 0 : morning ? item.quantity : Math.min(item.quantity, _pdLeft(product));
+        if (qty < item.quantity) less = true;
+        if (qty <= 0) return;
         var existing = cart.find(function(i) { return _isM(i) === morning && i.product_id === item.product_id && (i.addons || '') === (item.addons || '') && (!item.selected_size ? !i.selected_size : i.selected_size === item.selected_size); });
-        if (existing) { existing.quantity += item.quantity; } else {
-          var ci = { product_id: item.product_id, product_name: item.product_name, price: item.price, quantity: item.quantity };
+        if (existing) { existing.quantity += qty; } else {
+          var ci = { product_id: item.product_id, product_name: product.name, price: item.price, quantity: qty };
           if (morning) ci.mode = 'morning';
           if (item.selected_size) ci.selected_size = item.selected_size;
           if (item.addons) ci.addons = item.addons;
@@ -7223,6 +7212,7 @@
       updatePreorderBottomBar(); updatePreorderCartUI();
       closeOrderHistory();
       showScreen('cart');
+      if (less) showToast('Часть товаров разобрали — добавили то, что есть', 'ℹ️');
     }
 
     function setRating(rating) {
@@ -7389,15 +7379,17 @@
                     payment: order.payment || "",
                     items: typeof order.items === 'string' ? order.items : JSON.stringify(order.items),
                     total: order.total,
+                    goodsCents: order.goodsCents,
                     note: order.note || "",
                     promo: order.off && order.off.promo ? _promo : "",
                     bonusCents: order.off ? order.off.bonus : 0,
                     perkOff: order.off ? order.off.all : 0
                 })
             });
-            // Код закончился или бонусы изменились: заказ не записан, показываем причину и новую сумму
+            // Товар разобрали, сменилась цена, закончился код: заказ не записан, показываем причину и новую сумму
             if (res.status === 409) {
                 const d = await res.json().catch(() => ({}));
+                if (d.error === 'cart') await fetchStock();
                 showToast(d.message || 'Скидка изменилась. Проверьте сумму и повторите', '⚠️');
                 _perksSync(true);
                 return false;
@@ -7405,6 +7397,7 @@
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             // Настоящий номер заказа (как в CRM) — для чека и QR
             const data = await res.json().catch(() => ({}));
+            fetchStock();
             return data && data.orderNum ? String(data.orderNum) : true;
         } catch (error) {
             console.error('Ошибка отправки заказа:', error);
