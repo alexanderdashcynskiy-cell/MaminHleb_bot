@@ -3194,9 +3194,9 @@
             if (dateInput) {
               var now = new Date();
               var localDate = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
-              dateInput.min = localDate;
+              dateInput.min = localDate; dateInput.max = _morningMax();
               var heroDate = document.getElementById('po-hero-date');
-              if (heroDate) heroDate.min = localDate;
+              if (heroDate) { heroDate.min = localDate; heroDate.max = _morningMax(); }
               syncPreorderDate(_poTomorrow());
             }
             if (timeInput) timeInput.value = '';
@@ -4868,6 +4868,7 @@
         if (!tv) return 'Выберите время';
         if (tv < '07:00' || tv > '11:00') return 'Время 07:00–11:00';
         if (_morningPast()) return 'Время прошло';
+        if (_morningFar()) return 'До 30 дней';
         return '';
       }
       if (deliveryMethod === 'delivery') {
@@ -4882,6 +4883,9 @@
       var d = document.getElementById('preorder-date').value, t = document.getElementById('preorder-time').value;
       return !!d && !!t && d + 'T' + t <= new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 16);
     }
+    // Предзаказ — не дальше 30 дней, как на сервере
+    function _morningMax() { return new Date(Date.now() + 3 * 3600 * 1000 + 30 * 86400000).toISOString().slice(0, 10); }
+    function _morningFar() { return document.getElementById('preorder-date').value > _morningMax(); }
     function _syncCheckoutBtn() {
       var btn = document.getElementById('submit-checkout-btn');
       if (!btn || _checkoutLock) return;
@@ -5376,6 +5380,7 @@
         if (!dateVal || !timeVal) { resetBtn(); showToast('Пожалуйста выберите дату и время', '⚠️'); return; }
         if (timeVal < '07:00' || timeVal > '11:00') { resetBtn(); showToast('Время получения: 07:00–11:00', '⚠️'); return; }
         if (_morningPast()) { resetBtn(); showToast('Это время уже прошло. Выберите другое', '⚠️'); return; }
+        if (_morningFar()) { resetBtn(); showToast('Предзаказ можно оформить не дальше чем на 30 дней', '⚠️'); return; }
         if (!name || !phone) { resetBtn(); showToast('Пожалуйста, укажите имя и телефон', '⚠️'); return; }
         if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', '⚠️'); return; }
         btn.disabled = true; document.getElementById('co-btn-text').textContent = 'Отправляем…';
@@ -7403,7 +7408,7 @@
     // Один и тот же заказ при повторном нажатии уходит с прежним requestId: сервер не запишет его дважды и вернёт настоящий номер
     let _orderTry = { sig: '', id: '' };
     function _requestId(order) {
-      const sig = JSON.stringify([order.type, order.name, order.phone, order.address, order.time, order.payment, order.items, order.total, order.note]);
+      const sig = JSON.stringify([order.type, order.name, order.phone, order.address, order.time, order.payment, order.items, order.total, order.note, order.off, _promo]);
       if (_orderTry.sig !== sig) {
         const b = new Uint8Array(16); crypto.getRandomValues(b);
         _orderTry = { sig, id: Array.from(b, x => x.toString(16).padStart(2, '0')).join('') };
