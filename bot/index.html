@@ -7037,11 +7037,12 @@
       order.items.forEach(function(item) {
         var product = productsById.get(item.product_id);
         if (!product) return;
-        var existing = cart.find(function(i) { return _isM(i) === morning && i.product_id === item.product_id && (!item.selected_size ? !i.selected_size : i.selected_size === item.selected_size); });
+        var existing = cart.find(function(i) { return _isM(i) === morning && i.product_id === item.product_id && (i.addons || '') === (item.addons || '') && (!item.selected_size ? !i.selected_size : i.selected_size === item.selected_size); });
         if (existing) { existing.quantity += item.quantity; } else {
           var ci = { product_id: item.product_id, product_name: item.product_name, price: item.price, quantity: item.quantity };
           if (morning) ci.mode = 'morning';
           if (item.selected_size) ci.selected_size = item.selected_size;
+          if (item.addons) ci.addons = item.addons;
           cart.push(ci);
         }
       });
@@ -7193,7 +7194,7 @@
         var history = JSON.parse(localStorage.getItem('mh_order_history') || '[]');
         var now = new Date();
         var dateStr = now.toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric' });
-        history.unshift({ id: Date.now(), date: dateStr, items: items.map(function(i) { return { product_id: i.product_id, product_name: i.product_name, price: i.price, quantity: i.quantity, selected_size: i.selected_size || null }; }), total: total, type: type });
+        history.unshift({ id: Date.now(), date: dateStr, items: items.map(function(i) { return { product_id: i.product_id, product_name: i.product_name, price: i.price, quantity: i.quantity, selected_size: i.selected_size || null, addons: i.addons || null }; }), total: total, type: type });
         if (history.length > 10) history = history.slice(0, 10);
         localStorage.setItem('mh_order_history', JSON.stringify(history));
       } catch(e) {}
