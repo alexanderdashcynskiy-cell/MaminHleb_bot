@@ -2794,7 +2794,7 @@
         const json = await res.json();
         if (json.ok && json.stock) {
           stockData = json.stock;
-          if (Array.isArray(json.products) && json.products.length) _applyCatalog(json.products);
+          if (Array.isArray(json.products)) _applyCatalog(json.products);
           // Применяем флаги «Новинка» / «Хит продаж» из Склада
           if (json.flags && typeof json.flags === 'object') {
             _featuredNew = [];

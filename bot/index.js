@@ -724,8 +724,13 @@ async function placeOrder(body) {
   const priced = priceOrder(body, isPreorder, await loadProducts());
   if (priced.missing.length) throw new OrderRefused(`«${priced.missing[0]}» больше не продаём. Уберите из корзины`);
   if (!priced.lines.length) return { ok: false, error: 'empty_order' };
-  // goodsCents — сумма товаров на экране клиента; открытые до обновления приложения её не присылают
-  if (body.goodsCents !== undefined && body.goodsCents !== priced.goods) throw new OrderRefused('Цены обновились. Проверьте сумму и подтвердите ещё раз');
+  // goodsCents — сумма товаров на экране клиента. Приложение, открытое до обновления, присылает только итог
+  // и новых цен само не получит — просим открыть его заново.
+  if (body.goodsCents !== undefined) {
+    if (body.goodsCents !== priced.goods) throw new OrderRefused('Цены обновились. Проверьте сумму и подтвердите ещё раз');
+  } else if (Math.round(Number(body.total) * 100) + (Number(body.perkOff) || 0) !== Math.round(priced.total * 100)) {
+    throw new OrderRefused('Цены обновились. Закройте приложение и откройте его заново');
+  }
   const perks = body.promo || body.bonusCents ? {
     phone: verifiedPhone(perkUser(body)), orderPhone: body.phone, name: body.name, telegramId: clientId,
     promo: body.promo, bonusCents: body.bonusCents, expected: body.perkOff, goods: priced.goods, full: priced.full,
