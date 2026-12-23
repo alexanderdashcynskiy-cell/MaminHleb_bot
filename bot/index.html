@@ -347,7 +347,7 @@
         <span class="mh-menu-h">Точки самовывоза</span>
         <button type="button" class="mh-menu-i on" role="menuitemradio" aria-checked="true" data-action="locMenu">
          <svg class="mh-menu-ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-         <span class="mh-menu-t"><b>ул. Ленина, 74</b><small>Витебск · сегодня до 20:00</small></span>
+         <span class="mh-menu-t"><b>ул. Ленина, 74</b><small>Витебск · сегодня до <span class="js-close">20:00</span></small></span>
         </button>
         <i class="mh-menu-sep"></i>
         <button type="button" class="mh-menu-i" role="menuitem" data-action="locRoute">
@@ -623,6 +623,7 @@
     .co-chips button small{display:block;font-size:11px;font-weight:500;color:var(--mc-mut);margin-top:2px}
     .co-chips button.on{background:var(--mc-ink);color:#fff}
     .co-chips button.on small{color:#E3B23C}
+    .co-chips button:disabled{opacity:.4;cursor:default}
     .co-hint{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--mc-sub);margin-top:12px}
     .co-pick{position:relative}
     .co-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;cursor:pointer}
@@ -827,7 +828,7 @@
       <div id="pickup-time-section">
        <div class="mc-row co-card">
         <div class="mc-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.6 6.5-11.5a6.5 6.5 0 10-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg></div>
-        <div style="flex:1;min-width:0;"><span class="mc-a">ул. Ленина, 74</span><span class="mc-b">Витебск · сегодня до 20:00</span></div>
+        <div style="flex:1;min-width:0;"><span class="mc-a">ул. Ленина, 74</span><span class="mc-b">Витебск · сегодня до <span class="js-close">20:00</span></span></div>
         <button type="button" class="co-lnk" data-action="openReceiptRoute">Маршрут ↗</button>
        </div>
        <span class="co-h">Когда заберёте</span>
@@ -1216,6 +1217,8 @@
    .sg-on{position:relative;isolation:isolate}
    .sg-on>:not(.sg-pill){position:relative;z-index:1}
    .sg-on>button.on{background:none!important;box-shadow:none!important}
+   /* подложка в группе одна и стоит под сахаром — корица подсвечивается сама */
+   .pd-tags.sg-on>button.on[data-g="cinnamon"]{background:#FFFBF6!important}
    .sg-pill{position:absolute;top:0;left:0;width:0;height:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;
      background:linear-gradient(135deg,#F5B83A,#EC9F1A);box-shadow:0 6px 16px rgba(236,159,26,.3)}
    .co-seg>button{transition:color .25s ease .05s}
@@ -3254,9 +3257,9 @@
             if (dateInput) {
               var now = new Date();
               var localDate = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
-              dateInput.min = localDate;
+              dateInput.min = localDate; dateInput.max = _morningMax();
               var heroDate = document.getElementById('po-hero-date');
-              if (heroDate) heroDate.min = localDate;
+              if (heroDate) { heroDate.min = localDate; heroDate.max = _morningMax(); }
               syncPreorderDate(_poTomorrow());
             }
             if (timeInput) timeInput.value = '';
@@ -3841,6 +3844,8 @@
       if (addons != null) return cart.find(function (i) { return !_isM(i) && i.product_id === id && (i.addons || '') === addons && !i.selected_size; });
       return cart.find(function (i) { return !_isM(i) && i.product_id === id && ((!size && !i.selected_size) || i.selected_size === size); });
     }
+    // размер, цена которого стоит на карточке: его и кладёт «+» (как mainSize в bot/index.js)
+    function _mainSize(p) { return p && p.sizes && p.sizes.length ? (p.sizes.find(function (o) { return o.price === p.price; }) || p.sizes[0]).size : ''; }
     // сколько ещё можно добавить: остаток в пекарне минус то, что уже в корзине (все размеры; предзаказ не в счёт)
     function _pdLeft(p) {
       var k = (p && p.name || '').trim().toLowerCase();
@@ -4064,10 +4069,13 @@
 
       const product = productsById.get(productId);
       if (!product) return;
-      const existing = cart.find(i => !_isM(i) && i.product_id === productId && !i.selected_size);
+      const size = _mainSize(product);
+      const existing = _pdItem(productId, size);
       if (_pdLeft(product) <= 0) { _qLimit(productId); return; }
       if (existing) { existing.quantity++; } else {
-        cart.push({ product_id: productId, product_name: product.name, price: happyPrice(product), quantity: 1 });
+        const item = { product_id: productId, product_name: product.name, price: happyPrice(product), quantity: 1 };
+        if (size) item.selected_size = size;
+        cart.push(item);
       }
       cartView = 'now';
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId);
@@ -4132,7 +4140,8 @@
       _cartLock.add(productId + delta);
       setTimeout(() => _cartLock.delete(productId + delta), 300);
 
-      const item = cart.find(i => !_isM(i) && i.product_id === productId && ((!selectedSize && !i.selected_size) || i.selected_size === selectedSize));
+      // без размера — та строка корзины, чьё количество показывает карточка
+      const item = selectedSize === undefined ? cart.find(i => !_isM(i) && i.product_id === productId) : _pdItem(productId, selectedSize);
       if (!item) return;
       const product = productsById.get(productId);
       if (delta > 0 && _pdLeft(product) <= 0) { _qLimit(productId); return; }
@@ -4335,7 +4344,9 @@
       var saved = 0;
       (items || cart).forEach(function (i) {
         var p = productsById.get(i.product_id);
-        if (p && !i.selected_size && p.price > i.price) saved += (p.price - i.price) * i.quantity;
+        if (!p) return;
+        var o = i.selected_size && p.sizes ? p.sizes.find(function (x) { return x.size === i.selected_size; }) : null, base = o ? o.price : p.price;
+        if (base > i.price) saved += (base - i.price) * i.quantity;
       });
       var row = function (k, v, cls) { return '<div class="cs-row' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'; };
       var R = function (k, v) { return '<span data-roll="' + k + '">' + v + '</span>'; };
@@ -4912,6 +4923,7 @@
     function _checkoutMissing() {
       var phone = (document.getElementById('checkout-phone').value || '').trim();
       var name = (document.getElementById('checkout-name').value || '').trim();
+      if (cartMode !== 'morning' && !_workDay().open) return 'Закрыто до 09:00';
       if (!name) return 'Укажите имя';
       if (!validatePhone(phone)) return 'Укажите телефон';
       if (_perkPhoneBad()) return 'Проверьте номер';
@@ -4921,14 +4933,25 @@
         var tv = document.getElementById('preorder-time').value;
         if (!tv) return 'Выберите время';
         if (tv < '07:00' || tv > '11:00') return 'Время 07:00–11:00';
+        if (_morningPast()) return 'Время прошло';
+        if (_morningFar()) return 'До 30 дней';
         return '';
       }
       if (deliveryMethod === 'delivery') {
         if (!(document.getElementById('checkout-address').value || '').trim()) return 'Укажите адрес';
+        if (!_hasHouse(document.getElementById('checkout-address').value)) return 'Укажите дом';
         if (!document.getElementById('checkout-payment').value) return 'Выберите оплату';
       } else if (!document.getElementById('checkout-pickup-time').value) return 'Выберите время';
       return '';
     }
+    // Предзаказ на сегодня, а час уже прошёл
+    function _morningPast() {
+      var d = document.getElementById('preorder-date').value, t = document.getElementById('preorder-time').value;
+      return !!d && !!t && d + 'T' + t <= new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 16);
+    }
+    // Предзаказ — не дальше 30 дней, как на сервере
+    function _morningMax() { return new Date(Date.now() + 3 * 3600 * 1000 + 30 * 86400000).toISOString().slice(0, 10); }
+    function _morningFar() { return document.getElementById('preorder-date').value > _morningMax(); }
     function _syncCheckoutBtn() {
       var btn = document.getElementById('submit-checkout-btn');
       if (!btn || _checkoutLock) return;
@@ -4947,6 +4970,8 @@
       var d = new Date(Date.now() + min * 60000);
       return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     }
+    // Успеем собрать до закрытия? Ближе всего к закрытию остаётся самое короткое время
+    function _fitsToday(min) { return min <= Math.max(PICKUP_MINUTES[0], _workDay().left); }
     function _renderCoTimes() {
       var box = document.getElementById('co-times');
       if (!box) return;
@@ -4956,7 +4981,7 @@
       var CHK = '<i class="co-chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
       box.innerHTML = quick.map(function (l) {
         var on = cur === l, t = _hhmmAfter(parseInt(l, 10));
-        return '<button type="button" class="' + (on ? 'on' : '') + '" onclick="selectPickupTime(\'' + l + '\')"><b>' + l + '</b><small>' + (on ? 'Готово к ' : 'к ') + t + '</small>' + (on ? CHK : '') + '</button>';
+        return '<button type="button" class="' + (on ? 'on' : '') + '"' + (_fitsToday(parseInt(l, 10)) ? '' : ' disabled') + ' onclick="selectPickupTime(\'' + l + '\')"><b>' + l + '</b><small>' + (on ? 'Готово к ' : 'к ') + t + '</small>' + (on ? CHK : '') + '</button>';
       }).join('') + (other
         ? '<button type="button" class="on" onclick="togglePickupTimePicker()"><b>' + cur + '</b><small>Готово к ' + _hhmmAfter(parseInt(cur, 10)) + '</small>' + CHK + '</button>'
         : '<button type="button" class="co-oth" onclick="togglePickupTimePicker()"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Другое<br>время</span></button>');
@@ -5006,7 +5031,7 @@
       document.getElementById('co-who-row').style.display = who ? 'flex' : 'none';
       document.getElementById('co-who-f').style.display = who ? 'none' : 'block';
       if (who) { document.getElementById('co-who-name').textContent = c.name; document.getElementById('co-who-phone').textContent = c.phone; }
-      var adr = !!c.address;
+      var adr = _hasHouse(c.address);
       document.getElementById('co-addr-row').style.display = adr ? 'flex' : 'none';
       document.getElementById('co-addr-f').style.display = adr ? 'none' : 'block';
       if (adr) {
@@ -5168,9 +5193,15 @@
       dd.innerHTML = matches.map(s => `<div onclick="selectAddress(${escHtml(JSON.stringify(s))})" style="padding:10px 16px;font-size:14px;color:#3d2010;cursor:pointer;border-bottom:1px solid #f0e8dc;" onmousedown="event.preventDefault()">${escHtml(s)}</div>`).join('');
       dd.style.display = 'block';
     }
+    // Есть ли номер дома: цифра после названия улицы («мкр. Билево-1» — это ещё не дом)
+    function _hasHouse(v) {
+      const a = String(v || '').trim().toLowerCase();
+      const st = VITEBSK_STREETS.map(s => s.toLowerCase()).filter(s => a.startsWith(s)).sort((x, y) => y.length - x.length)[0] || '';
+      return /\d/.test(a.slice(st.length));
+    }
     function selectAddress(addr) {
       const input = document.getElementById('checkout-address');
-      if (input) input.value = addr;
+      if (input) { input.value = addr + ', '; input.focus(); }
       const dd = document.getElementById('address-dropdown');
       if (dd) dd.style.display = 'none';
       _syncCheckoutBtn();
@@ -5207,14 +5238,14 @@
       document.getElementById('pickup-chips-container').innerHTML = PICKUP_MINUTES.map(m => {
         const label = m + ' мин';
         const active = selected === label;
-        return `<button type="button" class="${active ? 'on' : ''}" onclick="selectPickupTime('${label}')">${m}<small>мин</small></button>`;
+        return `<button type="button" class="${active ? 'on' : ''}"${_fitsToday(m) ? '' : ' disabled'} onclick="selectPickupTime('${label}')">${m}<small>мин</small></button>`;
       }).join('');
     }
 
     function selectPickupTime(time) {
       document.getElementById('checkout-pickup-time').value = time;
       const disp = document.getElementById('pickup-time-display');
-      if (disp) disp.textContent = 'Соберём заказ к ' + _hhmmAfter(parseInt(time, 10)) + ' и напишем в Telegram';
+      if (disp) disp.textContent = !_workDay().open ? 'Закрыто. Откроемся в 09:00' : 'Соберём заказ к ' + _hhmmAfter(parseInt(time, 10)) + ' и напишем в Telegram';
       const chips = document.getElementById('pickup-time-chips');
       if (chips) chips.style.display = 'none';
       _renderCoTimes();
@@ -5279,7 +5310,8 @@
       if (chips) chips.style.display = 'none';
       // способ оплаты курьеру — из личных данных или прошлой доставки
       selectPayment(c.pay === 'card' || c.pay === 'cash' ? c.pay : '');
-      selectPickupTime('30 мин');
+      _mfHours();
+      selectPickupTime((_workDay().open && [30, 25, 20, 15, 10].find(_fitsToday) || (_workDay().open ? 5 : 30)) + ' мин');
       // Прошлый выбор способа получения
       var lastMode = '';
       try { lastMode = localStorage.getItem('mh_mode') || ''; } catch (e) {}
@@ -5326,6 +5358,7 @@
       // Цена сменилась, пока окно было открыто: сначала показываем новую сумму
       if (_repriceCart()) { updateCartUI(); updateCheckoutTotal(); resetBtn(); showToast('Цены обновились. Проверьте сумму и подтвердите ещё раз', 'ℹ️'); return; }
       if (cartMode === 'morning') return _submitMorning(btn, resetBtn);
+      if (!_workDay().open) { resetBtn(); showToast('Пекарня закрыта, откроемся в 09:00. К утру можно оформить предзаказ', 'ℹ️'); return; }
       try {
         const name = document.getElementById('checkout-name').value.trim();
         const phone = document.getElementById('checkout-phone').value.trim();
@@ -5340,6 +5373,7 @@
           const floor = document.getElementById('checkout-floor').value.trim();
           const apartment = document.getElementById('checkout-apartment').value.trim();
           if (!street) { resetBtn(); showToast('Пожалуйста, укажите улицу и номер дома', '⚠️'); return; }
+          if (!_hasHouse(street)) { resetBtn(); showToast('Пожалуйста, укажите номер дома', '⚠️'); return; }
           address = street;
           if (building) address += ', корп. ' + building;
           if (entrance) address += ', подъезд ' + entrance;
@@ -5411,6 +5445,8 @@
         if (_notForMorning().length) { resetBtn(); _renderMorningWarn(); showToast('В корзине есть товары, которые не готовим к утру', '⚠️'); return; }
         if (!dateVal || !timeVal) { resetBtn(); showToast('Пожалуйста выберите дату и время', '⚠️'); return; }
         if (timeVal < '07:00' || timeVal > '11:00') { resetBtn(); showToast('Время получения: 07:00–11:00', '⚠️'); return; }
+        if (_morningPast()) { resetBtn(); showToast('Это время уже прошло. Выберите другое', '⚠️'); return; }
+        if (_morningFar()) { resetBtn(); showToast('Предзаказ можно оформить не дальше чем на 30 дней', '⚠️'); return; }
         if (!name || !phone) { resetBtn(); showToast('Пожалуйста, укажите имя и телефон', '⚠️'); return; }
         if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', '⚠️'); return; }
         btn.disabled = true; document.getElementById('co-btn-text').textContent = 'Отправляем…';
@@ -6836,9 +6872,12 @@
     function addPreorderItem(productId, price) {
       var product = productsById.get(productId);
       if (!product) return;
-      var existing = cart.find(function(i) { return _isM(i) && i.product_id === productId && !i.selected_size && !i.addons; });
+      var size = _mainSize(product);
+      var existing = cart.find(function(i) { return _isM(i) && i.product_id === productId && (i.selected_size || '') === size && !i.addons; });
       if (existing) { existing.quantity++; } else {
-        cart.push({ product_id: productId, product_name: product.name, price: price, quantity: 1, mode: 'morning' });
+        var item = { product_id: productId, product_name: product.name, price: price, quantity: 1, mode: 'morning' };
+        if (size) item.selected_size = size;
+        cart.push(item);
       }
       cartView = 'morning';
       _afterPreorderCartChange(productId);
@@ -7265,11 +7304,12 @@
         var qty = !product || product.gone ? 0 : morning ? item.quantity : Math.min(item.quantity, _pdLeft(product));
         if (qty < item.quantity) less = true;
         if (qty <= 0) return;
-        var existing = cart.find(function(i) { return _isM(i) === morning && i.product_id === item.product_id && (i.addons || '') === (item.addons || '') && (!item.selected_size ? !i.selected_size : i.selected_size === item.selected_size); });
+        var size = item.selected_size || _mainSize(product);
+        var existing = cart.find(function(i) { return _isM(i) === morning && i.product_id === item.product_id && (i.addons || '') === (item.addons || '') && (i.selected_size || '') === size; });
         if (existing) { existing.quantity += qty; } else {
           var ci = { product_id: item.product_id, product_name: product.name, price: item.price, quantity: qty };
           if (morning) ci.mode = 'morning';
-          if (item.selected_size) ci.selected_size = item.selected_size;
+          if (size) ci.selected_size = size;
           if (item.addons) ci.addons = item.addons;
           cart.push(ci);
         }
@@ -7321,11 +7361,16 @@
       }, { root: document.getElementById('screen-main'), rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
       els.forEach(function (e) { io.observe(e); });
     })();
-    // «Открыто / Закрыто» по графику: Пн–Пт 09–20, Сб–Вс 09–18
+    // График: Пн–Пт 09–20, Сб–Вс 09–18, по минскому времени (как WORK_HOURS в bot/index.js)
+    function _workDay() {
+      var d = new Date(Date.now() + 3 * 3600 * 1000), day = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+      var close = (day === 0 || day === 6) ? 18 * 60 : 20 * 60;
+      return { open: m >= 9 * 60 && m < close, left: close - m, close: close / 60 + ':00' };
+    }
     function _mfHours() {
       var el = document.getElementById('mf-open'); if (!el) return;
-      var d = new Date(), day = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
-      var close = (day === 0 || day === 6) ? 18 * 60 : 20 * 60, open = m >= 9 * 60 && m < close;
+      var d = new Date(), wd = _workDay(), open = wd.open;
+      document.querySelectorAll('.js-close').forEach(function (e) { e.textContent = wd.close; });
       el.textContent = open ? 'Открыто' : 'Закрыто';
       el.classList.toggle('off', !open);
       var y = document.getElementById('mf-year'); if (y) y.textContent = d.getFullYear();
@@ -7336,16 +7381,13 @@
       const text = document.getElementById('review-text').value.trim();
       const rating = parseInt(document.getElementById('review-rating').value, 10) || 5;
       if (!name || !text) { showToast('Пожалуйста, укажите имя и текст отзыва', '⚠️'); return; }
-      const items = (_lastReceiptData.cartSnapshot || [])
-        .map(i => i.product_name + (i.selected_size ? ' ('+i.selected_size+')' : '') + ' x'+i.quantity)
-        .join(', ');
       try {
         const res = await fetch('/review', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, text, rating, telegramId: telegramId || '0', items })
+          body: JSON.stringify({ name, text, rating, tgInitData: _tgInitData || '' })
         });
-        if (!res.ok) { showToast('Не удалось отправить отзыв. Попробуйте позже.', '⚠️'); return; }
+        if (!res.ok) { const d = await res.json().catch(() => ({})); showToast(d.message || 'Не удалось отправить отзыв. Попробуйте позже.', '⚠️'); return; }
         reviews.unshift({ name, rating, text });
         renderReviews();
         closeReviewForm();
@@ -7442,12 +7484,23 @@
     }
 
     // ── API ────────────────────────────────────────────────────────────────────
+    // Один и тот же заказ при повторном нажатии уходит с прежним requestId: сервер не запишет его дважды и вернёт настоящий номер
+    let _orderTry = { sig: '', id: '' };
+    function _requestId(order) {
+      const sig = JSON.stringify([order.type, order.name, order.phone, order.address, order.time, order.payment, order.items, order.total, order.note, order.off, _promo]);
+      if (_orderTry.sig !== sig) {
+        const b = new Uint8Array(16); crypto.getRandomValues(b);
+        _orderTry = { sig, id: Array.from(b, x => x.toString(16).padStart(2, '0')).join('') };
+      }
+      return _orderTry.id;
+    }
     async function sendOrderToServer(order) {
         try {
             const res = await fetch('/order', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
+                    requestId: _requestId(order),
                     type: order.type,
                     name: order.name,
                     phone: order.phone,
@@ -7476,6 +7529,7 @@
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             // Настоящий номер заказа (как в CRM) — для чека и QR
             const data = await res.json().catch(() => ({}));
+            _orderTry = { sig: '', id: '' };
             fetchStock();
             return data && data.orderNum ? String(data.orderNum) : true;
         } catch (error) {
@@ -7507,9 +7561,8 @@
     }
     // Те же часы, что в «Как нас найти», по времени Витебска (UTC+3)
     function _chatHours() {
-      var d = new Date(Date.now() + 3 * 3600 * 1000), day = d.getUTCDay(), h = d.getUTCHours();
-      var close = day === 0 || day === 6 ? 18 : 20, on = h >= 9 && h < close, el = document.getElementById('ch-hours');
-      el.textContent = on ? 'Отвечаем до ' + close + ':00' : 'Ответим ' + (h < 9 ? 'сегодня' : 'завтра') + ' с 09:00';
+      var wd = _workDay(), h = new Date(Date.now() + 3 * 3600 * 1000).getUTCHours();
+      document.getElementById('ch-hours').textContent = wd.open ? 'Отвечаем до ' + wd.close : 'Ответим ' + (h < 9 ? 'сегодня' : 'завтра') + ' с 09:00';
     }
     function _chatAbout() {
       document.getElementById('ch-about').style.display = _chat.order ? 'flex' : 'none';

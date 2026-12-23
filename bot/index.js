@@ -495,7 +495,7 @@ function safeEquals(a, b) {
 }
 
 // ─── Верификация Telegram initData ────────────────────────────────────────────
-// BOT-M5: проверяем auth_date — initData не старше 1 часа.
+// BOT-M5: проверяем auth_date — initData не старше суток, номер телефона из requestContact — не старше часа.
 // Без этого перехваченный или утёкший initData остаётся валидным бесконечно.
 const INIT_DATA_MAX_AGE_SEC = 3600;
 const ORDER_STATUS_INIT_DATA_MAX_AGE_SEC = 24 * 3600;
@@ -533,17 +533,25 @@ const perkUser = (body) => {
 };
 const verifiedPhone = (userId) => (userId && getProp(`phone_${userId}`)) || '';
 
+// Повтор того же заказа: ответ сервера потерялся, и клиент нажал ещё раз. requestId один на все попытки;
+// приложение, открытое до обновления, его не присылает — там сверяем состав, и только 20 секунд.
 function orderDupKey(body) {
+  if (/^[\w-]{16,64}$/.test(String(body.requestId || ''))) return `dup_${body.requestId}`;
   const raw = String(body.items || '').replace(/\s+/g, '').slice(0, 80);
   return `dup_${body.phone}_${String(body.total)}_${raw}`;
 }
-function isDuplicateOrder(body) {
-  const key = orderDupKey(body);
-  const now = Date.now();
-  const last = parseInt(getProp(key) || '0');
-  if (last && now - last < 20000) return true;
-  setProp(key, String(now));
-  return false;
+function savedOrderNum(key, body) {
+  const [ts, num] = String(getProp(key) || '').split(':');
+  return num && Date.now() - Number(ts) < (body.requestId ? 24 * 3600_000 : 20_000) ? num : null;
+}
+const _ordersInWork = new Map();
+
+// Часы работы — как в блоке контактов Mini App (WORK_HOURS в bot/index.html): Пн–Пт 09–20, Сб–Вс 09–18.
+const WORK_HOURS = { open: 9, weekday: 20, weekend: 18 };
+const minskNow = () => new Date(Date.now() + 3 * 3600_000); // читать только через getUTC*
+function isOpenNow() {
+  const d = minskNow(), h = d.getUTCHours(), day = d.getUTCDay();
+  return h >= WORK_HOURS.open && h < (day === 0 || day === 6 ? WORK_HOURS.weekend : WORK_HOURS.weekday);
 }
 
 function isHappyHourNow() {
@@ -567,7 +575,8 @@ function isHappyHourNow() {
 function resolveClientId(body) {
   const rawInitData = body.tgInitData || body.initData;
   if (rawInitData && BOT_TOKEN) {
-    const tgUser = verifyTgInitData(rawInitData, BOT_TOKEN);
+    // Как и в истории заказов: Telegram не обновляет initData, пока приложение открыто
+    const tgUser = verifyTgInitData(rawInitData, BOT_TOKEN, ORDER_STATUS_INIT_DATA_MAX_AGE_SEC);
     if (tgUser && tgUser.id) return String(tgUser.id);
     console.warn('resolveClientId: initData verification failed (hash mismatch or missing user)');
   }
@@ -591,6 +600,7 @@ const COFFEE_ADDONS = {
   'сироп ваниль': ['syrup', 0.5], 'сироп карамель': ['syrup', 0.5], 'сироп лесной орех': ['syrup', 0.5], 'сироп кокос': ['syrup', 0.5],
   'корица': ['cin', 0.3],
 };
+const mainSize = (product) => (product.sizes.find(s => s.price === product.price) || product.sizes[0]).size;
 function _hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 // Цена позиции: размер, объём и добавки — только из белых списков выше
 function priceItem(product, item) {
@@ -617,6 +627,11 @@ const DELIVERY_COST = 3.50;
 function isDeliveryOrder(body, isPreorder) {
   const addr = String(body.address || '').trim();
   return !isPreorder && addr !== '' && addr !== 'Самовывоз';
+}
+// Есть ли в адресе номер дома, как _hasHouse() в Mini App: цифры в подъезде, квартире и в названии микрорайона не считаются.
+function hasHouse(address) {
+  const street = String(address || '').trim().toLowerCase().split(/, (?:подъезд|этаж|кв\.|домофон) /)[0];
+  return /\d/.test(street.replace(/^мкр\. (?:билево-[123]|юг-7)/, ''));
 }
 
 // Цена заказа по товарам из дашборда; скидку счастливого часа тоже считает сервер, как happyPrice() в Mini App:
@@ -645,7 +660,10 @@ function priceOrder(body, isPreorder, products) {
     goods += Math.round(unit * 100) * qty;
     full += Math.round(price * 100) * qty;
     lines.push({ product, qty });
-    items.push({ ...i, product_name: product.name, price: unit, quantity: qty });
+    const item = { ...i, product_name: product.name, price: unit, quantity: qty };
+    // Без размера пекарня не знает, какой делать: берём тот, чья цена стоит на карточке
+    if (product.sizes && !product.sizes.some(s => s.size === i.selected_size)) item.selected_size = mainSize(product);
+    items.push(item);
   }
   const delivery = isDeliveryOrder(body, isPreorder) ? Math.round(DELIVERY_COST * 100) : 0;
   return { lines, items, missing, total: (goods + delivery) / 100, goods, full };
@@ -702,14 +720,23 @@ function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
 }
 
 async function handleOrder(body) {
-  if (isDuplicateOrder(body)) { console.log('Duplicate order ignored'); return { ok: true, duplicate: true }; }
+  const key = orderDupKey(body);
+  // Первое нажатие ещё обрабатывается: ждём его ответа, а не заводим второй заказ
+  if (_ordersInWork.has(key)) return _ordersInWork.get(key);
+  const orderNum = savedOrderNum(key, body);
+  if (orderNum) { console.log('Duplicate order ignored'); return { ok: true, duplicate: true, orderNum }; }
+  const job = runOrder(body, key);
+  _ordersInWork.set(key, job);
+  try { return await job; } finally { _ordersInWork.delete(key); }
+}
+
+async function runOrder(body, key) {
   try {
     const result = await placeOrder(body);
-    // Заказа в базе нет: повторная попытка клиента — не дубль, её нужно записать
-    if (!result.ok) delProp(orderDupKey(body));
+    // Помним только записанный заказ: после отказа повторная попытка — не дубль
+    if (result.ok) setProp(key, `${Date.now()}:${result.orderNum}`);
     return result;
   } catch (e) {
-    delProp(orderDupKey(body));
     if (e instanceof PerkError) return { ok: false, error: 'perks', message: e.message };
     if (!(e instanceof OrderRefused)) throw e;
     invalidateStockCache(); // приложение сразу перечитает остатки и цены
@@ -719,6 +746,8 @@ async function handleOrder(body) {
 
 async function placeOrder(body) {
   const isPreorder = body.type === 'Предзаказ';
+  if (!isPreorder && !isOpenNow()) throw new OrderRefused(`Пекарня закрыта, откроемся в ${String(WORK_HOURS.open).padStart(2, '0')}:00. К утру можно оформить предзаказ`);
+  if (isDeliveryOrder(body, isPreorder) && !hasHouse(body.address)) throw new OrderRefused('Укажите номер дома в адресе доставки');
 
   const clientId = resolveClientId(body);
   const priced = priceOrder(body, isPreorder, await loadProducts());
@@ -999,13 +1028,13 @@ app.post('/order', orderLimiter, async (req, res) => {
     if (totalMin < 7 * 60 || totalMin > 11 * 60) {
       return res.status(400).json({ ok: false, error: 'preorder_time_out_of_range', message: 'Время предзаказа должно быть в диапазоне 07:00–11:00' });
     }
-    const orderDate = new Date(`${fullM[1]}-${fullM[2]}-${fullM[3]}T00:00:00`);
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const maxDate = new Date(today); maxDate.setDate(today.getDate() + 30);
-    if (orderDate < today) {
-      return res.status(400).json({ ok: false, error: 'preorder_date_in_past', message: 'Дата предзаказа не может быть в прошлом' });
+    // Всё по минскому времени: сервер живёт по UTC
+    const orderAt = Date.UTC(+fullM[1], +fullM[2] - 1, +fullM[3]) + totalMin * 60_000;
+    if (!(orderAt > minskNow().getTime())) {
+      return res.status(400).json({ ok: false, error: 'preorder_date_in_past', message: 'Это время уже прошло. Выберите другое' });
     }
-    if (orderDate > maxDate) {
+    // Предел — по календарным дням: 30-й день ещё можно, 31-й уже нет
+    if (Math.floor(orderAt / 86400_000) - Math.floor(minskNow().getTime() / 86400_000) > 30) {
       return res.status(400).json({ ok: false, error: 'preorder_date_too_far', message: 'Дата предзаказа не может быть позже чем через 30 дней' });
     }
   }
@@ -1184,15 +1213,12 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
   }
 });
 
-// BOT-M3: приём отзыва из Mini App. Текст экранируется и пересылается админу.
-// telegramId считается недоверенным (клиент шлёт его напрямую, без initData),
-// поэтому используется только как информационная метка, не как идентификатор.
+// Отзыв из Mini App. Чей он — только из подписанного initData: иначе можно писать в чужие заказы.
 app.post('/review', orderLimiter, async (req, res) => {
   const body = req.body || {};
   const name = String(body.name || '').trim().slice(0, 100);
   const text = String(body.text || '').trim().slice(0, 2000);
-  const items = String(body.items || '').trim().slice(0, 1000);
-  const tgId = String(body.telegramId || '0').replace(/[^0-9]/g, '').slice(0, 20) || '0';
+  const tgId = perkUser(body);
   const ratingRaw = parseInt(body.rating, 10);
   const rating = Number.isInteger(ratingRaw) && ratingRaw >= 1 && ratingRaw <= 5 ? ratingRaw : null;
 
@@ -1200,22 +1226,24 @@ app.post('/review', orderLimiter, async (req, res) => {
     return res.status(400).json({ ok: false, error: 'name and text required' });
   }
 
+  if (!tgId) return res.status(401).json({ ok: false, error: 'initData verification failed' });
+  if (!pgPool) return res.status(503).json({ ok: false, error: 'db_unavailable' });
+
   // Админу в Telegram ничего не отправляем — отзывы смотрят в CRM-дашборде
-  // (список строится по непустому "Order".review). Пишем текст и оценку
-  // в последний заказ клиента без отзыва.
-  if (pgPool && tgId !== '0') {
-    try {
-      const { rowCount } = await pgPool.query(
-        `UPDATE "Order" SET review=$1, rating=COALESCE($2, rating) WHERE id = (
-           SELECT id FROM "Order" WHERE "telegramId"=$3 AND review IS NULL
-           ORDER BY "createdAt" DESC LIMIT 1
-         )`,
-        [`${name}: ${text}`.slice(0, 2000), rating, tgId]
-      );
-      if (!rowCount) console.warn('/review: у клиента нет заказа без отзыва — отзыв не сохранён');
-    } catch(e) { console.error('/review save:', e.message); }
-  } else {
-    console.warn('/review: нет БД или telegramId — отзыв не сохранён');
+  // (список строится по непустому "Order".review). Пишем текст и оценку в последний заказ клиента без отзыва;
+  // «Без комментария» ставит CRM, когда клиент нажал звёзды и ничего не написал.
+  try {
+    const { rowCount } = await pgPool.query(
+      `UPDATE "Order" SET review=$1, rating=COALESCE($2, rating) WHERE id = (
+         SELECT id FROM "Order" WHERE "telegramId"=$3 AND (review IS NULL OR review='Без комментария') AND replace(lower(trim(status)), 'ё', 'е') NOT IN ('отменен', 'отклонен')
+         ORDER BY "createdAt" DESC LIMIT 1
+       )`,
+      [`${name}: ${text}`.slice(0, 2000), rating, tgId]
+    );
+    if (!rowCount) return res.status(409).json({ ok: false, error: 'no_order', message: 'Отзыв можно оставить после заказа' });
+  } catch(e) {
+    console.error('/review save:', e.message);
+    return res.status(500).json({ ok: false, error: 'internal' });
   }
 
   res.json({ ok: true });
