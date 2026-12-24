@@ -8,7 +8,7 @@ const helmet    = require('helmet');
 const rateLimit = require('express-rate-limit');
 const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
-const { PerkError, promoCode, previewPerks, takePerks, spendBonus } = require('./perks');
+const { PerkError, promoCode, previewPerks, friendInfo, takePerks, spendBonus } = require('./perks');
 
 const app = express();
 // Railway always puts a trusted reverse proxy in front; trust proxy: 1 lets
@@ -1167,6 +1167,22 @@ app.post('/api/phone', perkLimiter, (req, res) => {
   res.json({ ok: true });
 });
 
+// «Приведи друга»: личный код и кто по нему пришёл.
+let _botName = '';
+app.post('/api/friend', perkLimiter, async (req, res) => {
+  const id = perkUser(req.body);
+  if (!id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
+  if (!pgPool) return res.json({ ok: true, on: false });
+  try {
+    // Ссылка на бота для кнопки «Отправить другу»
+    if (!_botName) _botName = (await tg('getMe', {}))?.result?.username || '';
+    res.json({ ok: true, bot: _botName, ...await friendInfo(pgPool, { phone: verifiedPhone(id), name: String(req.body.name || '').trim().slice(0, 100), telegramId: id }) });
+  } catch(e) {
+    console.error('/api/friend:', e.message);
+    res.status(500).json({ ok: false });
+  }
+});
+
 // Бонусы и промокод для открытой корзины. Ничего не записывает.
 app.post('/api/perks', perkLimiter, async (req, res) => {
   const id = perkUser(req.body);
@@ -1174,7 +1190,7 @@ app.post('/api/perks', perkLimiter, async (req, res) => {
   if (!pgPool) return res.json({ ok: true, on: false, codes: false });
   try {
     const { goods, full } = priceOrder({ items: req.body.items }, req.body.type === 'Предзаказ', await loadProducts());
-    res.json({ ok: true, goods, ...await previewPerks(pgPool, { phone: verifiedPhone(id), promo: req.body.promo, goods, full }) });
+    res.json({ ok: true, goods, ...await previewPerks(pgPool, { phone: verifiedPhone(id), telegramId: id, promo: req.body.promo, goods, full }) });
   } catch(e) {
     console.error('/api/perks:', e.message);
     res.status(500).json({ ok: false });
