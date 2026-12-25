@@ -699,16 +699,16 @@ function priceOrder(body, isPreorder, products) {
 function buildDeliveryBlock(body, isPreorder) {
   if (isPreorder && body.time && body.time !== 'undefined') {
     const pt = parsePreorderTime(body.time);
-    return `*ПРЕДЗАКАЗ:*\n📅 Дата: ${pt.niceDate}\n🕐 Время: ${pt.rawTime}`;
+    return `*ПРЕДЗАКАЗ:*\nДата: ${pt.niceDate}\nВремя: ${pt.rawTime}`;
   }
   if (body.address && body.address !== 'undefined' && body.address !== 'Самовывоз') {
-    const payLabel = body.payment === 'card' ? '💳 Картой' : body.payment === 'cash' ? '💵 Наличными' : '';
-    return `*АДРЕС ДОСТАВКИ:*\n🚕 ${body.address}${payLabel ? `\n${payLabel}` : ''}`;
+    const payLabel = body.payment === 'card' ? 'Картой' : body.payment === 'cash' ? 'Наличными' : '';
+    return `*АДРЕС ДОСТАВКИ:*\n${body.address}${payLabel ? `\n${payLabel}` : ''}`;
   }
   if (body.time && body.time !== 'undefined') {
-    return `*САМОВЫВОЗ:*\n📍 г. Витебск, ул. Ленина 74\n🕐 Время: ${body.time}`;
+    return `*САМОВЫВОЗ:*\nг. Витебск, ул. Ленина 74\nВремя: ${body.time}`;
   }
-  return `*САМОВЫВОЗ:*\n📍 г. Витебск, ул. Ленина 74`;
+  return `*САМОВЫВОЗ:*\nг. Витебск, ул. Ленина 74`;
 }
 
 // Первое «живое» сообщение заказа (статус «Оформлен»). Дальше его текст и кнопки
@@ -740,7 +740,7 @@ function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
   if (base) row.push({ text: 'Открыть заказ ↗', web_app: { url: `${base}/?order=${encodeURIComponent(String(orderNum))}` } });
   row.push({ text: 'Отменить', callback_data: `cancel_${orderNum}` });
   return {
-    text: `🧾 <b>Заказ №${n}</b> · ${kind}\n${prog}\n${when}\nИтого <b>${(Number(total) || 0).toFixed(2)} р.</b> · ${pay}`,
+    text: `<b>Заказ №${n}</b> · ${kind}\n${prog}\n${when}\nИтого <b>${(Number(total) || 0).toFixed(2)} р.</b> · ${pay}`,
     reply_markup: { inline_keyboard: base ? [row, [{ text: 'Вопрос по заказу', web_app: { url: `${base}/?ask=${encodeURIComponent(String(orderNum))}` } }]] : [row] },
   };
 }
@@ -828,11 +828,11 @@ async function placeOrder(body) {
 }
 
 const RATING_KEYBOARD = [[
-  { text: '1⭐', callback_data: 'rate_1_ROW' },
-  { text: '2⭐', callback_data: 'rate_2_ROW' },
-  { text: '3⭐', callback_data: 'rate_3_ROW' },
-  { text: '4⭐', callback_data: 'rate_4_ROW' },
-  { text: '5⭐', callback_data: 'rate_5_ROW' }
+  { text: '1 ★', callback_data: 'rate_1_ROW' },
+  { text: '2 ★', callback_data: 'rate_2_ROW' },
+  { text: '3 ★', callback_data: 'rate_3_ROW' },
+  { text: '4 ★', callback_data: 'rate_4_ROW' },
+  { text: '5 ★', callback_data: 'rate_5_ROW' }
 ]];
 function ratingKeyboard(rowNum) {
   return [RATING_KEYBOARD[0].map(b => ({ ...b, callback_data: b.callback_data.replace('ROW', rowNum) }))];
@@ -867,7 +867,7 @@ async function handleCallback(cb) {
     return;
   }
 
-  // ── Курьер подтверждает доставку ("✅ Доставлен" в чате доставки) ─────────
+  // ── Курьер подтверждает доставку ("Доставлен" в чате доставки) ─────────
   if (action === 'delivered') {
     // Only accept from the configured delivery chat to prevent unauthorized status changes
     if (DELIVERY_CHAT_ID && String(cb.message?.chat?.id) !== String(DELIVERY_CHAT_ID)) {
@@ -875,7 +875,7 @@ async function handleCallback(cb) {
       return;
     }
     const dbId = parseInt(parts[1]);
-    await tg('answerCallbackQuery', { callback_query_id: String(cb.id), text: '✅ Статус обновлён', show_alert: false });
+    await tg('answerCallbackQuery', { callback_query_id: String(cb.id), text: 'Статус обновлён', show_alert: false });
     // Убираем кнопку чтобы не нажимали повторно
     await tg('editMessageReplyMarkup', { chat_id: cb.message.chat.id, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } });
 
@@ -891,7 +891,7 @@ async function handleCallback(cb) {
       if (telegramId && telegramId !== '0') {
         await tg('sendMessage', {
           chat_id:      String(telegramId),
-          text:         `🎉 Ваш заказ №${orderNumber} доставлен!\n\nСпасибо, что выбрали нас! 🙏\n\nОцените качество обслуживания:`,
+          text:         `Ваш заказ №${orderNumber} доставлен!\n\nСпасибо, что выбрали нас!\n\nОцените качество обслуживания:`,
           reply_markup: { inline_keyboard: ratingKeyboard(orderNumber) }
         });
       }
@@ -902,14 +902,14 @@ async function handleCallback(cb) {
   // ── Оценка звёздами (rate_N_rowNum — от бота, star_N_orderNum — от CRM) ────
   if (action === 'rate' || action === 'star') {
     const stars    = parseInt(parts[1], 10);
-    // Диапазон 1–5 обязателен: иначе stars=999 запишется в БД и '⭐'.repeat(999)
+    // Диапазон 1–5 обязателен: иначе stars=999 запишется в БД и '★'.repeat(999)
     // построит огромную строку (порча данных / мелкий DoS).
     if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
       await tg('answerCallbackQuery', { callback_query_id: String(cb.id), text: '', show_alert: false });
       return;
     }
     const refValue = parts[2]; // rowNum (rate) или orderNumber (star)
-    const starStr  = '⭐'.repeat(stars) + ` (${stars}/5)`;
+    const starStr  = '★'.repeat(stars) + ` (${stars}/5)`;
 
     await tg('answerCallbackQuery', { callback_query_id: String(cb.id), text: starStr, show_alert: false });
 
@@ -931,7 +931,7 @@ async function handleCallback(cb) {
       ['deleteMessage', { chat_id: String(cb.from.id), message_id: cb.message.message_id }],
       ['sendMessage', {
         chat_id:    String(cb.from.id),
-        text:       `💬 *Оставьте ваш отзыв*\n\nВы оценили: ${starStr}\n\n_Напишите комментарий или_ /skip`,
+        text:       `*Оставьте ваш отзыв*\n\nВы оценили: ${starStr}\n\n_Напишите комментарий или_ /skip`,
         parse_mode: 'Markdown'
       }]
     ]);
@@ -980,7 +980,7 @@ async function handleTextMessage(message) {
     { chat_id: senderId, message_id: data.reviewReqMsgId }]);
   calls.push(['sendMessage', {
     chat_id:    senderId,
-    text:       isSkip ? '🙏 *Спасибо за оценку!* Рады видеть вас снова 🍞' : '🙏 *Спасибо за отзыв!*',
+    text:       isSkip ? '*Спасибо за оценку!* Рады видеть вас снова!' : '*Спасибо за отзыв!*',
     parse_mode: 'Markdown'
   }]);
 
@@ -1125,7 +1125,7 @@ app.post('/api/order/done', async (req, res) => {
   console.log(`/api/order/done: clientId=…${String(clientId).slice(-4)} orderNum=${orderNum}`);
   const ratingResult = await tg('sendMessage', {
     chat_id:      String(clientId),
-    text:         `🎉 Ваш заказ №${orderNum} уже у вас!\n\nСпасибо, что выбрали нас! 🙏\n\nОцените качество обслуживания:`,
+    text:         `Ваш заказ №${orderNum} уже у вас!\n\nСпасибо, что выбрали нас!\n\nОцените качество обслуживания:`,
     reply_markup: { inline_keyboard: ratingKeyboard(orderNum) }
   });
   console.log(`/api/order/done: rating send →`, JSON.stringify(ratingResult).slice(0, 200));
