@@ -2548,6 +2548,7 @@
         const id = (d.category === 'Кофе' ? 'coffee-db-' : 'db-') + d.id;
         const p = _ownByKey.get(d.key) || productsById.get(id) || { id: id, description: '' };
         p.name = d.name; p.price = d.price; p.category = _APP_CAT[d.category] || p.category;
+        ['description', 'ingredients', 'allergens'].forEach(k => { if (d[k] != null) p[k] = d[k]; });
         if (d.sizes) p.sizes = d.sizes; else if (!d.key) delete p.sizes;
         if (!d.key) {
           p.weight = d.weight || '';
