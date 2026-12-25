@@ -247,7 +247,8 @@ async function syncCatalogToWarehouse() {
       ADD COLUMN IF NOT EXISTS weight TEXT NOT NULL DEFAULT '',
       ADD COLUMN IF NOT EXISTS "isNew" BOOLEAN NOT NULL DEFAULT false,
       ADD COLUMN IF NOT EXISTS "isBestSeller" BOOLEAN NOT NULL DEFAULT false,
-      ADD COLUMN IF NOT EXISTS "appKey" TEXT`);
+      ADD COLUMN IF NOT EXISTS "appKey" TEXT,
+      ADD COLUMN IF NOT EXISTS "sizeOf" INT`);
     // Способ оплаты заказа — CRM показывает его курьеру и в «живом» сообщении.
     try { await pgPool.query(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "paymentMethod" TEXT`); }
     catch (e) { console.error('Order.paymentMethod column:', e.message); }
@@ -279,8 +280,17 @@ async function syncCatalogToWarehouse() {
   }
 }
 
-function toProduct(r, key) {
+// «360g», «360 г» и «0.6 кг» с «0,6 кг» — один и тот же размер. Так же сравнивают CRM и приложение.
+const sizeKey = (s) => String(s || '').toLowerCase().replace(/\s+/g, '').replace(/\./g, ',').replace(/kg$/, 'кг').replace(/g$/, 'г');
+
+// own — размеры, заведённые в дашборде: у каждого своя карточка склада. Пока их нет, размеры берём из SIZE_PRICES, остаток общий.
+function toProduct(r, key, own) {
   const base = CATALOG_BY_KEY.get(key);
+  if (own && own.length) {
+    const sizes = [{ size: r.weight, price: r.price, id: r.id, stock: r.stock, main: true },
+      ...own.map(o => ({ size: o.weight, price: o.price, id: o.id, stock: o.stock }))].sort((a, b) => a.price - b.price);
+    return { ...r, key: base ? key : null, category: APP_CATEGORIES.get(nameKey(r.category)), sizes };
+  }
   // Цена из дашборда относится к размеру, который раньше стоил столько же, сколько сам товар
   const sizes = base && SIZE_PRICES[key]
     ? Object.entries(SIZE_PRICES[key]).map(([size, price]) => ({ size, price: price === base.price ? r.price : price })) : null;
@@ -292,18 +302,20 @@ async function loadProducts() {
   if (!pgPool) return CATALOG.map(p => toProduct({ ...p, id: null, stock: 0, weight: '', image: p.emoji }, nameKey(p.name)));
   // Загруженное фото — мегабайты base64: здесь только его отпечаток, само фото отдаёт /api/product-photo
   const { rows } = await pgPool.query(
-    `SELECT id, name, stock, price::float8 AS price, category, weight, "isNew", "isBestSeller", "appKey",
+    `SELECT id, name, stock, price::float8 AS price, category, weight, "isNew", "isBestSeller", "appKey", "sizeOf",
             CASE WHEN image LIKE 'data:%' THEN 'data:' || CASE WHEN "appKey" IS NULL THEN md5(image) ELSE '' END ELSE image END AS image
      FROM "Product" ORDER BY id`);
   const taken = new Set(rows.map(r => r.appKey).filter(Boolean)), names = new Set();
-  const out = [];
-  for (const { appKey, ...r } of rows) {
-    const own = nameKey(r.name);
+  const out = [], own = new Map();
+  for (const r of rows) if (r.sizeOf && r.weight && r.price > 0) own.set(r.sizeOf, [...(own.get(r.sizeOf) || []), r]);
+  for (const { appKey, sizeOf, ...r } of rows) {
+    if (sizeOf) continue; // размер показываем внутри его товара
+    const name = nameKey(r.name);
     let key = appKey;
-    if (!key && CATALOG_BY_KEY.has(own) && !taken.has(own)) { key = own; taken.add(own); }
-    const p = toProduct(r, key);
-    if (!p.category || !(p.price > 0) || !own || names.has(own)) continue;
-    names.add(own);
+    if (!key && CATALOG_BY_KEY.has(name) && !taken.has(name)) { key = name; taken.add(name); }
+    const p = toProduct(r, key, own.get(r.id));
+    if (!p.category || !(p.price > 0) || !name || names.has(name)) continue;
+    names.add(name);
     out.push(p);
   }
   return out;
@@ -316,8 +328,8 @@ class OrderRefused extends Error {}
 // soft — предзаказ при CRM старой версии: списываем сколько есть, без отказа.
 async function takeStock(db, lines, soft) {
   const need = new Map();
-  for (const { product, qty } of lines) {
-    if (product.category !== UNTRACKED_CATEGORY) need.set(product.id, (need.get(product.id) || 0) + qty);
+  for (const { product, qty, stockId } of lines) {
+    if (product.category !== UNTRACKED_CATEGORY) need.set(stockId, (need.get(stockId) || 0) + qty);
   }
   if (!need.size) return;
   const ids = [...need.keys()];
@@ -600,13 +612,13 @@ const COFFEE_ADDONS = {
   'сироп ваниль': ['syrup', 0.5], 'сироп карамель': ['syrup', 0.5], 'сироп лесной орех': ['syrup', 0.5], 'сироп кокос': ['syrup', 0.5],
   'корица': ['cin', 0.3],
 };
-const mainSize = (product) => (product.sizes.find(s => s.price === product.price) || product.sizes[0]).size;
+const mainSize = (product) => (product.sizes.find(s => s.main) || product.sizes.find(s => s.price === product.price) || product.sizes[0]).size;
+const findSize = (product, size) => product.sizes && product.sizes.find(s => sizeKey(s.size) === sizeKey(size));
 function _hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 // Цена позиции: размер, объём и добавки — только из белых списков выше
 function priceItem(product, item) {
   let price = product.price;
-  const size = String(item.selected_size || '').trim();
-  const option = product.sizes && product.sizes.find(s => s.size === size);
+  const option = findSize(product, item.selected_size);
   if (option) price = option.price;
   if (product.category === 'Кофе' && item.addons) {
     const used = new Set();
@@ -659,10 +671,11 @@ function priceOrder(body, isPreorder, products) {
     const unit = hhActive && hhEligible(product) ? Math.round(price * hhFactor * 100) / 100 : price;
     goods += Math.round(unit * 100) * qty;
     full += Math.round(price * 100) * qty;
-    lines.push({ product, qty });
     const item = { ...i, product_name: product.name, price: unit, quantity: qty };
     // Без размера пекарня не знает, какой делать: берём тот, чья цена стоит на карточке
-    if (product.sizes && !product.sizes.some(s => s.size === i.selected_size)) item.selected_size = mainSize(product);
+    const size = product.sizes && (findSize(product, i.selected_size) || findSize(product, mainSize(product)));
+    if (size) item.selected_size = size.size;
+    lines.push({ product, qty, stockId: (size && size.id) || product.id });
     items.push(item);
   }
   const delivery = isDeliveryOrder(body, isPreorder) ? Math.round(DELIVERY_COST * 100) : 0;
@@ -1262,7 +1275,7 @@ app.post('/review', orderLimiter, async (req, res) => {
 // Как товар видит приложение. Фото из дашборда нужно только новым товарам: у остальных в приложении своё.
 function publicProduct(p) {
   const out = { id: p.id, key: p.key, name: p.name.trim(), price: p.price, category: p.category };
-  if (p.sizes) out.sizes = p.sizes;
+  if (p.sizes) out.sizes = p.sizes.map(({ id, ...s }) => s);
   if (p.key) return out;
   const img = String(p.image || '').trim();
   if (img.startsWith('data:')) out.photo = `/api/product-photo/${p.id}?v=${img.slice(5)}`;
@@ -1287,7 +1300,7 @@ app.get('/api/stock', stockLimiter, async (req, res) => {
     const stock = {};
     const flags = {};
     products.forEach(p => {
-      if (p.category !== UNTRACKED_CATEGORY) stock[p.name.trim().toLowerCase()] = p.stock;
+      if (p.category !== UNTRACKED_CATEGORY) stock[p.name.trim().toLowerCase()] = p.sizes && p.sizes.some(s => s.id) ? p.sizes.reduce((n, s) => n + Math.max(0, s.stock), 0) : p.stock;
       if (p.isNew || p.isBestSeller) flags[p.name.trim().toLowerCase()] = { isNew: !!p.isNew, bestseller: !!p.isBestSeller };
     });
     // catalog пустой намеренно: приложение, открытое до обновления, заводило из него товар-призрак

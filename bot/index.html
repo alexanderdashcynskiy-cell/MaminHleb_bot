@@ -2536,7 +2536,7 @@
         const id = (d.category === 'Кофе' ? 'coffee-db-' : 'db-') + d.id;
         const p = _ownByKey.get(d.key) || productsById.get(id) || { id: id, description: '' };
         p.name = d.name; p.price = d.price; p.category = _APP_CAT[d.category] || p.category;
-        if (d.sizes) p.sizes = d.sizes;
+        if (d.sizes) p.sizes = d.sizes; else if (!d.key) delete p.sizes;
         if (!d.key) {
           p.image = d.emoji || '🥐'; p.weight = d.weight || '';
           if (d.photo) productImages[p.id] = d.photo; else delete productImages[p.id];
@@ -3529,7 +3529,7 @@
       var sz = isCompact ? 24 : isBs ? 26 : 26;
       var fsz = isCompact ? 13 : isBs ? 14 : 14;
       var product = productsById.get(pid);
-      var atLimit = _pdLeft(product) <= 0;
+      var _ci = cart.find(function (i) { return !_isM(i) && i.product_id === pid; }), atLimit = _pdLeft(product, _ci && _ci.selected_size) <= 0;
       const _pid = escHtml(JSON.stringify(pid));
       if (quantity > 0) return `
         <div style="display:flex;align-items:center;gap:${isCompact?4:isBs?3:5}px;background:#FFFBF6;border-radius:50px;padding:${isCompact?'4px 5px':isBs?'3px 4px':'5px 7px'};border:1px solid rgba(61,31,10,0.08);box-shadow:0 2px 8px rgba(45,21,5,0.08);">
@@ -3585,7 +3585,7 @@
 
     function bsFloatBtnHTML(pid, quantity) {
       var product = productsById.get(pid);
-      var atLimit = _pdLeft(product) <= 0;
+      var _ci = cart.find(function (i) { return !_isM(i) && i.product_id === pid; }), atLimit = _pdLeft(product, _ci && _ci.selected_size) <= 0;
       if (quantity > 0) {
         return '<div style="display:flex;align-items:center;gap:2px;background:rgba(255,251,246,0.97);border-radius:50px;padding:3px;box-shadow:0 3px 14px rgba(45,21,5,0.13);border:1px solid rgba(61,31,10,0.08);">'
           + '<button class="qb" onclick="updateQuantity(' + escHtml(JSON.stringify(pid)) + ',-1)" style="width:23px;height:23px;border-radius:50%;background:#FDEFE2;color:#6B4423;border:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;">−</button>'
@@ -3864,7 +3864,7 @@
     function _pdW(w) { return String(w || '').replace(/(\d)\s*g\b/i, '$1 г').replace(/(\d)\s*ml\b/i, '$1 мл'); }
     function _pdSt(id) {
       var p = productsById.get(id);
-      return _pd.st[id] || (_pd.st[id] = { qty: 1, size: p.sizes && p.sizes.length ? p.sizes[0].size : null,
+      return _pd.st[id] || (_pd.st[id] = { qty: 1, size: p.sizes && p.sizes.length ? (p.sizes.find(function (o) { return o.stock !== 0; }) || p.sizes[0]).size : null,
         cf: /^coffee-/.test(id) ? _pdCf0() : null });
     }
     function _pdCf0() { return { volume: '200 мл', sugar: '', syrup: '', cinnamon: '', ex: { volume: 0, sugar: 0, syrup: 0, cinnamon: 0 } }; }
@@ -3879,9 +3879,15 @@
       return cart.find(function (i) { return !_isM(i) && i.product_id === id && ((!size && !i.selected_size) || i.selected_size === size); });
     }
     // размер, цена которого стоит на карточке: его и кладёт «+» (как mainSize в bot/index.js)
-    function _mainSize(p) { return p && p.sizes && p.sizes.length ? (p.sizes.find(function (o) { return o.price === p.price; }) || p.sizes[0]).size : ''; }
-    // сколько ещё можно добавить: остаток в пекарне минус то, что уже в корзине (все размеры; предзаказ не в счёт)
-    function _pdLeft(p) {
+    function _mainSize(p) { return p && p.sizes && p.sizes.length ? (p.sizes.find(function (o) { return o.main; }) || p.sizes.find(function (o) { return o.price === p.price; }) || p.sizes[0]).size : ''; }
+    // «360g» и «360 г» — один размер: в корзине и истории мог остаться старый вид записи
+    function _sizeKey(s) { return String(s || '').toLowerCase().replace(/\s+/g, '').replace(/\./g, ',').replace(/kg$/, 'кг').replace(/g$/, 'г'); }
+    function _sizeOpt(p, size) { return size && p && p.sizes ? p.sizes.find(function (o) { return _sizeKey(o.size) === _sizeKey(size); }) : null; }
+    // сколько ещё можно добавить: остаток в пекарне минус то, что уже в корзине (предзаказ не в счёт).
+    // У размера свой остаток, если он заведён в дашборде; иначе остаток общий на все размеры
+    function _pdLeft(p, size) {
+      var o = _sizeOpt(p, size);
+      if (o && o.stock != null) return Math.max(0, o.stock - cart.reduce(function (s, i) { return s + (!_isM(i) && i.product_id === p.id && _sizeOpt(p, i.selected_size) === o ? i.quantity : 0); }, 0));
       var k = (p && p.name || '').trim().toLowerCase();
       if (!(k in stockData)) return Infinity;
       return Math.max(0, stockData[k] - cart.reduce(function (s, i) { return s + (!_isM(i) && i.product_id === p.id ? i.quantity : 0); }, 0));
@@ -3918,8 +3924,8 @@
         + opt('syrup', 'сироп лесной орех', 0.5, 'Лесной орех', 0, '<span class="pd-em" aria-hidden="true">🌰</span>')
         + opt('syrup', 'сироп кокос', 0.5, 'Кокос', 0, '<img src="/images/syrup-coconut.webp" alt="">') + '</div>'
         + '<div class="pd-cfh">Сахар и корица</div><div class="pd-tags pd-opt">' + opt('sugar', '', 0, 'Без сахара', 1) + opt('sugar', '1 ч.л. сахара', 0, '1 ч.л.') + opt('sugar', '2 ч.л. сахара', 0, '2 ч.л.') + opt('cinnamon', 'корица', 0.3, 'Корица') + '</div>' : '';
-      var tags = (p.sizes && p.sizes.length ? p.sizes.map(function (o, i) {
-          return '<button type="button"' + (i ? '' : ' class="on"') + ' data-action="pdSize" data-arg="' + escHtml(o.size) + '">' + escHtml(_pdW(o.size)) + '</button>';
+      var tags = (p.sizes && p.sizes.length ? p.sizes.map(function (o) {
+          return '<button type="button"' + (o.size === _pdSt(p.id).size ? ' class="on"' : '') + ' data-action="pdSize" data-arg="' + escHtml(o.size) + '">' + escHtml(_pdW(o.size)) + '</button>';
         }).join('') : '')
         + (/^coffee-/.test(p.id) ? (cof ? '' : '<span>200–400 мл</span>') : (w ? '<span>' + escHtml(_pdW(w)) + '</span>' : ''))
         + (n.calories != null ? '<span>' + escHtml(n.calories + ' ккал') + '</span>' : '')
@@ -3972,7 +3978,7 @@
       var oldQ = oq ? oq.textContent : null, oldS = os ? os.dataset.rv : null;
       if (_pd.src === 'preorder') { foot.innerHTML = ''; return; }
       if (!inStock(p.name)) { foot.innerHTML = '<div class="pd-oos">Нет в наличии</div>'; return; }
-      var left = _pdLeft(p), it = s.cf ? _pdItem(id, null, _pdAddons(s)) : _pdItem(id, s.size);
+      var left = _pdLeft(p, s.size), it = s.cf ? _pdItem(id, null, _pdAddons(s)) : _pdItem(id, s.size);
       if (s.qty > Math.max(1, left)) s.qty = Math.max(1, left);
       var cups = s.cf ? cart.filter(function (i) { return !_isM(i) && i.product_id === id; }) : [];
       foot.innerHTML = (s.cf ? (cups.length ? '<p class="pd-in">В корзине: ' + cups.map(function (i) { return escHtml(i.addons || '200 мл') + (i.quantity > 1 ? ' × ' + i.quantity : ''); }).join(' · ') + '</p>' : '')
@@ -3993,7 +3999,7 @@
     }
     function pdQty(el) {
       var id = _pdId(el); if (!id) return;
-      var s = _pdSt(id), left = _pdLeft(productsById.get(id));
+      var s = _pdSt(id), left = _pdLeft(productsById.get(id), s.size);
       s.qty = Math.max(1, Math.min(left, s.qty + (+el.dataset.arg)));
       _pdFoot(id);
     }
@@ -4008,7 +4014,7 @@
     }
     function pdAdd(el) {
       var id = _pdId(el), p = id && productsById.get(id); if (!p) return;
-      var s = _pdSt(id), n = Math.min(s.qty, _pdLeft(p)); if (n <= 0) return;
+      var s = _pdSt(id), n = Math.min(s.qty, _pdLeft(p, s.size)); if (n <= 0) return;
       var ad = _pdAddons(s), it = s.cf ? _pdItem(id, null, ad) : _pdItem(id, s.size);
       if (it) it.quantity += n;
       else { var item = { product_id: id, product_name: p.name, price: _pdPrice(p, s), quantity: n }; if (s.size) item.selected_size = s.size; if (ad) item.addons = ad; cart.push(item); }
@@ -4105,7 +4111,11 @@
       if (!product) return;
       const size = _mainSize(product);
       const existing = _pdItem(productId, size);
-      if (_pdLeft(product) <= 0) { _qLimit(productId); return; }
+      if (_pdLeft(product, size) <= 0) {
+        // этот размер разобрали, а другой есть — пусть выберет в карточке
+        if (_pdLeft(product) > 0) showProductDetail(productId); else _qLimit(productId);
+        return;
+      }
       if (existing) { existing.quantity++; } else {
         const item = { product_id: productId, product_name: product.name, price: happyPrice(product), quantity: 1 };
         if (size) item.selected_size = size;
@@ -4124,7 +4134,7 @@
       const selectedSize = btn.dataset.selectedSize;
       const price = parseFloat(btn.dataset.price);
       const existing = cart.find(i => !_isM(i) && i.product_id === productId && ((!selectedSize && !i.selected_size) || i.selected_size === selectedSize));
-      if (_pdLeft(product) <= 0) { _qLimit(productId); return; }
+      if (_pdLeft(product, selectedSize) <= 0) { _qLimit(productId); return; }
       if (existing) { existing.quantity++; } else {
         const item = { product_id: productId, product_name: product.name, price, quantity: 1 };
         if (selectedSize) item.selected_size = selectedSize;
@@ -4163,7 +4173,7 @@
       const idx = cart.findIndex(i => !_isM(i) && i.product_id === productId && ((!selectedSize && !i.selected_size) || i.selected_size === selectedSize));
       if (idx === -1) return;
       const product = productsById.get(productId);
-      if (delta > 0 && _pdLeft(product) <= 0) return;
+      if (delta > 0 && _pdLeft(product, selectedSize) <= 0) return;
       cart[idx].quantity += delta;
       if (cart[idx].quantity <= 0) cart.splice(idx, 1);
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId); updateDetailQtyControls();
@@ -4178,7 +4188,7 @@
       const item = selectedSize === undefined ? cart.find(i => !_isM(i) && i.product_id === productId) : _pdItem(productId, selectedSize);
       if (!item) return;
       const product = productsById.get(productId);
-      if (delta > 0 && _pdLeft(product) <= 0) { _qLimit(productId); return; }
+      if (delta > 0 && _pdLeft(product, item.selected_size) <= 0) { _qLimit(productId); return; }
       item.quantity += delta;
       if (item.quantity <= 0) cart = cart.filter(i => i !== item);
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId);
@@ -4195,7 +4205,7 @@
         return;
       }
       var product = productsById.get(item.product_id);
-      if (delta > 0 && _pdLeft(product) <= 0) { _qLimit(item.product_id); return; }
+      if (delta > 0 && _pdLeft(product, item.selected_size) <= 0) { _qLimit(item.product_id); return; }
       item.quantity += delta;
       if (item.quantity <= 0) cart.splice(idx, 1);
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(item.product_id);
@@ -4249,10 +4259,11 @@
       d.cart.forEach(function (i) {
         var p = i && productsById.get(i.product_id);
         if (!p || !(i.quantity > 0)) return;
+        var so = _sizeOpt(p, i.selected_size); if (so) i.selected_size = so.size;
         // успели добавить то же самое, пока каталог грузился
         if (cart.some(function (c) { return c.product_id === i.product_id && _isM(c) === _isM(i) && (c.selected_size || '') === (i.selected_size || '') && (c.addons || '') === (i.addons || ''); })) return;
         if (p.gone || (i.selected_size && p.sizes && !p.sizes.some(function (x) { return x.size === i.selected_size; }))) { lost = true; return; }
-        var left = _isM(i) ? Infinity : _pdLeft(p); // к утру пекут отдельно, остаток не мешает
+        var left = _isM(i) ? Infinity : _pdLeft(p, i.selected_size); // к утру пекут отдельно, остаток не мешает
         if (i.quantity > left) { i.quantity = left; lost = true; }
         if (i.quantity) cart.push(i);
       });
@@ -7371,11 +7382,11 @@
       cartView = morning ? 'morning' : 'now';
       order.items.forEach(function(item) {
         var product = productsById.get(item.product_id);
+        var so = _sizeOpt(product, item.selected_size), size = so ? so.size : item.selected_size || _mainSize(product);
         // чего нет или мало — кладём сколько есть
-        var qty = !product || product.gone ? 0 : morning ? item.quantity : Math.min(item.quantity, _pdLeft(product));
+        var qty = !product || product.gone || (item.selected_size && product.sizes && !so) ? 0 : morning ? item.quantity : Math.min(item.quantity, _pdLeft(product, size));
         if (qty < item.quantity) less = true;
         if (qty <= 0) return;
-        var size = item.selected_size || _mainSize(product);
         var existing = cart.find(function(i) { return _isM(i) === morning && i.product_id === item.product_id && (i.addons || '') === (item.addons || '') && (i.selected_size || '') === size; });
         if (existing) { existing.quantity += qty; } else {
           var ci = { product_id: item.product_id, product_name: product.name, price: item.price, quantity: qty };
