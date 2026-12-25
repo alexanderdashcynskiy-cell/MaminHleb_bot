@@ -145,6 +145,7 @@ async function friendInfo(db, { phone, name, telegramId }) {
  */
 async function takePerks(db, { phone, orderPhone, name, telegramId, promo, bonusCents, expected, goods, full }) {
   const code = promoCode(promo), known = samePhone(phone, orderPhone);
+  if (code && bonusCents) throw new PerkError('С промокодом бонусы не списываются. Выберите что-то одно');
   if (bonusCents && !known) throw new PerkError('Бонусы можно списать только с подтверждённого номера');
   const c = await upsertCustomer(db, { phone: orderPhone, name, telegramId });
   let promoId = null, promoCents = 0;
@@ -154,7 +155,7 @@ async function takePerks(db, { phone, orderPhone, name, telegramId, promo, bonus
     promoId = found.id; promoCents = found.off;
   }
   if (bonusCents) {
-    const can = maxBonus(goods - promoCents, await bonusBalance(db, c.id), await loadLoyalty(db));
+    const can = maxBonus(goods, await bonusBalance(db, c.id), await loadLoyalty(db));
     if (bonusCents > can) throw new PerkError(`Бонусами можно оплатить только ${(can / 100).toFixed(2)} р.`);
   }
   if (promoCents + bonusCents !== expected) throw new PerkError('Скидка изменилась. Проверьте сумму и повторите');
