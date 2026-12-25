@@ -4469,10 +4469,12 @@
     function _promoOff(subtotal) {
       return _promo && _perks && !_perks.problem ? Math.min(_perks.promoCents || 0, Math.max(0, Math.round(subtotal * 100) - 1)) / 100 : 0;
     }
+    // Или промокод, или бонусы: вместе не складываются
+    function _promoGood() { return !!(_promo && _perks && !_perks.problem && _perks.promoCents); }
     // Скидка на товары оформляемого заказа, в копейках
     function _perkOff(subtotal) {
       var promo = Math.round(_promoOff(subtotal) * 100);
-      var bonus = _bonusOn ? Math.min(_bonusUse, _bonusMax(subtotal - promo / 100)) : 0;
+      var bonus = _bonusOn && !promo ? Math.min(_bonusUse, _bonusMax(subtotal)) : 0;
       return { promo: promo, bonus: bonus, all: promo + bonus };
     }
     // Бонусы и одноразовый код привязаны к подтверждённому номеру: заказ должен быть на него же
@@ -4487,7 +4489,8 @@
       var sub = document.getElementById('cs-bonus-sub'), tg = document.getElementById('cs-bonus-toggle'), sw = document.getElementById('cs-bonus-sw');
       if (_perksOn()) sub.textContent = !_perks.phone ? 'нужен номер' : _perks.balance + ' ' + _bonusWord(_perks.balance);
       else sub.textContent = 'скоро';
-      if (!_perksOn() || !_perks.balance) _bonusOn = false;
+      if (_perksOn() && _perks.balance && _promoGood()) sub.textContent = 'не с промокодом';
+      if (!_perksOn() || !_perks.balance || _promoGood()) _bonusOn = false;
       tg.checked = _bonusOn;
       sw.style.background = _bonusOn ? '#C9A227' : '#E6DED1';
       sw.firstChild.style.transform = _bonusOn ? 'translateX(20px)' : 'none';
@@ -4585,6 +4588,7 @@
         else showToast('Бонусов пока нет. Вернём ' + _perks.percent + '% с этого заказа', 'ℹ');
         return;
       }
+      if (_promoGood()) { el.checked = false; showToast('С промокодом бонусы не списываются. Чтобы списать их, уберите код', 'ℹ'); return; }
       _bonusOn = el.checked;
       if (_bonusOn) _bonusUse = _bonusMax(_bonusSub);
       _renderCartSummary.last && _renderCartSummary.apply(null, _renderCartSummary.last);
