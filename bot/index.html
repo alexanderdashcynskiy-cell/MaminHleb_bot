@@ -1033,7 +1033,15 @@
    .pd-fx{-webkit-mask-image:linear-gradient(180deg,transparent 46%,#000 70%);mask-image:linear-gradient(180deg,transparent 46%,#000 70%)}
    .pd-fx img{filter:blur(22px) saturate(1.1);transform:scale(1.15)}
    .pd-sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(var(--pd-c),0) 42%,rgba(var(--pd-c),.5) 56%,rgba(var(--pd-c),.86) 68%,rgb(var(--pd-c)) 82%);transition:background .5s}
-   .pd-card.pd-more .pd-sh{background:linear-gradient(180deg,rgba(var(--pd-c),.2) 0%,rgba(var(--pd-c),.85) 22%,rgb(var(--pd-c)) 40%)}
+   /* «Подробнее» (и кофе сразу): фото в верхней части карточки, текст прокручивается под ним */
+   .pd-ph{transition:height .3s cubic-bezier(.2,.8,.2,1)}
+   .pd-card:is(.pd-more,.pd-cof)::before{content:'';flex:0 0 31%}
+   .pd-card:is(.pd-more,.pd-cof) .pd-ph{height:33%}
+   .pd-card:is(.pd-more,.pd-cof) .pd-ph img{object-position:50% 48%}
+   .pd-card:is(.pd-more,.pd-cof) .pd-fx{display:none}
+   .pd-card:is(.pd-more,.pd-cof) .pd-sh{background:linear-gradient(180deg,rgba(var(--pd-c),0) 24%,rgb(var(--pd-c)) 32.8%)}
+   .pd-card:is(.pd-more,.pd-cof) .pd-sc{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 18px),transparent)}
+   .pd-card:is(.pd-more,.pd-cof) .pd-ct{margin-top:0;padding-top:12px;padding-bottom:18px}
    .pd-emo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:20%;font-size:6.5rem}
    .pd-sc{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
    .pd-sc::-webkit-scrollbar{display:none}
@@ -1053,7 +1061,11 @@
    .pd-tags .pd-mb svg{transition:transform .25s}
    .pd-card.pd-more .pd-mb svg{transform:rotate(180deg)}
    /* кофе: объём и добавки прямо в карточке (доплаты = COFFEE_ADDONS в bot/index.js) */
-   .pd-card.pd-cof .pd-sh{background:linear-gradient(180deg,rgba(var(--pd-c),0) 18%,rgba(var(--pd-c),.6) 32%,rgba(var(--pd-c),.93) 44%,rgb(var(--pd-c)) 54%)}
+   /* здесь выбор занимает почти всю карточку, поэтому фото сверху сразу и чуть ниже ростом */
+   .pd-card.pd-cof::before{flex-basis:24%}
+   .pd-card.pd-cof .pd-ph{height:27%}
+   .pd-card.pd-cof .pd-ph img{object-position:50% 47%}
+   .pd-card.pd-cof .pd-sh{background:linear-gradient(180deg,rgba(var(--pd-c),0) 19%,rgb(var(--pd-c)) 26.8%)}
    .pd-card.pd-cof .pd-desc{-webkit-line-clamp:2}
    .pd-cfh{margin:16px 0 8px;font:600 11px 'Nunito',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
    .pd-tags.pd-opt{margin-top:0}
@@ -1067,7 +1079,7 @@
    .pd-x2 h4:not(:first-child){margin-top:16px}
    .pd-chips{display:flex;flex-wrap:wrap;gap:6px}
    .pd-chips span{padding:5px 12px;border-radius:999px;background:rgba(236,159,26,.28);color:#FFE3AE;font-size:13px;font-weight:600}
-   .pd-x2 .pd-alg-note{margin-top:10px;font-size:12px;line-height:1.45;color:rgba(255,255,255,.55)}
+   .pd-x2 .pd-alg-note{margin-top:10px;font-size:12px;line-height:1.45;color:rgba(255,255,255,.85)}
    .pd-alg-note a{color:#F5C15A;font-weight:600;text-decoration:none;white-space:nowrap}
    .pd-foot{position:relative;z-index:1;flex-shrink:0;padding:12px 18px 18px}
    .pd-foot:empty{display:none}
@@ -1082,7 +1094,7 @@
    .pd-add:active{transform:scale(.98)}
    .pd-oos{height:56px;border-radius:999px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.75);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center}
    @media (max-width:419px){.pd-hd h2{font-size:25px}.pd-ct{padding:0 16px 4px}.pd-desc{font-size:14px}.pd-tags>span,.pd-tags>button{height:32px;padding:0 11px;font-size:12.5px}.pd-add{font-size:14px;padding:0 8px;height:50px}.pd-oos{height:50px}.pd-track{gap:16px}.pd-foot{padding:10px 12px 14px}.pd-step button{width:38px;height:38px;font-size:20px}.pd-step span{min-width:22px}.pd-row{gap:8px}}
-   @media (max-width:419px){.pd-card.pd-cof .pd-sh{background:linear-gradient(180deg,rgba(var(--pd-c),0) 6%,rgba(var(--pd-c),.75) 20%,rgba(var(--pd-c),.95) 30%,rgb(var(--pd-c)) 38%)}.pd-cof .pd-desc{-webkit-line-clamp:1}.pd-cfh{margin:12px 0 6px;font-size:10px}.pd-cof .pd-tags{gap:6px}.pd-cof .pd-tags>span,.pd-cof .pd-tags>button{height:30px;padding:0 10px;font-size:12px;gap:4px}.pd-tags>button small{font-size:10.5px}.pd-tags>button img{width:18px;height:18px;margin-left:-5px}.pd-tags>button .pd-em{font-size:13px;margin-left:-3px}.pd-cof .pd-hd h2{font-size:23px}}
+   @media (max-width:419px){.pd-cof .pd-desc{-webkit-line-clamp:1}.pd-cfh{margin:12px 0 6px;font-size:10px}.pd-cof .pd-tags{gap:6px}.pd-cof .pd-tags>span,.pd-cof .pd-tags>button{height:30px;padding:0 10px;font-size:12px;gap:4px}.pd-tags>button small{font-size:10.5px}.pd-tags>button img{width:18px;height:18px;margin-left:-5px}.pd-tags>button .pd-em{font-size:13px;margin-left:-3px}.pd-cof .pd-hd h2{font-size:23px}}
    @media (max-width:379px){.pd-add{font-size:13px;padding:0 6px}.pd-step button{width:34px;height:34px}.pd-step{gap:2px}.pd-row{gap:6px}.pd-foot{padding:10px 10px 12px}}
   </style>
   <div id="pdeck" role="dialog" aria-modal="true" aria-label="Карточки товаров">
@@ -3892,27 +3904,8 @@
       if (!(k in stockData)) return Infinity;
       return Math.max(0, stockData[k] - cart.reduce(function (s, i) { return s + (!_isM(i) && i.product_id === p.id ? i.quantity : 0); }, 0));
     }
-    // Аллергены: из поля allergens товара, а если его нет — по ключевым словам в составе
-    var PD_ALG = [
-      ['Глютен', /мук|пшени|ржан|овсян|ячмен|манк|тесто|печенье|бисквит|сухар/],
-      ['Молоко', /молок|сливк|сливочн|сыр|творог|сметан|кефир|йогурт|сгущ|маскарпоне|сулугуни|моцарел/],
-      ['Яйца', /яйц|яичн/],
-      ['Орехи', /орех|миндал|фундук|кешью|фисташ|пекан/],
-      ['Арахис', /арахис/],
-      ['Кунжут', /кунжут/],
-      ['Соя', /соя|соев/],
-      ['Рыба', /рыб|лосос|сёмг|семг|форел|тунец/],
-      ['Горчица', /горчиц/],
-      ['Сельдерей', /сельдер/]
-    ];
-    function _pdAllergens(p) {
-      if (Array.isArray(p.allergens)) return p.allergens;
-      var t = String(p.ingredients || '').toLowerCase().replace(/ё/g, 'е')
-        .replace(/(миндальн|кокосов|рисов|кукурузн)[а-я]*\s+мук[а-я]*/g, '$1');
-      return PD_ALG.filter(function (a) { return a[1].test(t); }).map(function (a) { return a[0]; });
-    }
     function _pdSlide(p) {
-      var img = productImages[p.id], n = p.nutrition || {}, al = _pdAllergens(p);
+      var img = productImages[p.id], n = p.nutrition || {}, al = Array.isArray(p.allergens) ? p.allergens : [];
       var w = p.sizes && p.sizes.length ? null : p.weight, cof = /^coffee-/.test(p.id) && _pd.src !== 'preorder';
       var opt = function (g, v, x, label, on, pic) {
         return '<button type="button"' + (on ? ' class="on"' : '') + ' data-action="pdCf" data-g="' + g + '" data-v="' + escHtml(v) + '" data-x="' + x + '">' + (pic || '') + escHtml(label) + (x ? ' <small>+' + x.toFixed(2) + '</small>' : '') + '</button>';
@@ -3932,8 +3925,9 @@
         + '<button type="button" class="pd-mb" data-action="pdMore" aria-expanded="false">Подробнее<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
       var more = (n.protein != null ? '<h4>Б · Ж · У на 100 г</h4><p>' + escHtml(n.protein + ' · ' + n.fat + ' · ' + n.carbs + ' г') + '</p>' : '')
         + (p.ingredients ? '<h4>Состав</h4><p>' + escHtml(p.ingredients) + '</p>' : '')
-        + '<h4>Аллергены</h4>' + (al.length ? '<div class="pd-chips">' + al.map(function (x) { return '<span>' + escHtml(x) + '</span>'; }).join('') + '</div>' : '<p>' + (p.ingredients || p.allergens ? 'Основных аллергенов в составе нет' : 'Состав этого товара уточните у нас') + '</p>')
-        + '<p class="pd-alg-note">Указано по основным ингредиентам. Если у вас аллергия, уточните у нас: <a href="tel:+375297222022">+375 (29) 722-20-22</a></p>';
+        // Список — только из поля allergens. По краткому составу не угадываем: в эклере яйца в составе не названы
+        + '<h4>Аллергены</h4>' + (al.length ? '<div class="pd-chips">' + al.map(function (x) { return '<span>' + escHtml(x) + '</span>'; }).join('') + '</div>' : '')
+        + '<p class="pd-alg-note">' + (al.length ? 'Если' : p.ingredients ? 'Состав указан кратко. Если' : 'Состав пока не указан. Если') + ' у вас аллергия, уточните у нас до заказа: <a href="tel:+375297222022">+375 (29) 722-20-22</a></p>';
       var pic = img ? '<img src="' + escHtml(img) + '" alt="" decoding="async">' : '';
       return '<article class="pd-card' + (cof ? ' pd-cof' : '') + '" data-id="' + escHtml(p.id) + '">'
         + _pdFavBtn(p.id)
@@ -3963,9 +3957,10 @@
     function pdMore(el) {
       var card = el.closest('.pd-card'); if (!card) return;
       var on = card.classList.toggle('pd-more'); el.setAttribute('aria-expanded', on);
-      var sc = card.querySelector('.pd-sc');
-      if (on) setTimeout(function () { sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' }); }, 30);
-      else sc.scrollTo({ top: 0, behavior: 'smooth' });
+      var sc = card.querySelector('.pd-sc'), x2 = card.querySelector('.pd-x2');
+      sc.scrollTop = 0;
+      // у кофе и длинных описаний состав открывается ниже края — подводим к нему
+      if (on) setTimeout(function () { if (x2.offsetTop > sc.clientHeight - 90) sc.scrollTo({ top: x2.offsetTop - 80, behavior: 'smooth' }); }, 30);
     }
     // цена на фото и низ карточки (кол-во, «В корзину») — перерисовываем при каждом изменении
     function _pdFoot(id) {
@@ -5374,6 +5369,7 @@
       var tgName = '';
       try { tgName = (Telegram.WebApp.initDataUnsafe.user || {}).first_name || ''; } catch (e) {}
       document.getElementById('checkout-name').value = c.name || tgName || '';
+      if (!c.phone && _perks && _perks.phone) c.phone = _niceBy(_perks.phone); // подтверждён в Telegram, но с этого телефона ещё не заказывали
       if (c.phone) document.getElementById('checkout-phone').value = c.phone;
       if (_perkPhoneBad()) { c.phone = _niceBy(_perks.phone); document.getElementById('checkout-phone').value = c.phone; }
       var canTg = !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.requestContact && Telegram.WebApp.isVersionAtLeast && Telegram.WebApp.isVersionAtLeast('6.9'));
@@ -7645,7 +7641,12 @@
                 _perksSync(true);
                 return false;
             }
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            if (!res.ok) {
+                const d = await res.json().catch(() => ({}));
+                console.error('Заказ не принят: HTTP', res.status);
+                showToast(d.message || (res.status === 429 ? 'Слишком много попыток. Подождите минуту и повторите' : 'Заказ не принят. Попробуйте ещё раз или позвоните нам'), '⚠️');
+                return false;
+            }
             // Настоящий номер заказа (как в CRM) — для чека и QR
             const data = await res.json().catch(() => ({}));
             _setTry({ sig: '', id: '' });
@@ -7653,7 +7654,7 @@
             return data && data.orderNum ? String(data.orderNum) : true;
         } catch (error) {
             console.error('Ошибка отправки заказа:', error);
-            showToast('Ошибка связи. Заказ не принят, попробуйте ещё раз.', '⚠️');
+            showToast('Связь прервалась. Проверьте интернет и повторите: заказ не задвоится', '⚠️');
             return false;
         }
     }

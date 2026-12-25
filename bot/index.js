@@ -84,6 +84,12 @@ const pgPool = config.DATABASE_URL
   ? new Pool({ connectionString: config.DATABASE_URL, ssl: pgSsl, max: 20, idleTimeoutMillis: 120000, connectionTimeoutMillis: 5000, keepAlive: true })
   : null;
 
+// Обрыв связи с базой не должен ронять сервер: пул сам откроет новое соединение
+if (pgPool) {
+  pgPool.on('error', e => console.error('[db] соединение прервано:', e.message));
+  pgPool.on('connect', c => c.on('error', () => {}));
+}
+
 // Bot Арх #3: storage adapter — pluggable key-value store; swap backend by replacing this object
 const storageAdapter = (() => {
   const _store = new Map();
@@ -125,7 +131,7 @@ const storageAdapter = (() => {
     async init() {
       if (!pgPool) {
         console.warn('[storage] PostgreSQL not configured — state in memory only (lost on restart)');
-        return;
+        return true;
       }
       try {
         await pgPool.query(`
@@ -141,7 +147,8 @@ const storageAdapter = (() => {
         const res = await pgPool.query('SELECT key, value FROM bot_state');
         res.rows.forEach(row => _store.set(row.key, row.value));
         console.log(`[storage] loaded ${_store.size} keys from PostgreSQL`);
-      } catch(e) { console.error('[storage] load:', e.message); }
+        return true;
+      } catch(e) { console.error('[storage] load:', e.message); return false; }
     }
   };
 })();
@@ -149,8 +156,14 @@ const storageAdapter = (() => {
 // Периодическая очистка устаревших эфемерных ключей bot_state (раз в 6 часов).
 setInterval(() => { storageAdapter.prune(); }, 6 * 60 * 60 * 1000);
 
+// Пока состояние не загружено, заказы не принимаем: сервер ещё не знает ни прошлых заказов, ни номеров клиентов
+let stateReady = false;
 async function initDB() {
-  await storageAdapter.init();
+  while (!await storageAdapter.init()) {
+    console.error('[storage] база недоступна, повтор через 3 с');
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  stateReady = true;
   storageAdapter.prune();
   if (!pgPool) return;
   try {
@@ -795,7 +808,7 @@ async function placeOrder(body) {
     setProp(`client_id_${orderNum}`, clientId);
 
     // Запомнить для happy hour уведомлений.
-    rememberClient(clientId);
+    rememberClient(clientId).catch(e => console.error('known_clients:', e.message));
 
     // «Живое» сообщение заказа: бот создаёт его, CRM дальше редактирует на месте
     // при каждом статусе (id сохраняем в "Order"."crmMessageId").
@@ -845,8 +858,7 @@ async function handleCallback(cb) {
   // ── Отписка / подписка на рассылку счастливого часа ───────────────────────
   if (action === 'hhoff' || action === 'hhon') {
     const id = String(cb.from && cb.from.id || '');
-    const set = hhOptout();
-    if (id) { if (action === 'hhoff') set.add(id); else set.delete(id); setProp('hh_optout', JSON.stringify([...set].slice(-10000))); }
+    if (id) await setOptout(id, action === 'hhoff');
     await tg('answerCallbackQuery', {
       callback_query_id: String(cb.id), show_alert: false,
       text: action === 'hhoff' ? 'Готово, акции больше не пришлём. Уведомления о заказах приходят как обычно.' : 'Снова будем присылать акции'
@@ -999,6 +1011,7 @@ const VALID_ORDER_TYPES = new Set(['Заказ', 'Предзаказ', 'Дост
 const PHONE_RE = /^\+?[\d\s\-()]{7,20}$/;
 
 app.post('/order', orderLimiter, async (req, res) => {
+  if (!stateReady) return res.status(503).json({ ok: false, error: 'starting', message: 'Заказы сейчас не принимаются. Повторите через минуту' });
   let body = req.body;
   if (typeof body === 'string') {
     try { body = JSON.parse(body); } catch(e) {
@@ -1013,6 +1026,9 @@ app.post('/order', orderLimiter, async (req, res) => {
   const type  = String(body.type  || '').trim();
   body.address = String(body.address || '').trim().slice(0, 300);
   body.note    = String(body.note    || '').trim().slice(0, 500);
+  body.time    = String(body.time    || '').trim().slice(0, 60);
+  body.phone   = phone;
+  body.name    = name;
 
   body.promo = promoCode(body.promo);
   for (const k of ['bonusCents', 'perkOff']) {
@@ -1022,11 +1038,11 @@ app.post('/order', orderLimiter, async (req, res) => {
 
   if (!phone || !PHONE_RE.test(phone)) {
     console.warn('/order rejected: missing or invalid phone (****' + String(phone).slice(-4) + ')');
-    return res.status(400).json({ ok: false, error: 'invalid_phone' });
+    return res.status(400).json({ ok: false, error: 'invalid_phone', message: 'Проверьте номер телефона' });
   }
   if (!name) {
     console.warn('/order rejected: missing name');
-    return res.status(400).json({ ok: false, error: 'missing_name' });
+    return res.status(400).json({ ok: false, error: 'missing_name', message: 'Укажите имя' });
   }
   if (!VALID_ORDER_TYPES.has(type)) {
     console.warn('/order rejected: invalid type', JSON.stringify(type));
@@ -1153,22 +1169,22 @@ app.post('/api/orders/history', stockLimiter, async (req, res) => {
 // Клиент — только из верифицированного initData. Без поля on — просто вернуть состояние.
 // Включение добавляет клиента в known_clients: рассылка идёт только по этому списку.
 // Отписка — тот же список bot_state.hh_optout, что и у кнопки «Не присылать акции» в рассылке.
-app.post('/api/notify', hhLimiter, (req, res) => {
+app.post('/api/notify', hhLimiter, async (req, res) => {
   const tgUser = verifyTgInitData(req.body?.tgInitData || '', BOT_TOKEN, ORDER_STATUS_INIT_DATA_MAX_AGE_SEC);
   if (!tgUser || !tgUser.id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
   const id = String(tgUser.id);
   if (!/^\d{5,}$/.test(id)) return res.status(400).json({ ok: false, error: 'bad id' });
-  const set = hhOptout();
   const on = req.body?.on;
-  if (on === true || on === false) {
-    if (on) { set.delete(id); rememberClient(id); } else set.add(id);
-    setProp('hh_optout', JSON.stringify([...set].slice(-10000)));
+  try {
+    if (on === true) await rememberClient(id);
+    if (on === true || on === false) await setOptout(id, !on);
+    // Рассылка идёт только тем, кто есть в known_clients (делал заказ или включил здесь)
+    const [known, off] = [await readList('known_clients'), await readList('hh_optout')];
+    res.json({ ok: true, on: known.includes(id) && !off.includes(id) });
+  } catch(e) {
+    console.error('/api/notify:', e.message);
+    res.status(503).json({ ok: false, error: 'db_unavailable' });
   }
-  // Рассылка идёт только тем, кто есть в known_clients (делал заказ или включил здесь)
-  let known = [];
-  try { known = JSON.parse(getProp('known_clients') || '[]'); } catch(e) {}
-  const isKnown = Array.isArray(known) && known.map(String).includes(id);
-  res.json({ ok: true, on: isKnown && !set.has(id) });
 });
 
 // Клиент поделился номером: запоминаем его, если подпись верна и номер принадлежит ему самому.
@@ -1424,22 +1440,49 @@ function hhKeyboard(subscribed) {
   return { inline_keyboard: rows };
 }
 // Получатели рассылки счастливого часа.
-// Лимит MAX_KNOWN_CLIENTS: без него массив растёт бесконечно — каждый
-// getProp/setProp (де)сериализует сотни КБ JSON и блокирует event loop.
-const MAX_KNOWN_CLIENTS = 5000;
-function rememberClient(clientId) {
-  let clients = [];
-  try { clients = JSON.parse(getProp('known_clients') || '[]'); } catch(e) {}
-  if (!Array.isArray(clients)) clients = [];
-  if (!clients.includes(clientId) && /^\d{5,}$/.test(String(clientId))) {
-    clients.push(clientId);
-    if (clients.length > MAX_KNOWN_CLIENTS) clients = clients.slice(-MAX_KNOWN_CLIENTS);
-    setProp('known_clients', JSON.stringify(clients));
+// Списки читаем и меняем прямо в базе, под блокировкой: копия в памяти затирала чужие записи,
+// когда база была недоступна при запуске или при выкладке работали сразу два сервера.
+const parseList = (v) => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch(e) { return []; } };
+async function readList(key) {
+  if (!pgPool) return parseList(getProp(key));
+  const { rows } = await pgPool.query('SELECT value FROM bot_state WHERE key = $1', [key]);
+  return parseList(rows[0]?.value);
+}
+// Добавляет id в список или убирает его; max — сколько последних записей хранить
+async function changeList(key, id, add, max) {
+  const next = (list) => (add ? [...list, id].slice(-max) : list.filter(x => x !== id));
+  if (!pgPool) {
+    const list = parseList(getProp(key));
+    if (list.includes(id) !== add) setProp(key, JSON.stringify(next(list)));
+    return;
   }
+  const db = await pgPool.connect();
+  try {
+    await db.query('BEGIN');
+    await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [key]);
+    const list = parseList((await db.query('SELECT value FROM bot_state WHERE key = $1', [key])).rows[0]?.value);
+    if (list.includes(id) !== add) {
+      await db.query(
+        'INSERT INTO bot_state (key, value, updated_at) VALUES ($1, $2, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()',
+        [key, JSON.stringify(next(list))]
+      );
+    }
+    await db.query('COMMIT');
+  } catch(e) { await db.query('ROLLBACK').catch(() => {}); throw e; }
+  finally { db.release(); }
 }
-function hhOptout() {
-  try { const a = JSON.parse(getProp('hh_optout') || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); } catch(e) { return new Set(); }
+const MAX_KNOWN_CLIENTS = 5000;
+async function rememberClient(clientId) {
+  if (/^\d{5,}$/.test(String(clientId))) await changeList('known_clients', String(clientId), true, MAX_KNOWN_CLIENTS);
 }
+const setOptout = (id, off) => changeList('hh_optout', id, off, 10000);
+
+// Ошибка в самом запросе (битый JSON, слишком большой): отвечаем без внутренних подробностей
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  console.error('request error:', req.path, err.message);
+  res.status(err.status || 500).json({ ok: false, error: 'bad_request' });
+});
 // ─── Запуск ───────────────────────────────────────────────────────────────────
 validateConfig();
 
