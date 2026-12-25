@@ -261,7 +261,8 @@ async function syncCatalogToWarehouse() {
       ADD COLUMN IF NOT EXISTS "isNew" BOOLEAN NOT NULL DEFAULT false,
       ADD COLUMN IF NOT EXISTS "isBestSeller" BOOLEAN NOT NULL DEFAULT false,
       ADD COLUMN IF NOT EXISTS "appKey" TEXT,
-      ADD COLUMN IF NOT EXISTS "sizeOf" INT`);
+      ADD COLUMN IF NOT EXISTS "sizeOf" INT,
+      ADD COLUMN IF NOT EXISTS paused BOOLEAN NOT NULL DEFAULT false`);
     // Способ оплаты заказа — CRM показывает его курьеру и в «живом» сообщении.
     try { await pgPool.query(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "paymentMethod" TEXT`); }
     catch (e) { console.error('Order.paymentMethod column:', e.message); }
@@ -300,9 +301,10 @@ const sizeKey = (s) => String(s || '').toLowerCase().replace(/\s+/g, '').replace
 function toProduct(r, key, own) {
   const base = CATALOG_BY_KEY.get(key);
   if (own && own.length) {
-    const sizes = [{ size: r.weight, price: r.price, id: r.id, stock: r.stock, main: true },
-      ...own.map(o => ({ size: o.weight, price: o.price, id: o.id, stock: o.stock }))].sort((a, b) => a.price - b.price);
-    return { ...r, key: base ? key : null, category: APP_CATEGORIES.get(nameKey(r.category)), sizes };
+    // «Временно не продаём» стоит у каждой карточки своё: остальные размеры продаются дальше
+    const sizes = [r, ...own].filter(o => !o.paused).map(o => ({ size: o.weight, price: o.price, id: o.id, stock: o.stock, ...(o === r && { main: true }) }))
+      .sort((a, b) => a.price - b.price);
+    return { ...r, price: r.paused && sizes.length ? sizes[0].price : r.price, paused: !sizes.length, key: base ? key : null, category: APP_CATEGORIES.get(nameKey(r.category)), sizes };
   }
   // Цена из дашборда относится к размеру, который раньше стоил столько же, сколько сам товар
   const sizes = base && SIZE_PRICES[key]
@@ -315,7 +317,7 @@ async function loadProducts() {
   if (!pgPool) return CATALOG.map(p => toProduct({ ...p, id: null, stock: 0, weight: '', image: '' }, nameKey(p.name)));
   // Загруженное фото — мегабайты base64: здесь только его отпечаток, само фото отдаёт /api/product-photo
   const { rows } = await pgPool.query(
-    `SELECT id, name, stock, price::float8 AS price, category, weight, "isNew", "isBestSeller", "appKey", "sizeOf",
+    `SELECT id, name, stock, price::float8 AS price, category, weight, "isNew", "isBestSeller", "appKey", "sizeOf", paused,
             CASE WHEN image LIKE 'data:%' THEN 'data:' || CASE WHEN "appKey" IS NULL THEN md5(image) ELSE '' END ELSE image END AS image
      FROM "Product" ORDER BY id`);
   const taken = new Set(rows.map(r => r.appKey).filter(Boolean)), names = new Set();
@@ -327,7 +329,7 @@ async function loadProducts() {
     let key = appKey;
     if (!key && CATALOG_BY_KEY.has(name) && !taken.has(name)) { key = name; taken.add(name); }
     const p = toProduct(r, key, own.get(r.id));
-    if (!p.category || !(p.price > 0) || !name || names.has(name)) continue;
+    if (p.paused || !p.category || !(p.price > 0) || !name || names.has(name)) continue;
     names.add(name);
     out.push(p);
   }
@@ -680,6 +682,8 @@ function priceOrder(body, isPreorder, products) {
     if (!name || !Number.isFinite(qty) || qty <= 0 || qty > 500) continue;
     const product = byName.get(nameKey(name));
     if (!product) { missing.push(name.slice(0, 100)); continue; }
+    // Выбранный размер сняли с продажи: молча подменять его другим нельзя
+    if (i.selected_size && product.sizes && product.sizes.some(s => s.id) && !findSize(product, i.selected_size)) { missing.push(`${product.name} (${String(i.selected_size).slice(0, 30)})`); continue; }
     const price = priceItem(product, i);
     const unit = hhActive && hhEligible(product) ? Math.round(price * hhFactor * 100) / 100 : price;
     goods += Math.round(unit * 100) * qty;
@@ -777,7 +781,7 @@ async function placeOrder(body) {
 
   const clientId = resolveClientId(body);
   const priced = priceOrder(body, isPreorder, await loadProducts());
-  if (priced.missing.length) throw new OrderRefused(`«${priced.missing[0]}» больше не продаём. Уберите из корзины`);
+  if (priced.missing.length) throw new OrderRefused(`«${priced.missing[0]}» сейчас не продаём. Уберите из корзины`);
   if (!priced.lines.length) return { ok: false, error: 'empty_order' };
   // goodsCents — сумма товаров на экране клиента. Приложение, открытое до обновления, присылает только итог
   // и новых цен само не получит — просим открыть его заново.
