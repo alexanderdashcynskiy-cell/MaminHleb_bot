@@ -164,6 +164,7 @@
     }
     .cat-pill.active .cat-pill-shimmer { animation: cat-shimmer 3s ease-in-out infinite; }
     .cat-pill.active .cat-pill-glow    { animation: cat-glow-drift 4s ease-in-out infinite; }
+    .cat-pic { display: inline-block; width: 1.5em; height: 1.5em; background: center/contain no-repeat; vertical-align: middle; }
     .cat-icon-wrap { position: relative; z-index: 10; }
     .cat-icon-wrap.pop { animation: cat-icon-pop 0.5s ease-out; }
     .cat-inner-border { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.3); pointer-events: none; z-index: 3; }
@@ -432,7 +433,7 @@
 
     <!-- Happy Hour Banner -->
     <div id="happy-hour-banner" style="display:none;margin:16px 32px 0;background:linear-gradient(90deg,#E05252,#f08080);border-radius:14px;padding:10px 16px;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(224,82,82,0.3);">
-     <span style="font-size:22px;">🔥</span>
+     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex:none"><path d="M12 3q1 4 4 6.500t3 5.500a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.500-3-1.500-5q0-2 2.500-4"/></svg>
      <div style="flex:1;">
       <div style="font-weight:800;color:#fff;font-size:14px;">Счастливый час! Скидка 30%</div>
       <div style="font-size:12px;color:rgba(255,255,255,0.85);">На всю выпечку — осталось <span id="hh-timer">—</span></div>
@@ -822,7 +823,7 @@
        <div class="mc-row co-card">
         <div class="mc-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.6 6.5-11.5a6.5 6.5 0 10-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg></div>
         <div style="flex:1;min-width:0;"><span class="mc-a">ул. Ленина, 74</span><span class="mc-b">Самовывоз утром · оплата в пекарне</span></div>
-        <button type="button" class="co-lnk" data-action="openReceiptRoute">Маршрут ↗</button>
+        <button type="button" class="co-lnk" data-action="openReceiptRoute">Маршрут <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
        </div>
        <div class="co-two">
        <label class="co-pick"><span class="co-lbl">Дата</span><span class="co-in mc-num"><span id="preorder-date-display" style="color:#CDBFAE;">Выберите</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7d6a57" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><input type="date" id="preorder-date" required></label>
@@ -836,7 +837,7 @@
        <div class="mc-row co-card">
         <div class="mc-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.6 6.5-11.5a6.5 6.5 0 10-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg></div>
         <div style="flex:1;min-width:0;"><span class="mc-a">ул. Ленина, 74</span><span class="mc-b">Витебск · сегодня до <span class="js-close">20:00</span></span></div>
-        <button type="button" class="co-lnk" data-action="openReceiptRoute">Маршрут ↗</button>
+        <button type="button" class="co-lnk" data-action="openReceiptRoute">Маршрут <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
        </div>
        <span class="co-h">Когда заберёте</span>
        <div class="co-chips mc-num" id="co-times"></div>
@@ -1004,7 +1005,7 @@
      </div>
      <!-- Состояние "нет в наличии" — показывается вместо кнопки -->
      <div id="detail-oos-wrap" style="display:none;width:100%;background:rgba(0,0,0,0.05);border-radius:50px;padding:16px 24px;align-items:center;justify-content:space-between;">
-      <span style="font-size:14px;font-weight:700;color:#aaa;font-family:'Nunito',sans-serif;pointer-events:none;">Товар закончился 🔥</span>
+      <span style="font-size:14px;font-weight:700;color:#aaa;font-family:'Nunito',sans-serif;pointer-events:none;">Товар закончился</span>
       <span id="detail-oos-price" style="font-size:17px;font-weight:700;color:#aaa;font-family:'Nunito',sans-serif;pointer-events:none;"></span>
      </div>
     </div>
@@ -1043,6 +1044,7 @@
    .pd-card:is(.pd-more,.pd-cof) .pd-sc{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 18px),transparent)}
    .pd-card:is(.pd-more,.pd-cof) .pd-ct{margin-top:0;padding-top:12px;padding-bottom:18px}
    .pd-emo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:20%;font-size:6.5rem}
+   .pd-cof .pd-emo{font-size:4.6rem}
    .pd-sc{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
    .pd-sc::-webkit-scrollbar{display:none}
    .pd-ct{margin-top:auto;padding:0 22px 4px}
@@ -1071,7 +1073,6 @@
    .pd-tags.pd-opt{margin-top:0}
    .pd-tags>button small{font-size:11.5px;font-weight:600;opacity:.65}
    .pd-tags>button img{width:22px;height:22px;border-radius:50%;object-fit:cover;margin-left:-7px}
-   .pd-tags>button .pd-em{font-size:16px;margin-left:-5px}
    .pd-x2{display:none;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.16)}
    .pd-card.pd-more .pd-x2{display:block;animation:pdFade .3s ease-out}
    .pd-x2 h4{margin:0 0 6px;font:700 13px 'Nunito',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6)}
@@ -1138,11 +1139,11 @@
   <!-- Floating Cart Panel -->
   <div id="floating-cart" style="position:fixed;top:0;right:0;bottom:0;width:min(320px,100vw);background:#fff;z-index:50;box-shadow:-4px 0 32px rgba(0,0,0,0.18);transform:translateX(100%);transition:transform 0.3s ease;display:flex;flex-direction:column;">
    <div class="flex items-center justify-between p-4 border-b border-beige bg-gradient-to-r from-gold/5 to-caramel/5 flex-shrink-0">
-    <h3 class="font-bold text-coffee flex items-center gap-3">🛒 Корзина <span id="float-cart-count" class="bg-red-500 text-white text-xs px-2.5 py-1 rounded-full font-bold">0</span></h3>
+    <h3 class="font-bold text-coffee flex items-center gap-3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex:none"><path d="m5 11 4-7M19 11l-4-7M2 11h20M3.500 11l1.600 7.400a2 2 0 0 0 2 1.600h9.800a2 2 0 0 0 2-1.600l1.700-7.400M9 11l1 9M15 11l-1 9M4.500 15.500h15"/></svg>Корзина <span id="float-cart-count" class="bg-red-500 text-white text-xs px-2.5 py-1 rounded-full font-bold">0</span></h3>
     <button data-action="toggleFloatingCart" class="text-coffee/50 hover:text-coffee text-xl">✕</button>
    </div>
    <div id="float-cart-items" class="flex-1 space-y-1 p-3 overflow-y-auto"></div>
-   <div id="float-cart-empty" style="display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;"><span class="text-4xl mb-2">🥐</span><p class="text-caramel text-xs font-semibold">Корзина пуста</p><p class="text-xs text-coffee/50 mt-1">Добавьте товары!</p></div>
+   <div id="float-cart-empty" style="display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;"><span class="text-4xl mb-2"><span class="cat-pic" style="background-image:url(/images/cat/bread.webp)"></span></span><p class="text-caramel text-xs font-semibold">Корзина пуста</p><p class="text-xs text-coffee/50 mt-1">Добавьте товары!</p></div>
    <div class="border-t border-beige p-4 bg-gradient-to-br from-gold/10 to-caramel/10 flex-shrink-0">
     <div class="flex justify-between items-center mb-3"><span class="font-bold text-coffee">Итого:</span><span class="text-xl font-bold text-gold" id="float-cart-total">0.00</span></div>
     <button data-action="goToCart" class="w-full bg-gradient-to-r from-gold to-caramel text-white font-bold py-2 rounded-xl hover:shadow-lg transition-all">Оформить →</button>
@@ -2293,8 +2294,7 @@
    .cf-seg button.on small{color:#fff}
    .cf-syr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
    .cf-syr button{position:relative;border:1.5px solid transparent;border-radius:20px;background:#FFFBF6;box-shadow:0 4px 14px rgba(45,21,5,.07);padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Nunito',sans-serif;transition:border-color .15s,background .15s}
-   .cf-syr img,.cf-syr .cf-em{width:100%;height:58px;object-fit:contain}
-   .cf-syr .cf-em{display:flex;align-items:center;justify-content:center;font-size:40px}
+   .cf-syr img{width:100%;height:58px;object-fit:contain}
    .cf-syr b{font:700 14px/1.15 'Playfair Display',serif;color:#22150b;margin-top:6px;text-align:center}
    .cf-syr small{font-size:12px;font-weight:600;color:#C98A16;margin-top:2px}
    .cf-syr button.on{border-color:#EC9F1A;background:#FFF4E2}
@@ -2351,7 +2351,7 @@
       <div class="cf-syr">
        <button type="button" data-group="syrup" data-value="сироп ваниль" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп ваниль" data-arg3="0.5"><img src="/images/syrup-vanilla.webp" alt=""><b>Ваниль</b><small>+0.50</small></button>
        <button type="button" data-group="syrup" data-value="сироп карамель" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп карамель" data-arg3="0.5"><img src="/images/syrup-caramel.webp" alt=""><b>Карамель</b><small>+0.50</small></button>
-       <button type="button" data-group="syrup" data-value="сироп лесной орех" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп лесной орех" data-arg3="0.5"><span class="cf-em" aria-hidden="true">🌰</span><b>Лесной орех</b><small>+0.50</small></button>
+       <button type="button" data-group="syrup" data-value="сироп лесной орех" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп лесной орех" data-arg3="0.5"><img src="/images/syrup-hazelnut.svg" alt=""><b>Лесной орех</b><small>+0.50</small></button>
        <button type="button" data-group="syrup" data-value="сироп кокос" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп кокос" data-arg3="0.5"><img src="/images/syrup-coconut.webp" alt=""><b>Кокос</b><small>+0.50</small></button>
       </div>
 
@@ -2427,7 +2427,7 @@
     // Поведение управляется data-атрибутами:
     //   data-fb="hide"      → скрыть картинку
     //   data-fb="avatar"    → скрыть и показать #user-avatar-fallback
-    //   data-fb-html="..."  → заменить родителя указанным HTML (эмодзи-заглушка)
+    //   data-fb-html="..."  → заменить родителя указанным HTML (рисунок раздела)
     document.addEventListener('error', function (e) {
       var el = e.target;
       if (!el || el.tagName !== 'IMG') return;
@@ -2492,47 +2492,47 @@
 
     // ── Products ───────────────────────────────────────────────────────────────
     const products = [
-      { id: 'new-croissant', name: 'Круассан Французский', price: 3.50, category: 'pastries', image: '🥐', description: 'Нежный французский круассан с масляными слоями.', weight: '85g', bestseller: true, isNew: true, details: 'Классический круассан традиционной французской пекарни', ingredients: 'Мука, масло сливочное, молоко, дрожжи, соль', nutrition: { calories: 350, protein: 8, fat: 18, carbs: 42 } },
-      { id: 'new-donut', name: 'Пончик Глазированный', price: 2.20, category: 'desserts', image: '🍩', description: 'Мягкий пончик в сахарной глазури.', weight: '70g', isNew: true, details: 'Воздушный пончик с нежной начинкой', ingredients: 'Мука, яйцо, молоко, сахар, какао', nutrition: { calories: 280, protein: 4, fat: 12, carbs: 38 } },
-      { id: 'new-macaron', name: 'Макарон Малина', price: 4.50, category: 'desserts', image: '🍮', description: 'Нежный французский макарон с малиновым вкусом.', weight: '25g', isNew: true, bestseller: true, details: 'Деликатный макарон с ганашем', ingredients: 'Миндальная мука, сахар, какао, малина', nutrition: { calories: 120, protein: 3, fat: 6, carbs: 15 } },
-      { id: 'bread-bagette', name: 'Багет Французский', price: 2.95, category: 'bread', image: '🥖', description: 'Хрустящий французский хлеб с золотистой корочкой.', sizes: [{ size: '180g', price: 2.95 }, { size: '360g', price: 5.50 }], bestseller: true, details: 'Классический багет с хрустящей корочкой', ingredients: 'Мука высшего сорта, вода, дрожжи, соль', nutrition: { calories: 265, protein: 9, fat: 1, carbs: 54 } },
-      { id: 'bread-black', name: 'Хлеб Чёрный', price: 2.10, category: 'bread', image: '🍞', description: 'Ржаной хлеб с тмином и семечками.', weight: '350g', bestseller: true, details: 'Традиционный ржаной хлеб с полезными семечками', ingredients: 'Ржаная мука, пшеничная мука, тмин, семечки', nutrition: { calories: 230, protein: 8, fat: 2, carbs: 46 } },
-      { id: 'bread-white', name: 'Хлеб Пшеничный', price: 1.80, category: 'bread', image: '🥕', description: 'Мягкий белый пшеничный хлеб.', weight: '400g', details: 'Нежный белый хлеб для всей семьи', ingredients: 'Пшеничная мука, молоко, дрожжи, сахар', nutrition: { calories: 240, protein: 8, fat: 1, carbs: 48 } },
-      { id: 'bread-whole', name: 'Хлеб Цельнозерновой', price: 3.20, category: 'bread', image: '🌾', description: 'Полезный хлеб из цельного зерна.', weight: '300g', bestseller: true, details: 'Питательный хлеб из смеси цельного зерна', ingredients: 'Смесь цельного зерна, мука, вода, дрожжи', nutrition: { calories: 220, protein: 12, fat: 3, carbs: 42 } },
-      { id: 'pie-berry', name: 'Пирог с Ягодами', price: 9.50, category: 'pies', image: '🍓', description: 'Ароматный домашний пирог с ягодной начинкой.', weight: '400g', bestseller: true, details: 'Воздушный пирог с сладкой ягодной начинкой', ingredients: 'Мука, яйцо, молоко, ягоды, сахар, масло', nutrition: { calories: 280, protein: 5, fat: 12, carbs: 38 } },
-      { id: 'pie-chicken', name: 'Пирог с Курицей', price: 19.20, category: 'pies', image: '🍗', description: 'Сочный пирог с нежной куриной начинкой.', sizes: [{ size: '500g', price: 10.60 }, { size: '1 кг', price: 19.20 }], bestseller: true, details: 'Полноценное блюдо в виде пирога', ingredients: 'Мука, курица, картофель, сметана, специи', nutrition: { calories: 320, protein: 22, fat: 14, carbs: 32 } },
-      { id: 'pie-apple', name: 'Пирог Яблочный', price: 8.30, category: 'pies', image: '🍎', description: 'Классический яблочный пирог с корицей.', weight: '450g', bestseller: true, details: 'Ароматный пирог с экологичными яблоками', ingredients: 'Мука, яблоки, сахар, масло, корица', nutrition: { calories: 240, protein: 4, fat: 8, carbs: 38 } },
-      { id: 'pie-fish', name: 'Пирог Рыбный', price: 16.50, category: 'pies', image: '🐟', description: 'Пирог с нежной рыбной начинкой и сливочным соусом.', weight: '600g', details: 'Деликатное блюдо для праздничного стола', ingredients: 'Мука, лосось, картофель, сливки, укроп', nutrition: { calories: 350, protein: 28, fat: 18, carbs: 28 } },
-      { id: 'cake-oreo', name: 'Торт Орео', price: 73.00, category: 'cakes', image: '🍰', description: 'Торт с печеньем Орео и сливочным кремом.', sizes: [{ size: '0,6 кг', price: 35.00 }, { size: '1,2 кг', price: 73.00 }], bestseller: true, details: 'Изысканный торт для особых случаев', ingredients: 'Печенье Орео, масло, сливочный сыр, сахар', nutrition: { calories: 420, protein: 6, fat: 22, carbs: 52 } },
-      { id: 'cake-milk', name: 'Торт Молочный', price: 35.00, category: 'cakes', image: '🎂', description: 'Нежный молочный торт с воздушным кремом.', sizes: [{ size: '0,6 кг', price: 35.00 }], bestseller: true, details: 'Легкий и нежный торт для всей семьи', ingredients: 'Молоко, яйцо, мука, сахар, ваниль', nutrition: { calories: 310, protein: 7, fat: 14, carbs: 41 } },
-      { id: 'cake-chocolate', name: 'Торт Шоколадный', price: 52.00, category: 'cakes', image: '🍫', description: 'Роскошный шоколадный торт для любителей какао.', sizes: [{ size: '0,8 кг', price: 52.00 }], bestseller: true, details: 'Интенсивный шоколадный вкус в каждом слое', ingredients: 'Какао высокого качества, масло, яйцо, мука', nutrition: { calories: 380, protein: 8, fat: 20, carbs: 46 } },
-      { id: 'cake-berry', name: 'Торт Ягодный', price: 58.00, category: 'cakes', image: '🫐', description: 'Свежий торт с ягодами и сливочным кремом.', sizes: [{ size: '0,7 кг', price: 58.00 }], bestseller: true, details: 'Летний торт с экологичными ягодами', ingredients: 'Ягоды, сливочный сыр, мука, сахар, желатин', nutrition: { calories: 280, protein: 5, fat: 12, carbs: 38 } },
-      { id: 'pastry-cheese', name: 'Перепечи с Сыром', price: 2.50, category: 'pastries', image: '🧀', description: 'Традиционная открытая выпечка, которая быстро становится хитом. Тонкое бездрожжевое тесто отлично держит форму, а внутри — море горячего расплавленного сыра и нежных сливок. Идеально для быстрого и сытного перекуса от пекарни «Alexandroff bakery»!', weight: '75g', bestseller: true, details: 'Традиционная открытая выпечка, которая быстро становится хитом. Тонкое бездрожжевое тесто отлично держит форму, а внутри — море горячего расплавленного сыра и нежных сливок. Идеально для быстрого и сытного перекуса от пекарни «Alexandroff bakery»!', ingredients: 'Основа: мука пшеничная в/с, мука ржаная обдирная, вода питьевая, масло сливочное 82.5%, яйцо куриное, соль. Начинка: сыр полутвердый (или сулугуни), свежие сливки 20%, яйцо куриное, соль.', nutrition: { calories: 280, protein: 12, fat: 16, carbs: 24 } },
-      { id: 'pastry-sausage', name: 'Сосиска в Тесте', price: 1.85, category: 'pastries', image: '🌭', description: 'Классическая сосиска, завёрнутая в хрустящее тесто.', weight: '100g', bestseller: true, details: 'Любимая закуска детей и взрослых', ingredients: 'Сосиска, мука, дрожжи, молоко', nutrition: { calories: 290, protein: 14, fat: 18, carbs: 22 } },
-      { id: 'pastry-khachapuri', name: 'Хачапури', price: 2.10, category: 'pastries', image: '🧆', description: 'Грузинская лепешка с расплавленным сыром.', weight: '90g', bestseller: true, details: 'Аутентичное блюдо грузинской кухни', ingredients: 'Мука, сыр сулугуни, творог, масло', nutrition: { calories: 250, protein: 11, fat: 14, carbs: 23 } },
-      { id: 'piroshki-meat', name: 'Пирожок с Мясом', price: 1.75, category: 'pastries', image: '🥩', description: 'Пирожок с сочной мясной начинкой.', weight: '90g', bestseller: true, details: 'Классический русский пирожок', ingredients: 'Мука, говядина, картофель, лук', nutrition: { calories: 260, protein: 16, fat: 12, carbs: 24 } },
-      { id: 'piroshki-echpochmak', name: 'Эчпочмак', price: 2.10, category: 'pastries', image: '📐', description: 'Татарский треугольный пирожок с картошкой.', weight: '90g', bestseller: true, details: 'Традиционный татарский пирожок', ingredients: 'Мука, картофель, мясо, лук', nutrition: { calories: 240, protein: 12, fat: 10, carbs: 28 } },
-      { id: 'pastry-mushroom', name: 'Слойка с Грибами', price: 3.20, category: 'pastries', image: '🍄', description: 'Слойка с лесными грибами и сливочным соусом.', weight: '110g', bestseller: true, details: 'Лесная ароматика в каждом слое теста', ingredients: 'Слоёное тесто, грибы, сметана, лук', nutrition: { calories: 310, protein: 8, fat: 18, carbs: 30 } },
-      { id: 'pizza-ham', name: 'Пицца Ветчина', price: 3.90, category: 'pizza', image: '🍕', description: 'Хрустящая пицца с ветчиной и сыром.', weight: '150g', bestseller: true, details: 'Классическая пицца для быстрого обеда', ingredients: 'Тесто, ветчина, сыр, помидоры', nutrition: { calories: 320, protein: 16, fat: 14, carbs: 36 } },
-      { id: 'pizza-calzone', name: 'Кальцоне', price: 2.90, category: 'pizza', image: '🥟', description: 'Пицца-складка с закрытой начинкой.', weight: '140g', bestseller: true, details: 'Пицца-конверт с начинкой внутри', ingredients: 'Тесто, сыр, ветчина, помидоры', nutrition: { calories: 300, protein: 14, fat: 12, carbs: 38 } },
-      { id: 'pizza-pepperoni', name: 'Пицца Пепперони', price: 4.20, category: 'pizza', image: '🌶️', description: 'Острая пицца с пепперони и перцем чили.', weight: '160g', bestseller: true, details: 'Для любителей острых ощущений', ingredients: 'Тесто, пепперони, перец, сыр', nutrition: { calories: 340, protein: 17, fat: 15, carbs: 37 } },
-      { id: 'pizza-veggie', name: 'Пицца Овощная', price: 3.50, category: 'pizza', image: '🥒', description: 'Здоровая пицца с овощами и оливками.', weight: '145g', bestseller: true, details: 'Вегетарианская пицца из свежих овощей', ingredients: 'Тесто, овощи, оливки, сыр', nutrition: { calories: 260, protein: 10, fat: 10, carbs: 34 } },
-      { id: 'coffee-cappuccino', name: 'Капучино', price: 3.00, category: 'buns', image: '☕', description: 'Кофе с молочной пеной и какао.', weight: '300ml', bestseller: true, details: 'Классический итальянский кофе', ingredients: 'Кофе эспрессо, молоко, какао', nutrition: { calories: 120, protein: 7, fat: 4, carbs: 12 } },
-      { id: 'coffee-latte', name: 'Латте', price: 3.20, category: 'buns', image: '☕', description: 'Кофе с молоком и небольшой пеной.', weight: '350ml', bestseller: true, details: 'Мягкий и нежный кофейный напиток', ingredients: 'Кофе эспрессо, молоко', nutrition: { calories: 140, protein: 8, fat: 5, carbs: 14 } },
-      { id: 'coffee-americano', name: 'Американо', price: 2.50, category: 'buns', image: '☕', description: 'Классический чёрный кофе с водой.', weight: '350ml', bestseller: true, details: 'Классический американский кофе', ingredients: 'Кофе эспрессо, горячая вода', nutrition: { calories: 5, protein: 0, fat: 0, carbs: 1 } },
-      { id: 'coffee-macchiato', name: 'Макиято', price: 3.30, category: 'buns', image: '☕', description: 'Эспрессо с небольшим количеством молока.', weight: '150ml', bestseller: true, details: 'Концентрированный кофе с каплей молока', ingredients: 'Кофе эспрессо, молоко', nutrition: { calories: 35, protein: 2, fat: 1, carbs: 3 } },
-      { id: 'dessert-cake-pops', name: 'Кейк-попсы', price: 4.50, category: 'desserts', image: '🍡', description: 'Нежные кейк-попсы в шоколадной глазури.', weight: '60g', bestseller: true, details: 'Миниатюрные пирожные на палочке в шоколаде', ingredients: 'Бисквит, сливочный крем, шоколадная глазурь', nutrition: { calories: 210, protein: 3, fat: 11, carbs: 26 } },
-      { id: 'dessert-choco-eclair', name: 'Эклер шоколадный', price: 3.50, category: 'desserts', image: '🍫', description: 'Классический эклер с шоколадным кремом и глазурью.', weight: '80g', bestseller: true, details: 'Воздушное заварное тесто с насыщенным шоколадным кремом', ingredients: 'Заварное тесто, шоколадный крем, шоколадная глазурь', nutrition: { calories: 290, protein: 5, fat: 14, carbs: 36 } },
-      { id: 'dessert-curd-ring', name: 'Творожное кольцо', price: 2.80, category: 'desserts', image: '🍩', description: 'Нежное творожное пирожное в форме кольца.', weight: '90g', details: 'Домашнее творожное пирожное с нежной текстурой', ingredients: 'Творог, яйцо, мука, сахар, ваниль', nutrition: { calories: 240, protein: 9, fat: 10, carbs: 28 } },
-      { id: 'dessert-honey-cake', name: 'Медовик', price: 3.90, category: 'desserts', image: '🍯', description: 'Многослойный медовый торт со сметанным кремом.', weight: '120g', bestseller: true, details: 'Традиционный медовый торт с нежным сметанным кремом', ingredients: 'Мука, мёд, яйцо, сметана, масло, сода', nutrition: { calories: 340, protein: 5, fat: 14, carbs: 48 } },
-      { id: 'dessert-milky', name: 'Молочный десерт', price: 3.20, category: 'desserts', image: '🥛', description: 'Нежный молочный десерт с ванилью.', weight: '100g', details: 'Лёгкий десерт на основе молока и ванильного крема', ingredients: 'Молоко, сливки, сахар, ваниль, желатин', nutrition: { calories: 180, protein: 5, fat: 7, carbs: 24 } },
-      { id: 'dessert-red-velvet', name: 'Красный Бархат', price: 4.80, category: 'desserts', image: '🎂', description: 'Пирожное Красный Бархат с сырным кремом.', weight: '110g', bestseller: true, details: 'Яркое бисквитное пирожное с кремом из сливочного сыра', ingredients: 'Мука, какао, краситель, сливочный сыр, сахар', nutrition: { calories: 380, protein: 6, fat: 18, carbs: 48 } },
-      { id: 'dessert-straw-cupcake', name: 'Капкейк Клубника', price: 3.50, category: 'desserts', image: '🧁', description: 'Воздушный капкейк с клубничным кремом.', weight: '90g', bestseller: true, details: 'Нежный ванильный капкейк с клубничным масляным кремом', ingredients: 'Мука, масло, яйцо, клубника, сливочный крем', nutrition: { calories: 310, protein: 4, fat: 16, carbs: 38 } },
-      { id: 'dessert-straw-eclair', name: 'Эклер клубничный', price: 3.50, category: 'desserts', image: '🍓', description: 'Эклер с нежным клубничным кремом.', weight: '80g', details: 'Заварное пирожное с лёгким клубничным муссом', ingredients: 'Заварное тесто, клубничный крем, сахарная пудра', nutrition: { calories: 260, protein: 4, fat: 12, carbs: 32 } },
-      { id: 'dessert-tart-lemon', name: 'Тарт лимонный', price: 4.20, category: 'desserts', image: '🍋', description: 'Тарт с лимонным курдом и меренгой.', weight: '100g', bestseller: true, details: 'Хрустящий тарт с насыщенным лимонным кремом', ingredients: 'Песочное тесто, лимон, яйцо, масло, сахар', nutrition: { calories: 290, protein: 4, fat: 14, carbs: 36 } },
-      { id: 'dessert-tart-caramel', name: 'Тарт карамель с орехами', price: 4.50, category: 'desserts', image: '🥜', description: 'Тарт с солёной карамелью и грецкими орехами.', weight: '105g', bestseller: true, details: 'Хрустящее песочное тесто с ореховой карамелью', ingredients: 'Песочное тесто, карамель, грецкий орех, сливки, соль', nutrition: { calories: 420, protein: 6, fat: 24, carbs: 46 } },
-      { id: 'dessert-tart-raspberry', name: 'Тарт малина-фисташка', price: 4.80, category: 'desserts', image: '🫐', description: 'Тарт с малиновым конфи и фисташковым кремом.', weight: '105g', bestseller: true, details: 'Элегантный тарт с сочетанием малины и фисташки', ingredients: 'Песочное тесто, малина, фисташковый крем, зеркальная глазурь', nutrition: { calories: 350, protein: 6, fat: 18, carbs: 40 } },
-      { id: 'dessert-tubes', name: 'Трубочки со сгущёнкой', price: 2.50, category: 'desserts', image: '🥐', description: 'Хрустящие трубочки с варёной сгущёнкой.', weight: '70g', bestseller: true, details: 'Классическое советское лакомство с нежной начинкой', ingredients: 'Слоёное тесто, варёная сгущёнка, масло', nutrition: { calories: 280, protein: 4, fat: 14, carbs: 34 } }
+      { id: 'new-croissant', name: 'Круассан Французский', price: 3.50, category: 'pastries', description: 'Нежный французский круассан с масляными слоями.', weight: '85g', bestseller: true, isNew: true, details: 'Классический круассан традиционной французской пекарни', ingredients: 'Мука, масло сливочное, молоко, дрожжи, соль', nutrition: { calories: 350, protein: 8, fat: 18, carbs: 42 } },
+      { id: 'new-donut', name: 'Пончик Глазированный', price: 2.20, category: 'desserts', description: 'Мягкий пончик в сахарной глазури.', weight: '70g', isNew: true, details: 'Воздушный пончик с нежной начинкой', ingredients: 'Мука, яйцо, молоко, сахар, какао', nutrition: { calories: 280, protein: 4, fat: 12, carbs: 38 } },
+      { id: 'new-macaron', name: 'Макарон Малина', price: 4.50, category: 'desserts', description: 'Нежный французский макарон с малиновым вкусом.', weight: '25g', isNew: true, bestseller: true, details: 'Деликатный макарон с ганашем', ingredients: 'Миндальная мука, сахар, какао, малина', nutrition: { calories: 120, protein: 3, fat: 6, carbs: 15 } },
+      { id: 'bread-bagette', name: 'Багет Французский', price: 2.95, category: 'bread', description: 'Хрустящий французский хлеб с золотистой корочкой.', sizes: [{ size: '180g', price: 2.95 }, { size: '360g', price: 5.50 }], bestseller: true, details: 'Классический багет с хрустящей корочкой', ingredients: 'Мука высшего сорта, вода, дрожжи, соль', nutrition: { calories: 265, protein: 9, fat: 1, carbs: 54 } },
+      { id: 'bread-black', name: 'Хлеб Чёрный', price: 2.10, category: 'bread', description: 'Ржаной хлеб с тмином и семечками.', weight: '350g', bestseller: true, details: 'Традиционный ржаной хлеб с полезными семечками', ingredients: 'Ржаная мука, пшеничная мука, тмин, семечки', nutrition: { calories: 230, protein: 8, fat: 2, carbs: 46 } },
+      { id: 'bread-white', name: 'Хлеб Пшеничный', price: 1.80, category: 'bread', description: 'Мягкий белый пшеничный хлеб.', weight: '400g', details: 'Нежный белый хлеб для всей семьи', ingredients: 'Пшеничная мука, молоко, дрожжи, сахар', nutrition: { calories: 240, protein: 8, fat: 1, carbs: 48 } },
+      { id: 'bread-whole', name: 'Хлеб Цельнозерновой', price: 3.20, category: 'bread', description: 'Полезный хлеб из цельного зерна.', weight: '300g', bestseller: true, details: 'Питательный хлеб из смеси цельного зерна', ingredients: 'Смесь цельного зерна, мука, вода, дрожжи', nutrition: { calories: 220, protein: 12, fat: 3, carbs: 42 } },
+      { id: 'pie-berry', name: 'Пирог с Ягодами', price: 9.50, category: 'pies', description: 'Ароматный домашний пирог с ягодной начинкой.', weight: '400g', bestseller: true, details: 'Воздушный пирог с сладкой ягодной начинкой', ingredients: 'Мука, яйцо, молоко, ягоды, сахар, масло', nutrition: { calories: 280, protein: 5, fat: 12, carbs: 38 } },
+      { id: 'pie-chicken', name: 'Пирог с Курицей', price: 19.20, category: 'pies', description: 'Сочный пирог с нежной куриной начинкой.', sizes: [{ size: '500g', price: 10.60 }, { size: '1 кг', price: 19.20 }], bestseller: true, details: 'Полноценное блюдо в виде пирога', ingredients: 'Мука, курица, картофель, сметана, специи', nutrition: { calories: 320, protein: 22, fat: 14, carbs: 32 } },
+      { id: 'pie-apple', name: 'Пирог Яблочный', price: 8.30, category: 'pies', description: 'Классический яблочный пирог с корицей.', weight: '450g', bestseller: true, details: 'Ароматный пирог с экологичными яблоками', ingredients: 'Мука, яблоки, сахар, масло, корица', nutrition: { calories: 240, protein: 4, fat: 8, carbs: 38 } },
+      { id: 'pie-fish', name: 'Пирог Рыбный', price: 16.50, category: 'pies', description: 'Пирог с нежной рыбной начинкой и сливочным соусом.', weight: '600g', details: 'Деликатное блюдо для праздничного стола', ingredients: 'Мука, лосось, картофель, сливки, укроп', nutrition: { calories: 350, protein: 28, fat: 18, carbs: 28 } },
+      { id: 'cake-oreo', name: 'Торт Орео', price: 73.00, category: 'cakes', description: 'Торт с печеньем Орео и сливочным кремом.', sizes: [{ size: '0,6 кг', price: 35.00 }, { size: '1,2 кг', price: 73.00 }], bestseller: true, details: 'Изысканный торт для особых случаев', ingredients: 'Печенье Орео, масло, сливочный сыр, сахар', nutrition: { calories: 420, protein: 6, fat: 22, carbs: 52 } },
+      { id: 'cake-milk', name: 'Торт Молочный', price: 35.00, category: 'cakes', description: 'Нежный молочный торт с воздушным кремом.', sizes: [{ size: '0,6 кг', price: 35.00 }], bestseller: true, details: 'Легкий и нежный торт для всей семьи', ingredients: 'Молоко, яйцо, мука, сахар, ваниль', nutrition: { calories: 310, protein: 7, fat: 14, carbs: 41 } },
+      { id: 'cake-chocolate', name: 'Торт Шоколадный', price: 52.00, category: 'cakes', description: 'Роскошный шоколадный торт для любителей какао.', sizes: [{ size: '0,8 кг', price: 52.00 }], bestseller: true, details: 'Интенсивный шоколадный вкус в каждом слое', ingredients: 'Какао высокого качества, масло, яйцо, мука', nutrition: { calories: 380, protein: 8, fat: 20, carbs: 46 } },
+      { id: 'cake-berry', name: 'Торт Ягодный', price: 58.00, category: 'cakes', description: 'Свежий торт с ягодами и сливочным кремом.', sizes: [{ size: '0,7 кг', price: 58.00 }], bestseller: true, details: 'Летний торт с экологичными ягодами', ingredients: 'Ягоды, сливочный сыр, мука, сахар, желатин', nutrition: { calories: 280, protein: 5, fat: 12, carbs: 38 } },
+      { id: 'pastry-cheese', name: 'Перепечи с Сыром', price: 2.50, category: 'pastries', description: 'Традиционная открытая выпечка, которая быстро становится хитом. Тонкое бездрожжевое тесто отлично держит форму, а внутри — море горячего расплавленного сыра и нежных сливок. Идеально для быстрого и сытного перекуса от пекарни «Alexandroff bakery»!', weight: '75g', bestseller: true, details: 'Традиционная открытая выпечка, которая быстро становится хитом. Тонкое бездрожжевое тесто отлично держит форму, а внутри — море горячего расплавленного сыра и нежных сливок. Идеально для быстрого и сытного перекуса от пекарни «Alexandroff bakery»!', ingredients: 'Основа: мука пшеничная в/с, мука ржаная обдирная, вода питьевая, масло сливочное 82.5%, яйцо куриное, соль. Начинка: сыр полутвердый (или сулугуни), свежие сливки 20%, яйцо куриное, соль.', nutrition: { calories: 280, protein: 12, fat: 16, carbs: 24 } },
+      { id: 'pastry-sausage', name: 'Сосиска в Тесте', price: 1.85, category: 'pastries', description: 'Классическая сосиска, завёрнутая в хрустящее тесто.', weight: '100g', bestseller: true, details: 'Любимая закуска детей и взрослых', ingredients: 'Сосиска, мука, дрожжи, молоко', nutrition: { calories: 290, protein: 14, fat: 18, carbs: 22 } },
+      { id: 'pastry-khachapuri', name: 'Хачапури', price: 2.10, category: 'pastries', description: 'Грузинская лепешка с расплавленным сыром.', weight: '90g', bestseller: true, details: 'Аутентичное блюдо грузинской кухни', ingredients: 'Мука, сыр сулугуни, творог, масло', nutrition: { calories: 250, protein: 11, fat: 14, carbs: 23 } },
+      { id: 'piroshki-meat', name: 'Пирожок с Мясом', price: 1.75, category: 'pastries', description: 'Пирожок с сочной мясной начинкой.', weight: '90g', bestseller: true, details: 'Классический русский пирожок', ingredients: 'Мука, говядина, картофель, лук', nutrition: { calories: 260, protein: 16, fat: 12, carbs: 24 } },
+      { id: 'piroshki-echpochmak', name: 'Эчпочмак', price: 2.10, category: 'pastries', description: 'Татарский треугольный пирожок с картошкой.', weight: '90g', bestseller: true, details: 'Традиционный татарский пирожок', ingredients: 'Мука, картофель, мясо, лук', nutrition: { calories: 240, protein: 12, fat: 10, carbs: 28 } },
+      { id: 'pastry-mushroom', name: 'Слойка с Грибами', price: 3.20, category: 'pastries', description: 'Слойка с лесными грибами и сливочным соусом.', weight: '110g', bestseller: true, details: 'Лесная ароматика в каждом слое теста', ingredients: 'Слоёное тесто, грибы, сметана, лук', nutrition: { calories: 310, protein: 8, fat: 18, carbs: 30 } },
+      { id: 'pizza-ham', name: 'Пицца Ветчина', price: 3.90, category: 'pizza', description: 'Хрустящая пицца с ветчиной и сыром.', weight: '150g', bestseller: true, details: 'Классическая пицца для быстрого обеда', ingredients: 'Тесто, ветчина, сыр, помидоры', nutrition: { calories: 320, protein: 16, fat: 14, carbs: 36 } },
+      { id: 'pizza-calzone', name: 'Кальцоне', price: 2.90, category: 'pizza', description: 'Пицца-складка с закрытой начинкой.', weight: '140g', bestseller: true, details: 'Пицца-конверт с начинкой внутри', ingredients: 'Тесто, сыр, ветчина, помидоры', nutrition: { calories: 300, protein: 14, fat: 12, carbs: 38 } },
+      { id: 'pizza-pepperoni', name: 'Пицца Пепперони', price: 4.20, category: 'pizza', description: 'Острая пицца с пепперони и перцем чили.', weight: '160g', bestseller: true, details: 'Для любителей острых ощущений', ingredients: 'Тесто, пепперони, перец, сыр', nutrition: { calories: 340, protein: 17, fat: 15, carbs: 37 } },
+      { id: 'pizza-veggie', name: 'Пицца Овощная', price: 3.50, category: 'pizza', description: 'Здоровая пицца с овощами и оливками.', weight: '145g', bestseller: true, details: 'Вегетарианская пицца из свежих овощей', ingredients: 'Тесто, овощи, оливки, сыр', nutrition: { calories: 260, protein: 10, fat: 10, carbs: 34 } },
+      { id: 'coffee-cappuccino', name: 'Капучино', price: 3.00, category: 'buns', description: 'Кофе с молочной пеной и какао.', weight: '300ml', bestseller: true, details: 'Классический итальянский кофе', ingredients: 'Кофе эспрессо, молоко, какао', nutrition: { calories: 120, protein: 7, fat: 4, carbs: 12 } },
+      { id: 'coffee-latte', name: 'Латте', price: 3.20, category: 'buns', description: 'Кофе с молоком и небольшой пеной.', weight: '350ml', bestseller: true, details: 'Мягкий и нежный кофейный напиток', ingredients: 'Кофе эспрессо, молоко', nutrition: { calories: 140, protein: 8, fat: 5, carbs: 14 } },
+      { id: 'coffee-americano', name: 'Американо', price: 2.50, category: 'buns', description: 'Классический чёрный кофе с водой.', weight: '350ml', bestseller: true, details: 'Классический американский кофе', ingredients: 'Кофе эспрессо, горячая вода', nutrition: { calories: 5, protein: 0, fat: 0, carbs: 1 } },
+      { id: 'coffee-macchiato', name: 'Макиято', price: 3.30, category: 'buns', description: 'Эспрессо с небольшим количеством молока.', weight: '150ml', bestseller: true, details: 'Концентрированный кофе с каплей молока', ingredients: 'Кофе эспрессо, молоко', nutrition: { calories: 35, protein: 2, fat: 1, carbs: 3 } },
+      { id: 'dessert-cake-pops', name: 'Кейк-попсы', price: 4.50, category: 'desserts', description: 'Нежные кейк-попсы в шоколадной глазури.', weight: '60g', bestseller: true, details: 'Миниатюрные пирожные на палочке в шоколаде', ingredients: 'Бисквит, сливочный крем, шоколадная глазурь', nutrition: { calories: 210, protein: 3, fat: 11, carbs: 26 } },
+      { id: 'dessert-choco-eclair', name: 'Эклер шоколадный', price: 3.50, category: 'desserts', description: 'Классический эклер с шоколадным кремом и глазурью.', weight: '80g', bestseller: true, details: 'Воздушное заварное тесто с насыщенным шоколадным кремом', ingredients: 'Заварное тесто, шоколадный крем, шоколадная глазурь', nutrition: { calories: 290, protein: 5, fat: 14, carbs: 36 } },
+      { id: 'dessert-curd-ring', name: 'Творожное кольцо', price: 2.80, category: 'desserts', description: 'Нежное творожное пирожное в форме кольца.', weight: '90g', details: 'Домашнее творожное пирожное с нежной текстурой', ingredients: 'Творог, яйцо, мука, сахар, ваниль', nutrition: { calories: 240, protein: 9, fat: 10, carbs: 28 } },
+      { id: 'dessert-honey-cake', name: 'Медовик', price: 3.90, category: 'desserts', description: 'Многослойный медовый торт со сметанным кремом.', weight: '120g', bestseller: true, details: 'Традиционный медовый торт с нежным сметанным кремом', ingredients: 'Мука, мёд, яйцо, сметана, масло, сода', nutrition: { calories: 340, protein: 5, fat: 14, carbs: 48 } },
+      { id: 'dessert-milky', name: 'Молочный десерт', price: 3.20, category: 'desserts', description: 'Нежный молочный десерт с ванилью.', weight: '100g', details: 'Лёгкий десерт на основе молока и ванильного крема', ingredients: 'Молоко, сливки, сахар, ваниль, желатин', nutrition: { calories: 180, protein: 5, fat: 7, carbs: 24 } },
+      { id: 'dessert-red-velvet', name: 'Красный Бархат', price: 4.80, category: 'desserts', description: 'Пирожное Красный Бархат с сырным кремом.', weight: '110g', bestseller: true, details: 'Яркое бисквитное пирожное с кремом из сливочного сыра', ingredients: 'Мука, какао, краситель, сливочный сыр, сахар', nutrition: { calories: 380, protein: 6, fat: 18, carbs: 48 } },
+      { id: 'dessert-straw-cupcake', name: 'Капкейк Клубника', price: 3.50, category: 'desserts', description: 'Воздушный капкейк с клубничным кремом.', weight: '90g', bestseller: true, details: 'Нежный ванильный капкейк с клубничным масляным кремом', ingredients: 'Мука, масло, яйцо, клубника, сливочный крем', nutrition: { calories: 310, protein: 4, fat: 16, carbs: 38 } },
+      { id: 'dessert-straw-eclair', name: 'Эклер клубничный', price: 3.50, category: 'desserts', description: 'Эклер с нежным клубничным кремом.', weight: '80g', details: 'Заварное пирожное с лёгким клубничным муссом', ingredients: 'Заварное тесто, клубничный крем, сахарная пудра', nutrition: { calories: 260, protein: 4, fat: 12, carbs: 32 } },
+      { id: 'dessert-tart-lemon', name: 'Тарт лимонный', price: 4.20, category: 'desserts', description: 'Тарт с лимонным курдом и меренгой.', weight: '100g', bestseller: true, details: 'Хрустящий тарт с насыщенным лимонным кремом', ingredients: 'Песочное тесто, лимон, яйцо, масло, сахар', nutrition: { calories: 290, protein: 4, fat: 14, carbs: 36 } },
+      { id: 'dessert-tart-caramel', name: 'Тарт карамель с орехами', price: 4.50, category: 'desserts', description: 'Тарт с солёной карамелью и грецкими орехами.', weight: '105g', bestseller: true, details: 'Хрустящее песочное тесто с ореховой карамелью', ingredients: 'Песочное тесто, карамель, грецкий орех, сливки, соль', nutrition: { calories: 420, protein: 6, fat: 24, carbs: 46 } },
+      { id: 'dessert-tart-raspberry', name: 'Тарт малина-фисташка', price: 4.80, category: 'desserts', description: 'Тарт с малиновым конфи и фисташковым кремом.', weight: '105g', bestseller: true, details: 'Элегантный тарт с сочетанием малины и фисташки', ingredients: 'Песочное тесто, малина, фисташковый крем, зеркальная глазурь', nutrition: { calories: 350, protein: 6, fat: 18, carbs: 40 } },
+      { id: 'dessert-tubes', name: 'Трубочки со сгущёнкой', price: 2.50, category: 'desserts', description: 'Хрустящие трубочки с варёной сгущёнкой.', weight: '70g', bestseller: true, details: 'Классическое советское лакомство с нежной начинкой', ingredients: 'Слоёное тесто, варёная сгущёнка, масло', nutrition: { calories: 280, protein: 4, fat: 14, carbs: 34 } }
     ];
 
     // ── Product lookup map (O(1) by id) ───────────────────────────────────────
@@ -2550,7 +2550,7 @@
         p.name = d.name; p.price = d.price; p.category = _APP_CAT[d.category] || p.category;
         if (d.sizes) p.sizes = d.sizes; else if (!d.key) delete p.sizes;
         if (!d.key) {
-          p.image = d.emoji || '🥐'; p.weight = d.weight || '';
+          p.weight = d.weight || '';
           if (d.photo) productImages[p.id] = d.photo; else delete productImages[p.id];
         }
         productsById.set(p.id, p);
@@ -2758,7 +2758,7 @@
         if (c && !_rnReduce) c.animate([{ transform: 'none' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
       });
       try { Telegram.WebApp.HapticFeedback.notificationOccurred('warning'); } catch (err) {}
-      if (Date.now() - _qLimT > 1500) { _qLimT = Date.now(); showToast('Больше нет в наличии', 'ℹ️'); }
+      if (Date.now() - _qLimT > 1500) { _qLimT = Date.now(); showToast('Больше нет в наличии', 'info'); }
     }
 
     // ── Переключатель-капсула: подложка перетекает к выбранной кнопке, растягиваясь по пути ──
@@ -2819,6 +2819,9 @@
         .observe(document.documentElement, { childList: true, subtree: true });
     })();
     // Экранирование HTML для пользовательских строк (имена товаров из корзины, адреса, и т.п.)
+    // Товар без фото: рисунок его раздела. Размер задаёт font-size вокруг
+    function _catPic(p) { return '<span class="cat-pic" style="background-image:url(/images/cat/' + (p && _CAT_PIC.has(p.category) ? p.category : 'bread') + '.webp)"></span>'; }
+    const _CAT_PIC = new Set(['bread', 'buns', 'cakes', 'desserts', 'pastries', 'pies', 'pizza']);
     function escHtml(s) {
       if (s == null) return '';
       return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -3312,7 +3315,7 @@
           }
         }
       } catch(e) {
-        showToast('Err: ' + (e.message || e).toString().substring(0, 40), '❌');
+        showToast('Err: ' + (e.message || e).toString().substring(0, 40), 'err');
       }
       updateFloatingCart();
     }
@@ -3448,14 +3451,14 @@
         ? `<p data-stockbadge="${p.id}" style="font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Nunito',sans-serif;margin-top:3px;color:#e06520;">Осталось: ${stockQty} шт.</p>`
         : `<p data-stockbadge="${p.id}" style="display:none;font-size:${compact?'8px':'9px'};font-weight:700;font-family:'Nunito',sans-serif;margin-top:3px;color:#e06520;"></p>`;
       const hurryBadge = (stockQty !== undefined && stockQty > 0 && stockQty < 10)
-        ? `<div data-hurrybadge="${escHtml(p.id)}" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:'Nunito',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">🔥 УСПЕЙ ЗАБРАТЬ</div>`
+        ? `<div data-hurrybadge="${escHtml(p.id)}" style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;font-weight:800;font-size:7px;padding:2px 7px;border-radius:99px;font-family:'Nunito',sans-serif;letter-spacing:0.04em;box-shadow:0 2px 6px rgba(230,81,0,0.38);pointer-events:none;z-index:4;">УСПЕЙ ЗАБРАТЬ</div>`
         : `<div data-hurrybadge="${escHtml(p.id)}" style="display:none;position:absolute;top:8px;right:8px;pointer-events:none;z-index:4;"></div>`;
       const imgHTML = productImages[p.id]
-        ? `<img src="${escHtml(productImages[p.id])}" class="w-full h-full" style="object-fit:cover;object-position:center 40%;" alt="${escHtml(p.name)}" loading="lazy" data-fb-html="<div class=&quot;w-full h-full flex items-center justify-center ${compact ? 'text-4xl' : 'text-5xl'} bg-beige&quot;>${escHtml(p.image)}</div>">`
-        : `<div class="w-full h-full flex items-center justify-center ${compact ? 'text-4xl' : 'text-5xl'} bg-beige">${escHtml(p.image)}</div>`;
+        ? `<img src="${escHtml(productImages[p.id])}" class="w-full h-full" style="object-fit:cover;object-position:center 40%;" alt="${escHtml(p.name)}" loading="lazy" data-fb-html="<div class=&quot;w-full h-full flex items-center justify-center ${compact ? 'text-4xl' : 'text-5xl'} bg-beige&quot;>${escHtml(_catPic(p))}</div>">`
+        : `<div class="w-full h-full flex items-center justify-center ${compact ? 'text-4xl' : 'text-5xl'} bg-beige">${_catPic(p)}</div>`;
       const oosOverlay = !available ? `
         <div style="position:absolute;inset:0;background:rgba(0,0,0,0.52);display:flex;align-items:center;justify-content:center;padding:8px;z-index:3;">
-          <p style="color:#fff;font-weight:800;font-size:${compact?'9px':'11px'};text-align:center;line-height:1.3;font-family:'Nunito',sans-serif;">Товар закончился,<br>завтра сделаем<br>новую партию 🔥</p>
+          <p style="color:#fff;font-weight:800;font-size:${compact?'9px':'11px'};text-align:center;line-height:1.3;font-family:'Nunito',sans-serif;">Товар закончился,<br>завтра сделаем<br>новую партию</p>
         </div>` : '';
 
       const _pidJ = escHtml(JSON.stringify(p.id));
@@ -3618,11 +3621,11 @@
       var weightInfo = (p.sizes && p.sizes.length > 0) ? p.sizes[0].size : (p.weight || '');
       var imgHTML = productImages[p.id]
         ? '<img src="' + escHtml(productImages[p.id]) + '" style="width:100%;height:100%;object-fit:cover;object-position:center;" alt="' + escHtml(p.name) + '" loading="lazy">'
-        : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:#F2E8D8;">' + escHtml(p.image) + '</div>';
+        : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:#F2E8D8;">' + _catPic(p) + '</div>';
       // в разделе «Хиты продаж» плашка «Хит» не нужна — там все товары хиты
       var hitBadge = '';
       var oosOverlay = !available
-        ? '<div style="position:absolute;inset:0;background:rgba(0,0,0,0.44);display:flex;align-items:center;justify-content:center;padding:8px;z-index:5;pointer-events:none;"><p style="color:#fff;font-weight:800;font-size:9px;text-align:center;line-height:1.4;font-family:\'Nunito\',sans-serif;">Закончился 🔥<br>Завтра будет</p></div>' : '';
+        ? '<div style="position:absolute;inset:0;background:rgba(0,0,0,0.44);display:flex;align-items:center;justify-content:center;padding:8px;z-index:5;pointer-events:none;"><p style="color:#fff;font-weight:800;font-size:9px;text-align:center;line-height:1.4;font-family:\'Nunito\',sans-serif;">Закончился<br>Завтра будет</p></div>' : '';
       var stockKey = (p.name || '').trim().toLowerCase();
       var stockQty = (stockKey in stockData) ? stockData[stockKey] : undefined;
       var hurryBadge = (stockQty !== undefined && stockQty > 0 && stockQty < 10)
@@ -3808,9 +3811,9 @@
         }
         const imgEl = document.getElementById('detail-image');
         if (productImages[productId]) {
-          imgEl.innerHTML = '<img src="' + escHtml(productImages[productId]) + '" class="w-full h-full object-cover" alt="' + escHtml(product.name) + '" data-fb-html="<span style=&quot;font-size:6rem;&quot;>' + escHtml(product.image) + '</span>">';
+          imgEl.innerHTML = '<img src="' + escHtml(productImages[productId]) + '" class="w-full h-full object-cover" alt="' + escHtml(product.name) + '" data-fb-html="<span style=&quot;font-size:6rem;&quot;>' + escHtml(_catPic(product)) + '</span>">';
         } else {
-          imgEl.innerHTML = '<span style="font-size:6rem;">' + escHtml(product.image) + '</span>';
+          imgEl.innerHTML = '<span style="font-size:6rem;">' + _catPic(product) + '</span>';
         }
         const ingEl = document.getElementById('detail-ingredients-text');
         if (ingEl) ingEl.textContent = product.ingredients ? 'Состав: ' + product.ingredients : '';
@@ -3851,7 +3854,7 @@
         openProductModal();
         setTimeout(updateDetailQtyControls, 0);
       } catch(e) {
-        showToast('Err: ' + (e.message || e).toString().substring(0, 40), '❌');
+        showToast('Err: ' + (e.message || e).toString().substring(0, 40), 'err');
       }
     }
 
@@ -3914,7 +3917,7 @@
         + '<div class="pd-cfh">Сироп</div><div class="pd-tags pd-opt">'
         + opt('syrup', 'сироп ваниль', 0.5, 'Ваниль', 0, '<img src="/images/syrup-vanilla.webp" alt="">')
         + opt('syrup', 'сироп карамель', 0.5, 'Карамель', 0, '<img src="/images/syrup-caramel.webp" alt="">')
-        + opt('syrup', 'сироп лесной орех', 0.5, 'Лесной орех', 0, '<span class="pd-em" aria-hidden="true">🌰</span>')
+        + opt('syrup', 'сироп лесной орех', 0.5, 'Лесной орех', 0, '<img src="/images/syrup-hazelnut.svg" alt="">')
         + opt('syrup', 'сироп кокос', 0.5, 'Кокос', 0, '<img src="/images/syrup-coconut.webp" alt="">') + '</div>'
         + '<div class="pd-cfh">Сахар и корица</div><div class="pd-tags pd-opt">' + opt('sugar', '', 0, 'Без сахара', 1) + opt('sugar', '1 ч.л. сахара', 0, '1 ч.л.') + opt('sugar', '2 ч.л. сахара', 0, '2 ч.л.') + opt('cinnamon', 'корица', 0.3, 'Корица') + '</div>' : '';
       var tags = (p.sizes && p.sizes.length ? p.sizes.map(function (o) {
@@ -3931,7 +3934,7 @@
       var pic = img ? '<img src="' + escHtml(img) + '" alt="" decoding="async">' : '';
       return '<article class="pd-card' + (cof ? ' pd-cof' : '') + '" data-id="' + escHtml(p.id) + '">'
         + _pdFavBtn(p.id)
-        + '<div class="pd-ph">' + (img ? '<img src="' + escHtml(img) + '" alt="' + escHtml(p.name) + '" decoding="async" onload="_pdTint(this)">' : '<span class="pd-emo">' + escHtml(p.image) + '</span>') + '</div>'
+        + '<div class="pd-ph">' + (img ? '<img src="' + escHtml(img) + '" alt="' + escHtml(p.name) + '" decoding="async" onload="_pdTint(this)">' : '<span class="pd-emo">' + _catPic(p) + '</span>') + '</div>'
         + (img ? '<div class="pd-fx">' + pic + '</div>' : '') + '<div class="pd-sh"></div>'
         + '<div class="pd-sc"><div class="pd-ct">'
         + '<div class="pd-kick">' + escHtml((PD_CAT[p.category] || '').toUpperCase()) + '<i></i></div>'
@@ -4262,7 +4265,7 @@
         if (i.quantity > left) { i.quantity = left; lost = true; }
         if (i.quantity) cart.push(i);
       });
-      if (lost) showToast('Часть товаров из корзины уже разобрали', 'ℹ');
+      if (lost) showToast('Часть товаров из корзины уже разобрали', 'info');
       updatePreorderBottomBar(); updatePreorderCartUI();
     }
     function updateCartUI() {
@@ -4349,7 +4352,7 @@
         var size = item.selected_size || '';
         var imgHTML = (product && productImages[product.id])
           ? '<img src="' + escHtml(productImages[product.id]) + '" alt="' + escHtml(item.product_name) + '">'
-          : '<span style="font-size:2.6rem;">' + escHtml(product ? product.image : '🍞') + '</span>';
+          : '<span style="font-size:2.6rem;">' + _catPic(product) + '</span>';
         var P = escHtml(JSON.stringify(pid)), S = escHtml(JSON.stringify(size));
         var RK = escHtml(pid + '|' + size + '|' + (item.addons || '') + '|' + (_isM(item) ? 'm' : 'n'));
         var sub = [weight ? escHtml(weight) : '', item.quantity > 1 ? item.quantity + ' × ' + item.price.toFixed(2) + BYN : ''].filter(Boolean).join(' · ');
@@ -4623,11 +4626,11 @@
     }
     function confirmPhone() {
       var tg = window.Telegram && Telegram.WebApp;
-      if (!tg || !tg.requestContact || !tg.isVersionAtLeast || !tg.isVersionAtLeast('6.9')) { showToast('Обновите Telegram, чтобы подтвердить номер', 'ℹ'); return; }
+      if (!tg || !tg.requestContact || !tg.isVersionAtLeast || !tg.isVersionAtLeast('6.9')) { showToast('Обновите Telegram, чтобы подтвердить номер', 'info'); return; }
       try {
         tg.requestContact(function (ok, res) {
           if (!ok) return;
-          _sendContact(res).then(function (d) { showToast(d.ok ? 'Номер подтверждён' : d.message || 'Не удалось подтвердить номер. Попробуйте ещё раз', d.ok ? 'ℹ' : '⚠️'); });
+          _sendContact(res).then(function (d) { showToast(d.ok ? 'Номер подтверждён' : d.message || 'Не удалось подтвердить номер. Попробуйте ещё раз', d.ok ? 'info' : 'err'); });
         });
       } catch (e) { console.warn('requestContact:', e.message); }
     }
@@ -4678,12 +4681,12 @@
     function toggleBonus(el) {
       if (!_perksOn() || !_perks.balance) {
         el.checked = false;
-        if (!_perksOn()) showToast('Бонусная программа скоро появится', 'ℹ');
+        if (!_perksOn()) showToast('Бонусная программа скоро появится', 'info');
         else if (!_perks.phone) confirmPhone();
-        else showToast('Бонусов пока нет. Вернём ' + _perks.percent + '% с этого заказа', 'ℹ');
+        else showToast('Бонусов пока нет. Вернём ' + _perks.percent + '% с этого заказа', 'info');
         return;
       }
-      if (_promoGood()) { el.checked = false; showToast('С промокодом бонусы не списываются. Чтобы списать их, уберите код', 'ℹ'); return; }
+      if (_promoGood()) { el.checked = false; showToast('С промокодом бонусы не списываются. Чтобы списать их, уберите код', 'info'); return; }
       _bonusOn = el.checked;
       if (_bonusOn) _bonusUse = _bonusMax(_bonusSub);
       _renderCartSummary.last && _renderCartSummary.apply(null, _renderCartSummary.last);
@@ -4729,7 +4732,7 @@
       if (item) qty = item.quantity;
       var imgHTML = productImages[p.id]
         ? '<img src="' + escHtml(productImages[p.id]) + '" style="width:100%;height:100%;object-fit:cover;object-position:center;" alt="' + escHtml(p.name) + '" loading="lazy">'
-        : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:#F2E8D8;">' + escHtml(p.image) + '</div>';
+        : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:#F2E8D8;">' + _catPic(p) + '</div>';
       return '<div style="flex-shrink:0;width:132px;height:171px;scroll-snap-align:center;position:relative;">'
         + '<div style="width:100%;height:100%;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(45,21,5,0.07);background:#fff;display:flex;flex-direction:column;cursor:pointer;" onclick="showProductDetail(' + escHtml(JSON.stringify(p.id)) + ')">'
         + '<div style="position:relative;height:99px;flex-shrink:0;overflow:hidden;border-radius:14px;margin:5px 5px 0;">' + imgHTML + '</div>'
@@ -5136,7 +5139,7 @@
       try {
         tg.requestContact(function (ok, res) {
           var num = ok && res && res.responseUnsafe && res.responseUnsafe.contact && res.responseUnsafe.contact.phone_number;
-          if (!num) { if (ok) showToast('Номер получен ботом — введите его здесь вручную', 'ℹ️'); return; }
+          if (!num) { if (ok) showToast('Номер получен ботом — введите его здесь вручную', 'info'); return; }
           var inp = document.getElementById(targetId || 'checkout-phone');
           if (!inp) return;
           inp.value = String(num); formatPhone(inp); _syncCheckoutBtn();
@@ -5360,7 +5363,7 @@
 
     function startCheckout(mode) {
       if (mode !== 'now' && mode !== 'morning') mode = _ofMode('now').length ? 'now' : 'morning';
-      if (!_ofMode(mode).length) { showToast('Корзина пуста', '⚠️'); return; }
+      if (!_ofMode(mode).length) { showToast('Корзина пуста', 'err'); return; }
       cartMode = mode;
       ['checkout-name','checkout-phone','checkout-address','checkout-building','checkout-entrance','checkout-floor','checkout-apartment','checkout-intercom','checkout-note','checkout-pickup-time'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
       // Постоянный клиент: имя и телефон из прошлого заказа (хранятся только на этом устройстве)
@@ -5433,9 +5436,9 @@
       const btn = document.getElementById('submit-checkout-btn');
       const resetBtn = () => { btn.disabled = false; _checkoutLock = false; _syncCheckoutBtn(); };
       // Цена сменилась, пока окно было открыто: сначала показываем новую сумму
-      if (_repriceCart()) { updateCartUI(); updateCheckoutTotal(); resetBtn(); showToast('Цены обновились. Проверьте сумму и подтвердите ещё раз', 'ℹ️'); return; }
+      if (_repriceCart()) { updateCartUI(); updateCheckoutTotal(); resetBtn(); showToast('Цены обновились. Проверьте сумму и подтвердите ещё раз', 'info'); return; }
       if (cartMode === 'morning') return _submitMorning(btn, resetBtn);
-      if (!_workDay().open) { resetBtn(); showToast('Пекарня закрыта, откроемся в 09:00. К утру можно оформить предзаказ', 'ℹ️'); return; }
+      if (!_workDay().open) { resetBtn(); showToast('Пекарня закрыта, откроемся в 09:00. К утру можно оформить предзаказ', 'info'); return; }
       try {
         const name = document.getElementById('checkout-name').value.trim();
         const phone = document.getElementById('checkout-phone').value.trim();
@@ -5449,8 +5452,8 @@
           const entrance = document.getElementById('checkout-entrance').value.trim();
           const floor = document.getElementById('checkout-floor').value.trim();
           const apartment = document.getElementById('checkout-apartment').value.trim();
-          if (!street) { resetBtn(); showToast('Пожалуйста, укажите улицу и номер дома', '⚠️'); return; }
-          if (!_hasHouse(street)) { resetBtn(); showToast('Пожалуйста, укажите номер дома', '⚠️'); return; }
+          if (!street) { resetBtn(); showToast('Пожалуйста, укажите улицу и номер дома', 'err'); return; }
+          if (!_hasHouse(street)) { resetBtn(); showToast('Пожалуйста, укажите номер дома', 'err'); return; }
           address = street;
           if (building) address += ', корп. ' + building;
           if (entrance) address += ', подъезд ' + entrance;
@@ -5459,13 +5462,13 @@
           const intercom = (document.getElementById('checkout-intercom').value || '').trim();
           if (intercom) address += ', домофон ' + intercom;
           paymentMethod = document.getElementById('checkout-payment').value;
-          if (!paymentMethod) { resetBtn(); showToast('Пожалуйста, выберите способ оплаты', '⚠️'); return; }
+          if (!paymentMethod) { resetBtn(); showToast('Пожалуйста, выберите способ оплаты', 'err'); return; }
         }
-        if (_ofMode('now').length === 0) { resetBtn(); showToast('Корзина пуста', '⚠️'); return; }
-        if (!name || !phone) { resetBtn(); showToast('Пожалуйста, укажите имя и телефон', '⚠️'); return; }
-        if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', '⚠️'); return; }
-        if (deliveryMethod === 'delivery' && !address) { resetBtn(); showToast('Пожалуйста, укажите адрес доставки', '⚠️'); return; }
-        if (deliveryMethod === 'pickup' && !pickupTime) { resetBtn(); showToast('Пожалуйста, выберите время получения', '⚠️'); return; }
+        if (_ofMode('now').length === 0) { resetBtn(); showToast('Корзина пуста', 'err'); return; }
+        if (!name || !phone) { resetBtn(); showToast('Пожалуйста, укажите имя и телефон', 'err'); return; }
+        if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', 'err'); return; }
+        if (deliveryMethod === 'delivery' && !address) { resetBtn(); showToast('Пожалуйста, укажите адрес доставки', 'err'); return; }
+        if (deliveryMethod === 'pickup' && !pickupTime) { resetBtn(); showToast('Пожалуйста, выберите время получения', 'err'); return; }
         btn.disabled = true; document.getElementById('co-btn-text').textContent = 'Отправляем…';
         let cartSnapshot;
         cartSnapshot = _coSnapshot('now');
@@ -5505,7 +5508,7 @@
         showReceipt(typeof ok === 'string' ? ok : orderId, name, phone, cartSnapshot, total, deliveryMethod, address, pickupTime, paymentMethod);
       } catch(e) {
         console.error('submitCheckout error:', e);
-        showToast('Произошла ошибка. Попробуйте ещё раз.', '⚠️');
+        showToast('Произошла ошибка. Попробуйте ещё раз.', 'err');
         resetBtn();
       }
     }
@@ -5518,14 +5521,14 @@
         const note = document.getElementById('checkout-note').value.trim();
         const dateVal = document.getElementById('preorder-date').value;
         const timeVal = document.getElementById('preorder-time').value;
-        if (_ofMode('morning').length === 0) { resetBtn(); showToast('Корзина пуста', '⚠️'); return; }
-        if (_notForMorning().length) { resetBtn(); _renderMorningWarn(); showToast('В корзине есть товары, которые не готовим к утру', '⚠️'); return; }
-        if (!dateVal || !timeVal) { resetBtn(); showToast('Пожалуйста выберите дату и время', '⚠️'); return; }
-        if (timeVal < '07:00' || timeVal > '11:00') { resetBtn(); showToast('Время получения: 07:00–11:00', '⚠️'); return; }
-        if (_morningPast()) { resetBtn(); showToast('Это время уже прошло. Выберите другое', '⚠️'); return; }
-        if (_morningFar()) { resetBtn(); showToast('Предзаказ можно оформить не дальше чем на 30 дней', '⚠️'); return; }
-        if (!name || !phone) { resetBtn(); showToast('Пожалуйста, укажите имя и телефон', '⚠️'); return; }
-        if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', '⚠️'); return; }
+        if (_ofMode('morning').length === 0) { resetBtn(); showToast('Корзина пуста', 'err'); return; }
+        if (_notForMorning().length) { resetBtn(); _renderMorningWarn(); showToast('В корзине есть товары, которые не готовим к утру', 'err'); return; }
+        if (!dateVal || !timeVal) { resetBtn(); showToast('Пожалуйста выберите дату и время', 'err'); return; }
+        if (timeVal < '07:00' || timeVal > '11:00') { resetBtn(); showToast('Время получения: 07:00–11:00', 'err'); return; }
+        if (_morningPast()) { resetBtn(); showToast('Это время уже прошло. Выберите другое', 'err'); return; }
+        if (_morningFar()) { resetBtn(); showToast('Предзаказ можно оформить не дальше чем на 30 дней', 'err'); return; }
+        if (!name || !phone) { resetBtn(); showToast('Пожалуйста, укажите имя и телефон', 'err'); return; }
+        if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', 'err'); return; }
         btn.disabled = true; document.getElementById('co-btn-text').textContent = 'Отправляем…';
         const when = dateVal + ' в ' + timeVal;
         let cartSnapshot;
@@ -5560,7 +5563,7 @@
         showPreorderReceipt(typeof ok === 'string' ? ok : orderId, name, phone, cartSnapshot, total, when);
       } catch(e) {
         console.error('_submitMorning error:', e);
-        showToast('Произошла ошибка. Попробуйте ещё раз.', '⚠️');
+        showToast('Произошла ошибка. Попробуйте ещё раз.', 'err');
         resetBtn();
       }
     }
@@ -6571,7 +6574,7 @@
     function lkSaveMe() {
       var n = document.getElementById('lk-me-name'), ph = document.getElementById('lk-me-phone');
       var name = n.value.trim().slice(0, 100), phone = ph.value.trim().slice(0, 30);
-      if (phone && !validatePhone(phone)) { showToast('Проверьте номер телефона', '⚠️'); ph.focus(); return; }
+      if (phone && !validatePhone(phone)) { showToast('Проверьте номер телефона', 'err'); ph.focus(); return; }
       var c = {};
       try { c = JSON.parse(localStorage.getItem('mh_contact') || '{}') || {}; } catch (e) {}
       c.name = name; c.phone = phone;
@@ -6583,7 +6586,7 @@
       });
       try { localStorage.setItem('mh_contact', JSON.stringify(c)); } catch (e) {}
       _renderProfile();
-      showToast('Сохранено', 'ℹ️');
+      showToast('Сохранено', 'info');
       lkClose();
     }
     // Подписка на акции: сервер хранит отписавшихся (bot_state.hh_optout), личность — из подписанного initData
@@ -6598,10 +6601,10 @@
         .then(function (d) {
           if (!d || !d.ok || typeof d.on !== 'boolean') throw new Error('bad');
           _lk.notify = d.on;
-          if (typeof on === 'boolean') showToast(on ? 'Будем присылать акции' : 'Акции больше не пришлём', 'ℹ️');
+          if (typeof on === 'boolean') showToast(on ? 'Будем присылать акции' : 'Акции больше не пришлём', 'info');
         })
         .catch(function () {
-          if (typeof on === 'boolean') showToast('Не удалось сохранить. Попробуйте ещё раз', '⚠️');
+          if (typeof on === 'boolean') showToast('Не удалось сохранить. Попробуйте ещё раз', 'err');
           else _lk.notify = 'err';
         })
         .then(function () { _lk.busy = false; if (_lk.kind === 'notify') _lkRender(); });
@@ -6667,7 +6670,7 @@
         if (!product) return '';
         return `
           <div class="flex items-center gap-2 p-2 bg-beige/20 rounded-lg">
-            <div class="w-10 h-10 rounded-lg flex-shrink-0 bg-beige flex items-center justify-center text-2xl">${escHtml(product.image)}</div>
+            <div class="w-10 h-10 rounded-lg flex-shrink-0 bg-beige flex items-center justify-center text-2xl">${_catPic(product)}</div>
             <div class="flex-1 min-w-0">
               <p class="text-xs font-semibold text-coffee truncate">${escHtml(item.product_name)}</p>
               <p class="text-xs text-caramel">${item.price.toFixed(2)}${BYN} × ${item.quantity}</p>
@@ -6701,7 +6704,7 @@
     function preorderCardHTML(p, isBakery) {
       var imgHTML = productImages[p.id]
         ? '<img src="' + escHtml(productImages[p.id]) + '" style="width:100%;height:100%;object-fit:cover;object-position:center;" alt="' + escHtml(p.name) + '" loading="lazy">'
-        : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:#F2E8D8;">' + escHtml(p.image) + '</div>';
+        : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:#F2E8D8;">' + _catPic(p) + '</div>';
       var weightInfo = (p.sizes && p.sizes.length > 0) ? p.sizes[0].size : (p.weight || '');
       var qty = _cartQtyOf(p.id);
       var _nm = String(p.name || '').trim().split(/\s+/);
@@ -6844,7 +6847,7 @@
       var coffeeImg = coffeePreorderImages[p.id] || productImages[p.id];
       var imgHTML = coffeeImg
         ? '<img src="' + escHtml(coffeeImg) + '" style="width:100%;height:100%;object-fit:contain;object-position:center bottom;" alt="' + escHtml(p.name) + '" loading="lazy">'
-        : '<div style="width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;font-size:3.5rem;">' + escHtml(p.image) + '</div>';
+        : '<div style="width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:22px;font-size:3.5rem;">' + _catPic(p) + '</div>';
       return '<div style="flex-shrink:0;width:calc((100% - 32px) / 3);scroll-snap-align:start;position:relative;">'
         + '<div style="position:absolute;top:-116px;left:50%;transform:translateX(-50%);width:118%;height:190px;pointer-events:none;z-index:2;">' + imgHTML + '</div>'
         + '<div style="background:#ffffff;border-radius:22px;box-shadow:0 6px 24px rgba(45,21,5,0.11);padding:80px 14px 14px;display:flex;flex-direction:column;gap:2px;">'
@@ -6991,7 +6994,7 @@
         if (imgSrc) {
           imgWrap.innerHTML = '<img src="' + escHtml(imgSrc) + '" style="width:100%;height:100%;object-fit:cover;" alt="">';
         } else {
-          imgWrap.textContent = product ? (product.image || '\u2615') : '\u2615';
+          imgWrap.innerHTML = _catPic(product || { category: 'buns' });
         }
       }
       var qtyEl = document.getElementById('coffee-modal-qty');
@@ -7160,11 +7163,10 @@
       var pid = item.product_id || item.id || '';
       var imgSrc = productImages[pid];
       var product = productsById.get(pid);
-      var emoji = (product && product.image) ? product.image : '🥐';
       if (imgSrc) {
-        return '<img src="' + escHtml(imgSrc) + '" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" loading="lazy" data-fb-html="<span style=&quot;font-size:1.8rem;line-height:1;&quot;>' + escHtml(emoji) + '</span>">';
+        return '<img src="' + escHtml(imgSrc) + '" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" loading="lazy" data-fb-html="<span style=&quot;font-size:1.8rem;line-height:1;&quot;>' + escHtml(_catPic(product)) + '</span>">';
       }
-      return '<span style="font-size:1.8rem;line-height:1;">' + escHtml(emoji) + '</span>';
+      return '<span style="font-size:1.8rem;line-height:1;">' + _catPic(product) + '</span>';
     }
     var _ohMenuOrderId = null;
     function _ohShowMenu(orderId, evt) {
@@ -7218,7 +7220,7 @@
     }
     function _renderHistoryList(list, history) {
       if (history.length === 0) {
-        list.innerHTML = '<div style="text-align:center;padding:60px 16px 40px;"><div style="font-size:3rem;margin-bottom:14px;">📦</div><p style="font-family:\'Nunito\',sans-serif;font-size:15px;font-weight:600;color:#2d1505;">Заказов пока нет</p><p style="font-family:\'Nunito\',sans-serif;font-size:13px;color:#9a8060;margin-top:6px;">Здесь появятся ваши заказы</p></div>';
+        list.innerHTML = '<div style="text-align:center;padding:60px 16px 40px;"><div style="display:flex;justify-content:center;margin-bottom:14px;"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex:none"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div><p style="font-family:\'Nunito\',sans-serif;font-size:15px;font-weight:600;color:#2d1505;">Заказов пока нет</p><p style="font-family:\'Nunito\',sans-serif;font-size:13px;color:#9a8060;margin-top:6px;">Здесь появятся ваши заказы</p></div>';
         return;
       }
       list.innerHTML = history.map(function(order) {
@@ -7289,7 +7291,7 @@
       // Set header date
       var todayEl = document.getElementById('order-history-today-date');
       if (todayEl) todayEl.textContent = new Date().toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric' });
-      list.innerHTML = '<div style="text-align:center;padding:50px 16px;"><div style="font-size:1.5rem;margin-bottom:10px;">⏳</div><p style="font-family:\'Nunito\',sans-serif;font-size:13px;color:#9a8060;">Загружаем историю...</p></div>';
+      list.innerHTML = '<div style="text-align:center;padding:50px 16px;"><div style="display:flex;justify-content:center;margin-bottom:10px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><p style="font-family:\'Nunito\',sans-serif;font-size:13px;color:#9a8060;">Загружаем историю...</p></div>';
       // initData спрятан в замыкании (_tgInitData), на window его нет — иначе история не грузилась
       var initData = (typeof _tgInitData !== 'undefined' && _tgInitData) || '';
       if (initData) {
@@ -7348,7 +7350,7 @@
       var fp = productsById.get(first.product_id);
       var img = productImages[first.product_id]
         ? '<img src="' + escHtml(productImages[first.product_id]) + '" alt="" loading="lazy">'
-        : escHtml(fp ? fp.image : '🥐');
+        : _catPic(fp);
       box.innerHTML =
         '<div class="ce-sec"><i></i>Ваш последний заказ<i></i></div>'
         + '<div class="ce-card">'
@@ -7397,7 +7399,7 @@
       updatePreorderBottomBar(); updatePreorderCartUI();
       closeOrderHistory();
       showScreen('cart');
-      if (less) showToast('Часть товаров разобрали — добавили то, что есть', 'ℹ️');
+      if (less) showToast('Часть товаров разобрали — добавили то, что есть', 'info');
     }
 
     function setRating(rating) {
@@ -7458,19 +7460,19 @@
       const name = document.getElementById('review-name').value.trim();
       const text = document.getElementById('review-text').value.trim();
       const rating = parseInt(document.getElementById('review-rating').value, 10) || 5;
-      if (!name || !text) { showToast('Пожалуйста, укажите имя и текст отзыва', '⚠️'); return; }
+      if (!name || !text) { showToast('Пожалуйста, укажите имя и текст отзыва', 'err'); return; }
       try {
         const res = await fetch('/review', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, text, rating, tgInitData: _tgInitData || '' })
         });
-        if (!res.ok) { const d = await res.json().catch(() => ({})); showToast(d.message || 'Не удалось отправить отзыв. Попробуйте позже.', '⚠️'); return; }
+        if (!res.ok) { const d = await res.json().catch(() => ({})); showToast(d.message || 'Не удалось отправить отзыв. Попробуйте позже.', 'err'); return; }
         reviews.unshift({ name, rating, text });
         renderReviews();
         closeReviewForm();
       } catch {
-        showToast('Ошибка сети. Проверьте соединение.', '⚠️');
+        showToast('Ошибка сети. Проверьте соединение.', 'err');
       }
     }
 
@@ -7529,7 +7531,7 @@
           return d;
         });
     }
-    function _refFail() { showToast(_tgInitData ? 'Не удалось получить ссылку. Проверьте связь и нажмите ещё раз' : 'Откройте приложение в Telegram', '⚠️'); }
+    function _refFail() { showToast(_tgInitData ? 'Не удалось получить ссылку. Проверьте связь и нажмите ещё раз' : 'Откройте приложение в Telegram', 'err'); }
     function refShare() {
       if (_friend && _friend.on && !_friend.code) { confirmPhone(); return; }
       _refLoad().then(function (f) {
@@ -7544,15 +7546,15 @@
       _refLoad().then(function (f) {
         var code = f.on && f.code, t = code || f.url;
         return navigator.clipboard.writeText(t).then(function () {
-          showToast(code ? 'Код скопирован' : 'Ссылка скопирована', '📋');
+          showToast(code ? 'Код скопирован' : 'Ссылка скопирована', 'copy');
           var b = document.querySelector('.rf-code'); b.classList.add('done'); setTimeout(function () { b.classList.remove('done'); }, 2000);
-        }, function () { showToast(t, 'ℹ'); });
+        }, function () { showToast(t, 'info'); });
       }).catch(_refFail);
     }
 
     // ── Toast ──────────────────────────────────────────────────────────────────
     let _toastTimer = null;
-    // вид по второму аргументу: 'ℹ' — подсказка, '📋' — скопировано, остальное — ошибка
+    // вид по второму аргументу: 'info' — подсказка, 'copy' — скопировано, остальное — ошибка
     var TOAST_IC = {
       err: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>',
       info: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 11v6M12 7h.01"/></svg>',
@@ -7560,7 +7562,7 @@
     };
     function showToast(message, icon) {
       var toast = document.getElementById('toast');
-      var kind = /^ℹ/.test(icon || '') ? 'info' : (icon === '📋' ? 'copy' : 'err');
+      var kind = icon === 'info' || icon === 'copy' ? icon : 'err';
       document.getElementById('toast-text').textContent = message;
       document.getElementById('toast-icon').innerHTML = TOAST_IC[kind];
       toast.className = 'tz-' + kind;
@@ -7637,14 +7639,14 @@
             if (res.status === 409) {
                 const d = await res.json().catch(() => ({}));
                 if (d.error === 'cart') await fetchStock();
-                showToast(d.message || 'Скидка изменилась. Проверьте сумму и повторите', '⚠️');
+                showToast(d.message || 'Скидка изменилась. Проверьте сумму и повторите', 'err');
                 _perksSync(true);
                 return false;
             }
             if (!res.ok) {
                 const d = await res.json().catch(() => ({}));
                 console.error('Заказ не принят: HTTP', res.status);
-                showToast(d.message || (res.status === 429 ? 'Слишком много попыток. Подождите минуту и повторите' : 'Заказ не принят. Попробуйте ещё раз или позвоните нам'), '⚠️');
+                showToast(d.message || (res.status === 429 ? 'Слишком много попыток. Подождите минуту и повторите' : 'Заказ не принят. Попробуйте ещё раз или позвоните нам'), 'err');
                 return false;
             }
             // Настоящий номер заказа (как в CRM) — для чека и QR
@@ -7654,7 +7656,7 @@
             return data && data.orderNum ? String(data.orderNum) : true;
         } catch (error) {
             console.error('Ошибка отправки заказа:', error);
-            showToast('Связь прервалась. Проверьте интернет и повторите: заказ не задвоится', '⚠️');
+            showToast('Связь прервалась. Проверьте интернет и повторите: заказ не задвоится', 'err');
             return false;
         }
     }
