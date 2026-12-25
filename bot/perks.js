@@ -134,7 +134,9 @@ async function friendInfo(db, { phone, name, telegramId }) {
   const { rows } = await db.query(
     `SELECT o."createdAt" AS at, coalesce((SELECT sum("delta") FROM "BonusMove" WHERE "orderId" = o.id AND "kind" = 'friend' AND "customerId" = $2), 0)::int AS bonus
      FROM "Order" o WHERE o."promoId" = $1 AND ${LIVE} ORDER BY o.id DESC LIMIT 100`, [p.id, id]);
-  return { ...f, phone, code: p.code, friends: rows, earned: rows.reduce((s, r) => s + r.bonus, 0) };
+  // Итог — по всем друзьям, а не по сотне в списке
+  const { rows: [sum] } = await db.query(`SELECT coalesce(sum("delta"), 0)::int AS earned FROM "BonusMove" WHERE "customerId" = $1 AND "kind" = 'friend'`, [id]);
+  return { ...f, phone, code: p.code, friends: rows, earned: sum.earned };
 }
 
 /**
