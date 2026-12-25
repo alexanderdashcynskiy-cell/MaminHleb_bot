@@ -4117,6 +4117,7 @@
 
     function clearCart() {
       cart = [];
+      _cartReady = true; // очистили раньше, чем пришёл каталог, — старую корзину уже не возвращаем
       updateCartUI(); updateFloatingCart(); renderProducts(); renderBestsellers();
       updatePreorderBottomBar(); updatePreorderCartUI();
     }
@@ -7470,7 +7471,7 @@
     try { _orderTry = JSON.parse(localStorage.getItem('mh_try') || 'null') || _orderTry; } catch (e) {}
     function _setTry(t) { _orderTry = t; try { t.id ? localStorage.setItem('mh_try', JSON.stringify(t)) : localStorage.removeItem('mh_try'); } catch (e) {} }
     function _requestId(order) {
-      const sig = JSON.stringify([order.type, order.name, order.phone, order.address, order.time, order.payment, order.items, order.total, order.note, order.off, _promo]);
+      const sig = JSON.stringify([String(telegramId || ''), order.type, order.name, order.phone, order.address, order.time, order.payment, order.items, order.total, order.note, order.off, _promo]);
       if (_orderTry.sig !== sig) {
         const b = new Uint8Array(16); crypto.getRandomValues(b);
         _setTry({ sig, id: Array.from(b, x => x.toString(16).padStart(2, '0')).join('') });
