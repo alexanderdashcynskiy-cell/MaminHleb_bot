@@ -5363,6 +5363,7 @@
       var tgName = '';
       try { tgName = (Telegram.WebApp.initDataUnsafe.user || {}).first_name || ''; } catch (e) {}
       document.getElementById('checkout-name').value = c.name || tgName || '';
+      if (!c.phone && _perks && _perks.phone) c.phone = _niceBy(_perks.phone); // подтверждён в Telegram, но с этого телефона ещё не заказывали
       if (c.phone) document.getElementById('checkout-phone').value = c.phone;
       if (_perkPhoneBad()) { c.phone = _niceBy(_perks.phone); document.getElementById('checkout-phone').value = c.phone; }
       var canTg = !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.requestContact && Telegram.WebApp.isVersionAtLeast && Telegram.WebApp.isVersionAtLeast('6.9'));
