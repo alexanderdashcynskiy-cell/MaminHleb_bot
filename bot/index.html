@@ -703,6 +703,13 @@
      .co-info{grid-template-columns:1fr;gap:10px}.co-info .co-hint+.co-hint{border:none;padding:0;margin:0}
      .co-fbar .co-btn{font-size:17px;padding:0 14px}.co-fbar .co-arr{display:none}
     }
+    /* Страница рисуется с масштабом 0.8: телефон 400 — это 500 здесь, 360 — 450 */
+    @media (max-width:510px){.co-fpay{display:none}.co-fbar .co-arr{display:none}}
+    @media (max-width:490px){
+     .co-chips{gap:6px}.co-chips button{padding:10px 8px}.co-chips button b{font-size:17px}.co-chips button small{font-size:11px;letter-spacing:-.02em}
+     .co-chips button.co-oth{padding:10px 8px;gap:5px;font-size:12px}.co-chips button.co-oth svg{width:20px;height:20px}
+     .co-seg button{font-size:15px;gap:6px}.co-seg button svg{width:18px;height:18px}.co-seg small{font-size:12.5px}
+    }
    </style>
 
    <!-- Cart Screen -->
@@ -752,7 +759,7 @@
       <form id="cs-promo" class="cs-bon cs-promo" style="display:none;" onsubmit="applyPromo(event)" novalidate>
        <div class="mc-row">
         <span class="mc-tile" style="color:var(--mc-goldi);font-weight:700;">%</span>
-        <input id="cs-promo-in" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Промокод" aria-label="Промокод" oninput="_syncPromoBtn()">
+        <input id="cs-promo-in" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Промокод или код друга" aria-label="Промокод или код друга" oninput="_syncPromoBtn()">
         <button id="cs-promo-btn" type="submit" disabled>Применить</button>
        </div>
        <p id="cs-promo-err" role="alert" style="display:none;"></p>
@@ -895,12 +902,14 @@
      </div>
      <div class="rf-mid"><div class="rf-box"><div class="rf-env">
       <div class="rf-flap"></div><div class="rf-back"></div>
-      <div class="rf-let"><span>Alexandroff</span><p>Приходи за свежим хлебом<b id="rf-who"></b></p><div class="rf-qr" id="rf-qr"></div></div>
+      <div class="rf-let"><span>Alexandroff</span><p id="rf-t"></p><small id="rf-if"></small><b id="rf-who"></b><strong id="rf-code"></strong><div class="rf-qr" id="rf-qr"></div></div>
       <svg width="372" height="232" viewBox="0 0 372 232" aria-hidden="true"><path d="M0 0 186 128 372 0V218a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" fill="#DDB47E"/><path d="M4 228 160 110M368 228 212 110" stroke="#B98A52" stroke-width="1.5"/></svg>
       <div class="rf-seal" aria-hidden="true">A</div>
      </div></div></div>
-     <button type="button" class="rf-go" data-action="refShare">Отправить другу</button>
-     <button type="button" class="rf-copy" data-action="refCopy">Скопировать ссылку</button>
+     <p class="rf-sum" id="rf-sum"></p>
+     <button type="button" class="rf-go" id="rf-go" data-action="refShare">Отправить другу</button>
+     <button type="button" class="rf-copy" id="rf-copy" data-action="refCopy">Скопировать ссылку</button>
+     <div id="rf-list"></div>
     </div>
    </div>
 
@@ -2118,10 +2127,20 @@
    .rf-let{position:absolute;left:28px;top:0;width:316px;height:420px;box-sizing:border-box;padding:24px 20px;border-radius:8px;background:#FFFBF3;box-shadow:0 8px 20px rgba(61,31,10,.2);text-align:center;color:#5a3418}
    .rf-let::before{content:'';position:absolute;inset:8px;border:1px solid rgba(192,137,47,.45);border-radius:4px}
    .rf-let>span{display:block;font:400 40px/1 'Great Vibes',cursive}
-   .rf-let>p{margin:12px 0;font:italic 700 24px/1.25 'Playfair Display',serif}
-   .rf-let>p b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-   .rf-qr{width:130px;height:130px;margin:auto}
+   .rf-let{display:flex;flex-direction:column;align-items:center}
+   .rf-let>p{margin:12px 0 0;font:italic 700 26px/1.2 'Playfair Display',serif;font-variant-numeric:lining-nums}
+   .rf-let>small{margin-top:4px;font:700 16px/1.3 'Nunito',sans-serif;color:#6b5540}
+   .rf-let>b{max-width:100%;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:italic 700 22px/1.25 'Playfair Display',serif;color:#A8741E}
+   .rf-let>strong{margin-top:8px;padding:5px 18px;border:1.5px dashed #C0892F;border-radius:12px;font:900 23px/1.2 'Nunito',sans-serif;letter-spacing:.1em}
+   .rf-let>:empty:not(.rf-qr){display:none}
+   .rf-qr{width:132px;height:132px;margin-top:12px}
+   .coded .rf-qr{width:106px;height:106px;margin-top:10px}
    .rf-qr svg{display:block;width:100%;height:100%}
+   .rf-sum{margin:0 0 14px;text-align:center;font:700 18px/1.35 'Nunito',sans-serif;color:#5a3418}
+   .rf-sum:empty{display:none}
+   .rf-row{display:flex;gap:12px;margin-top:8px;padding:14px 18px;border-radius:20px;background:#FFF8EE;font:700 17px 'Nunito',sans-serif;color:#5a3418}
+   .rf-row span{flex:1}.rf-row b{color:#8A5A12;white-space:nowrap}
+   #rf-list:not(:empty){margin-top:18px}
    .rf-env>svg{position:absolute;left:0;top:263px;filter:drop-shadow(0 -3px 5px rgba(61,31,10,.16))}
    .rf-seal{position:absolute;left:142px;top:354px;width:88px;height:88px;box-sizing:border-box;padding-right:4px;border-radius:47% 53% 50% 50%/52% 48% 54% 46%;background:radial-gradient(circle at 35% 30%,#A8522A,#6f2b12);box-shadow:0 5px 10px rgba(61,20,5,.4),inset 0 0 0 7px rgba(255,200,160,.14);display:flex;align-items:center;justify-content:center;font:400 52px 'Great Vibes',cursive;color:#F6CFA8}
    @media (prefers-reduced-motion:no-preference){.rf-let{animation:rfUp .3s ease-out}@keyframes rfUp{from{transform:translateY(90px)}}}
@@ -2826,6 +2845,7 @@
             });
           }
           // Перерисовываем карточки, чтобы показать актуальный остаток и новые флаги
+          _cartRestore();
           renderBestsellers();
           renderProducts();
           updateCartUI(); updateFloatingCart(); updateCheckoutTotal();
@@ -2845,7 +2865,6 @@
 
     // ── Init ───────────────────────────────────────────────────────────────────
     function initApp() {
-      try { localStorage.removeItem('mh_cart'); } catch(e) {}
         if(telegramName) {
         const greetingName = document.getElementById('user-greeting-name');
         if (greetingName) greetingName.textContent = telegramName;
@@ -4169,6 +4188,7 @@
 
     function clearCart() {
       cart = [];
+      _cartReady = true; // очистили раньше, чем пришёл каталог, — старую корзину уже не возвращаем
       updateCartUI(); updateFloatingCart(); renderProducts(); renderBestsellers();
       updatePreorderBottomBar(); updatePreorderCartUI();
     }
@@ -4195,8 +4215,38 @@
       });
       return changed;
     }
+    // Корзина хранится на телефоне сутки после последней правки. Возвращаем её, когда пришёл каталог:
+    // снятое с продажи убираем, лишнее сверх остатка тоже, цены пересчитает _repriceCart
+    var CART_KEY = 'mh_cart_v2', _cartReady = false;
+    function _cartSave() {
+      if (!_cartReady) return;
+      try {
+        if (cart.length) localStorage.setItem(CART_KEY, JSON.stringify({ at: Date.now(), who: String(telegramId || ''), cart: cart }));
+        else localStorage.removeItem(CART_KEY);
+      } catch (e) {}
+    }
+    function _cartRestore() {
+      if (_cartReady) return;
+      _cartReady = true;
+      var d = null, lost = false;
+      try { d = JSON.parse(localStorage.getItem(CART_KEY) || 'null'); } catch (e) {}
+      if (!d || !Array.isArray(d.cart) || !(Date.now() - d.at < 86400000) || d.who !== String(telegramId || '')) { _cartSave(); return; }
+      d.cart.forEach(function (i) {
+        var p = i && productsById.get(i.product_id);
+        if (!p || !(i.quantity > 0)) return;
+        // успели добавить то же самое, пока каталог грузился
+        if (cart.some(function (c) { return c.product_id === i.product_id && _isM(c) === _isM(i) && (c.selected_size || '') === (i.selected_size || '') && (c.addons || '') === (i.addons || ''); })) return;
+        if (p.gone || (i.selected_size && p.sizes && !p.sizes.some(function (x) { return x.size === i.selected_size; }))) { lost = true; return; }
+        var left = _isM(i) ? Infinity : _pdLeft(p); // к утру пекут отдельно, остаток не мешает
+        if (i.quantity > left) { i.quantity = left; lost = true; }
+        if (i.quantity) cart.push(i);
+      });
+      if (lost) showToast('Часть товаров из корзины уже разобрали', 'ℹ');
+      updatePreorderBottomBar(); updatePreorderCartUI();
+    }
     function updateCartUI() {
       _repriceCart();
+      _cartSave();
       // корзина открыта и опустела / наполнилась — показать или убрать нижнюю панель
       var _sc = document.getElementById('screen-cart');
       if (_sc && _sc.style.display !== 'none' && typeof _syncTabbar === 'function') _syncTabbar('cart');
@@ -4483,6 +4533,7 @@
       _perksPainting = true;
       if (_renderCartSummary.last) _renderCartSummary.apply(null, _renderCartSummary.last);
       _perksPainting = false;
+      _renderSmartBar();
       if (document.getElementById('co-sheet').classList.contains('open')) updateCheckoutTotal();
       _renderLkBonus();
     }
@@ -4544,7 +4595,7 @@
       if (!res || !res.response || !_tgInitData) return Promise.resolve({ ok: false });
       return fetch('/api/phone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tgInitData: _tgInitData, contact: res.response }) })
         .then(function (r) { return r.json(); }).catch(function () { return { ok: false }; })
-        .then(function (d) { if (d.ok) _perksSync(true); return d; });
+        .then(function (d) { if (d.ok) { _perksSync(true); if (document.getElementById('screen-referral').style.display !== 'none') _refRender(); } return d; });
     }
     function confirmPhone() {
       var tg = window.Telegram && Telegram.WebApp;
@@ -6192,10 +6243,10 @@
         s = _orderStatusState(order);
       } else if (mins >= hhStart && mins < hhEnd) {
         s = { icon: 'clock', title: 'Счастливый час · −' + pct + '%', sub: 'На выпечку до ' + end + ' · осталось ' + _fmtLeft(hhEnd - mins), act: 'hh' };
-      } else if (mins >= hhEnd) {
+      } else if (mins >= hhEnd || !_friendOn()) {
         s = { icon: 'sun', title: 'Завтрак к утру?', sub: 'Оформите предзаказ на завтра', act: 'preorder' };
       } else {
-        s = { icon: 'gift', title: 'Приведи друга', sub: 'Поделитесь пекарней', act: 'referral' };
+        s = { icon: 'gift', title: 'Приведи друга', sub: 'Ему −' + _perks.friend.percent + '%, вам ' + _perks.friend.bonus + ' ' + _bonusWord(_perks.friend.bonus), act: 'referral' };
       }
       var hhLive = s.act === 'hh' && mins >= hhStart && mins < hhEnd;
       // Счастливый час — прежняя плашка (до начала золотая, во время — розовая); остальное — в рамке-бирке
@@ -6564,6 +6615,7 @@
       const badge = document.getElementById('float-cart-badge');
       const itemsContainer = document.getElementById('float-cart-items');
       const emptyState = document.getElementById('float-cart-empty');
+      _cartSave();
       let count = 0, total = 0;
       for (let ci = 0; ci < cart.length; ci++) { count += cart[ci].quantity; total += cart[ci].price * cart[ci].quantity; }
       _setTabbarBadge(count);
@@ -7397,44 +7449,70 @@
     }
 
     // ── Referral ───────────────────────────────────────────────────────────────
-    // ── «Поделиться с другом» ─────────────────────────────────────────────────
-    var _refUrl = '';
+    // Условия, код и бонусы даёт сервер (/api/friend); скидку другу считает обычное поле промокода в корзине
+    var _friend = null;
+    function _friendOn() { return !!(_perks && _perks.friend && _perks.friend.on); }
     function _refRender() {
+      _refPaint();
+      _refLoad(true).catch(function () {});
+    }
+    function _refPaint() {
+      var f = _friend || {}, code = f.on && f.code, $ = function (id) { return document.getElementById(id); };
       var u = ((window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe) || {}).user;
-      var name = String((u && u.first_name) || '').trim();
-      document.getElementById('rf-who').textContent = name;
+      $('rf-who').textContent = String((u && u.first_name) || '').trim();
+      $('rf-t').textContent = code ? 'Дарю скидку ' + f.percent + '%' : 'Приходи за свежим хлебом';
+      $('rf-if').innerHTML = code ? 'на первый заказ' + (f.minCents ? ' от ' + f.minCents / 100 + BYN : '') : '';
+      $('rf-code').textContent = code || '';
+      document.querySelector('.rf-let').classList.toggle('coded', !!code);
+      var prize = f.on ? f.bonus.toLocaleString('ru-RU') + ' ' + _bonusWord(f.bonus) : '', l = (code && f.friends) || [];
+      $('rf-sum').textContent = !f.on ? ''
+        : !code ? 'Подтвердите номер и получите личный код: другу скидка ' + f.percent + '%, вам ' + prize
+        : l.length ? 'Пришло друзей: ' + l.length + (l.length === 100 ? '+' : '') + '. Вы получили ' + (f.earned || 0).toLocaleString('ru-RU') + ' ' + _bonusWord(f.earned || 0)
+        : 'Вам ' + prize + ', когда друг получит заказ. Код он введёт в корзине';
+      $('rf-go').textContent = f.on && !code ? 'Подтвердить номер' : 'Отправить другу';
+      $('rf-copy').textContent = code ? 'Скопировать код' : 'Скопировать ссылку';
+      $('rf-list').innerHTML = l.map(function (x) {
+        return '<div class="rf-row"><span>Заказ ' + escHtml(new Date(x.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })) + '</span><b>'
+          + (x.bonus > 0 ? '+' + x.bonus + ' ' + _bonusWord(x.bonus) : 'ждём получения') + '</b></div>';
+      }).join('');
       _refFit();
-      _refLoad().catch(function () {});
     }
     // Письмо занимает всё место между заголовком и кнопками
     function _refFit() {
-      var small = innerHeight <= 900, k = Math.min((Math.min(innerWidth, 560) - 64) / 372, (innerHeight - (small ? 270 : 330)) / 494);
+      var small = innerHeight <= 900, k = Math.min((Math.min(innerWidth, 560) - 64) / 372, (innerHeight - (small ? 332 : 400)) / 494);
       document.querySelector('.rf-box').style.setProperty('--k', Math.max(.6, Math.min(k, 1.35)).toFixed(3));
     }
     window.addEventListener('resize', _refFit);
-    function _refLoad() {
-      if (_refUrl) return Promise.resolve(_refUrl);
-      return fetch('/api/invite').then(function (r) { return r.json(); }).then(function (d) {
-        if (!d.url) throw new Error('no url');
-        _refUrl = d.url;
-        qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
-        var qr = qrcode(0, 'M'), p = ''; qr.addData(_refUrl); qr.make();
-        var n = qr.getModuleCount();
-        for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (qr.isDark(y, x)) p += 'M' + x + ' ' + y + 'h1v1h-1z';
-        document.getElementById('rf-qr').innerHTML = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR-код со ссылкой на приложение"><path fill="#3a2210" d="' + p + '"/></svg>';
-        return _refUrl;
-      });
+    function _refLoad(fresh) {
+      if (_friend && _friend.url && !fresh) return Promise.resolve(_friend);
+      return fetch('/api/friend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tgInitData: _tgInitData, name: telegramName || '' }) })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (d) {
+          _friend = d; _refPaint();
+          if (!d.url) throw new Error('no url');
+          qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+          var qr = qrcode(0, 'M'), p = ''; qr.addData(d.url); qr.make();
+          var n = qr.getModuleCount();
+          for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (qr.isDark(y, x)) p += 'M' + x + ' ' + y + 'h1v1h-1z';
+          document.getElementById('rf-qr').innerHTML = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR-код со ссылкой на приложение"><path fill="#3a2210" d="' + p + '"/></svg>';
+          return d;
+        });
     }
-    function _refFail() { showToast('Не удалось получить ссылку. Проверьте связь и нажмите ещё раз', '⚠️'); }
+    function _refFail() { showToast(_tgInitData ? 'Не удалось получить ссылку. Проверьте связь и нажмите ещё раз' : 'Откройте приложение в Telegram', '⚠️'); }
     function refShare() {
-      _refLoad().then(function (url) {
-        var link = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent('Заказываю здесь хлеб и выпечку: Alexandroff bakery, Витебск');
+      if (_friend && _friend.on && !_friend.code) { confirmPhone(); return; }
+      _refLoad().then(function (f) {
+        var text = f.on && f.code
+          ? 'Дарю скидку ' + f.percent + '% на первый заказ' + (f.minCents ? ' от ' + f.minCents / 100 + ' руб.' : '') + ' в пекарне Alexandroff bakery, Витебск. Введите в корзине код ' + f.code
+          : 'Заказываю здесь хлеб и выпечку: Alexandroff bakery, Витебск';
+        var link = 'https://t.me/share/url?url=' + encodeURIComponent(f.url) + '&text=' + encodeURIComponent(text);
         if (_tgInitData && Telegram.WebApp.openTelegramLink) Telegram.WebApp.openTelegramLink(link); else window.open(link, '_blank');
       }).catch(_refFail);
     }
     function refCopy() {
-      _refLoad().then(function (url) {
-        return navigator.clipboard.writeText(url).then(function () { showToast('Ссылка скопирована', '📋'); }, function () { showToast(url, 'ℹ'); });
+      _refLoad().then(function (f) {
+        var code = f.on && f.code, t = code || f.url;
+        return navigator.clipboard.writeText(t).then(function () { showToast(code ? 'Код скопирован' : 'Ссылка скопирована', '📋'); }, function () { showToast(t, 'ℹ'); });
       }).catch(_refFail);
     }
 
@@ -7485,12 +7563,15 @@
 
     // ── API ────────────────────────────────────────────────────────────────────
     // Один и тот же заказ при повторном нажатии уходит с прежним requestId: сервер не запишет его дважды и вернёт настоящий номер
+    // Корзина переживает закрытие приложения, поэтому и попытку помним на телефоне
     let _orderTry = { sig: '', id: '' };
+    try { _orderTry = JSON.parse(localStorage.getItem('mh_try') || 'null') || _orderTry; } catch (e) {}
+    function _setTry(t) { _orderTry = t; try { t.id ? localStorage.setItem('mh_try', JSON.stringify(t)) : localStorage.removeItem('mh_try'); } catch (e) {} }
     function _requestId(order) {
-      const sig = JSON.stringify([order.type, order.name, order.phone, order.address, order.time, order.payment, order.items, order.total, order.note, order.off, _promo]);
+      const sig = JSON.stringify([String(telegramId || ''), order.type, order.name, order.phone, order.address, order.time, order.payment, order.items, order.total, order.note, order.off, _promo]);
       if (_orderTry.sig !== sig) {
         const b = new Uint8Array(16); crypto.getRandomValues(b);
-        _orderTry = { sig, id: Array.from(b, x => x.toString(16).padStart(2, '0')).join('') };
+        _setTry({ sig, id: Array.from(b, x => x.toString(16).padStart(2, '0')).join('') });
       }
       return _orderTry.id;
     }
@@ -7529,7 +7610,7 @@
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             // Настоящий номер заказа (как в CRM) — для чека и QR
             const data = await res.json().catch(() => ({}));
-            _orderTry = { sig: '', id: '' };
+            _setTry({ sig: '', id: '' });
             fetchStock();
             return data && data.orderNum ? String(data.orderNum) : true;
         } catch (error) {

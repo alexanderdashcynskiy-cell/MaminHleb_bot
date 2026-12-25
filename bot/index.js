@@ -8,7 +8,7 @@ const helmet    = require('helmet');
 const rateLimit = require('express-rate-limit');
 const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
-const { PerkError, promoCode, previewPerks, takePerks, spendBonus } = require('./perks');
+const { PerkError, promoCode, previewPerks, friendInfo, takePerks, spendBonus } = require('./perks');
 const { ChatError, unread, readChat, sendChat } = require('./chat');
 
 const app = express();
@@ -1170,6 +1170,25 @@ app.post('/api/phone', perkLimiter, (req, res) => {
   res.json({ ok: true });
 });
 
+// «Приведи друга»: личный код и кто по нему пришёл.
+let _botUrl = '';
+app.post('/api/friend', perkLimiter, async (req, res) => {
+  const id = perkUser(req.body);
+  if (!id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
+  if (!pgPool) return res.status(503).json({ ok: false });
+  try {
+    // Ссылка для письма: сразу открывает приложение, если оно у бота главное
+    if (!_botUrl) {
+      const bot = (await tg('getMe', {}).catch(() => null))?.result;
+      if (bot?.username) _botUrl = `https://t.me/${bot.username}${bot.has_main_web_app ? '?startapp' : ''}`;
+    }
+    res.json({ ok: true, url: _botUrl, ...await friendInfo(pgPool, { phone: verifiedPhone(id), name: String(req.body.name || '').trim().slice(0, 100), telegramId: id }) });
+  } catch(e) {
+    console.error('/api/friend:', e.message);
+    res.status(500).json({ ok: false });
+  }
+});
+
 // Бонусы и промокод для открытой корзины. Ничего не записывает.
 app.post('/api/perks', perkLimiter, async (req, res) => {
   const id = perkUser(req.body);
@@ -1177,23 +1196,11 @@ app.post('/api/perks', perkLimiter, async (req, res) => {
   if (!pgPool) return res.json({ ok: true, on: false, codes: false });
   try {
     const { goods, full } = priceOrder({ items: req.body.items }, req.body.type === 'Предзаказ', await loadProducts());
-    res.json({ ok: true, goods, ...await previewPerks(pgPool, { phone: verifiedPhone(id), promo: req.body.promo, goods, full }) });
+    res.json({ ok: true, goods, ...await previewPerks(pgPool, { phone: verifiedPhone(id), telegramId: id, promo: req.body.promo, goods, full }) });
   } catch(e) {
     console.error('/api/perks:', e.message);
     res.status(500).json({ ok: false });
   }
-});
-
-// Ссылка на бота для экрана «Поделиться с другом». Имя бота берём у Telegram и помним до перезапуска.
-let inviteUrl = '';
-app.get('/api/invite', perkLimiter, async (_req, res) => {
-  if (!inviteUrl) {
-    const me = await tg('getMe', {}).catch(() => null);
-    const bot = me?.result;
-    if (bot?.username) inviteUrl = `https://t.me/${bot.username}${bot.has_main_web_app ? '?startapp' : ''}`;
-  }
-  if (!inviteUrl) return res.status(503).json({ ok: false });
-  res.json({ ok: true, url: inviteUrl });
 });
 
 // Экран «Написать нам». peek — только число непрочитанных ответов; text — отправить сообщение; иначе вся переписка.
