@@ -902,7 +902,7 @@
      <div class="rf-scr">
      <div class="rf-mid"><div class="rf-box"><div class="rf-env">
       <div class="rf-flap"></div><div class="rf-back"></div>
-      <div class="rf-let"><span>Alexandroff</span><p id="rf-t"></p><small id="rf-if"></small><b id="rf-who"></b><strong id="rf-code"></strong><div class="rf-qr" id="rf-qr"></div></div>
+      <div class="rf-let"><span>Alexandroff</span><p id="rf-t"></p><small id="rf-if"></small><b id="rf-who"></b><button type="button" class="rf-code" data-action="refCopy" aria-label="Скопировать код"><span id="rf-code"></span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="cp" d="M9 9h11v11H9zM5 15H4V4h11v1"/><path class="ok" d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><div class="rf-qr" id="rf-qr"></div></div>
       <svg width="372" height="232" viewBox="0 0 372 232" aria-hidden="true"><path d="M0 0 186 128 372 0V218a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" fill="#DDB47E"/><path d="M4 228 160 110M368 228 212 110" stroke="#B98A52" stroke-width="1.5"/></svg>
       <div class="rf-seal" aria-hidden="true">A</div>
      </div></div></div>
@@ -2139,7 +2139,11 @@
    .rf-let>p{margin:12px 0 0;font:italic 700 26px/1.2 'Playfair Display',serif;font-variant-numeric:lining-nums}
    .rf-let>small{margin-top:4px;font:700 16px/1.3 'Nunito',sans-serif;color:#6b5540}
    .rf-let>b{max-width:100%;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:italic 700 22px/1.25 'Playfair Display',serif;color:#A8741E}
-   .rf-let>strong{margin-top:8px;padding:5px 18px;border:1.5px dashed #C0892F;border-radius:12px;font:900 23px/1.2 'Nunito',sans-serif;letter-spacing:.1em}
+   .rf-code{position:relative;display:none;align-items:center;gap:12px;margin-top:8px;padding:6px 14px 6px 18px;border:1.5px dashed #C0892F;border-radius:12px;background:#FDF1DC;color:#5a3418;font:900 23px/1.2 'Nunito',sans-serif;letter-spacing:.1em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   .rf-code::after{content:'';position:absolute;inset:-10px -16px}
+   .rf-code svg{color:#A8741E}.rf-code .ok,.rf-code.done .cp{display:none}.rf-code.done .ok{display:inline}
+   .rf-code:active{transform:scale(.97)}
+   .coded .rf-code{display:flex}
    .rf-let>:empty:not(.rf-qr){display:none}
    .rf-qr{width:132px;height:132px;margin-top:12px}
    .coded .rf-qr{width:106px;height:106px;margin-top:10px}
@@ -7481,7 +7485,7 @@
         : l.length ? 'Пришло друзей: ' + l.length + (l.length === 100 ? '+' : '') + '. Вы получили ' + (f.earned || 0).toLocaleString('ru-RU') + ' ' + _bonusWord(f.earned || 0)
         : 'Вам ' + prize + ', когда друг получит заказ. Код он введёт в корзине';
       $('rf-go').textContent = f.on && !code ? 'Подтвердить номер' : 'Отправить другу';
-      $('rf-copy').textContent = code ? 'Скопировать код' : 'Скопировать ссылку';
+      $('rf-copy').style.display = code ? 'none' : ''; // код копируется прямо на письме
       $('rf-list').innerHTML = l.map(function (x) {
         return '<div class="rf-row"><span>Заказ ' + escHtml(new Date(x.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })) + '</span><b>'
           + (x.bonus > 0 ? '+' + x.bonus + ' ' + _bonusWord(x.bonus) : 'ждём получения') + '</b></div>';
@@ -7490,9 +7494,10 @@
     }
     // Письмо занимает всё место между шапкой и кнопками, список друзей — ниже, прокруткой
     function _refFit() {
-      var scr = document.querySelector('.rf-scr'), copy = document.getElementById('rf-copy');
+      var scr = document.querySelector('.rf-scr'), last = document.getElementById('rf-copy');
       if (!scr.clientHeight) return;
-      var mid = scr.querySelector('.rf-mid'), below = copy.getBoundingClientRect().bottom - mid.getBoundingClientRect().bottom;
+      if (last.style.display === 'none') last = scr.querySelector('.rf-act');
+      var mid = scr.querySelector('.rf-mid'), below = last.getBoundingClientRect().bottom - mid.getBoundingClientRect().bottom;
       var k = Math.min((Math.min(innerWidth, 560) - 64) / 372, (scr.clientHeight - below - parseFloat(getComputedStyle(scr).paddingBottom) - 36) / 494);
       scr.querySelector('.rf-box').style.setProperty('--k', Math.max(.6, Math.min(k, 1.35)).toFixed(3));
     }
@@ -7527,7 +7532,10 @@
     function refCopy() {
       _refLoad().then(function (f) {
         var code = f.on && f.code, t = code || f.url;
-        return navigator.clipboard.writeText(t).then(function () { showToast(code ? 'Код скопирован' : 'Ссылка скопирована', '📋'); }, function () { showToast(t, 'ℹ'); });
+        return navigator.clipboard.writeText(t).then(function () {
+          showToast(code ? 'Код скопирован' : 'Ссылка скопирована', '📋');
+          var b = document.querySelector('.rf-code'); b.classList.add('done'); setTimeout(function () { b.classList.remove('done'); }, 2000);
+        }, function () { showToast(t, 'ℹ'); });
       }).catch(_refFail);
     }
 
