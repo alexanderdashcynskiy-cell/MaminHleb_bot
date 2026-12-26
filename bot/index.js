@@ -325,7 +325,7 @@ function toProduct(r, key, own) {
 
 // Что сейчас продаётся: товары из дашборда с ценой и разделом, который есть в приложении.
 async function loadProducts() {
-  if (!pgPool) return CATALOG.map(p => toProduct({ ...p, id: null, stock: 0, weight: '', image: '' }, nameKey(p.name)));
+  if (!pgPool) return Object.assign(CATALOG.map(p => toProduct({ ...p, id: null, stock: 0, weight: '', image: '' }, nameKey(p.name))), { coffee: DEFAULT_COFFEE });
   // Загруженное фото — мегабайты base64: здесь только его отпечаток, само фото отдаёт /api/product-photo
   const { rows } = await pgPool.query(
     `SELECT id, name, stock, price::float8 AS price, category, weight, "isNew", "isBestSeller", "appKey", "sizeOf", paused, description, ingredients, allergens,
@@ -344,7 +344,7 @@ async function loadProducts() {
     names.add(name);
     out.push(p);
   }
-  return out;
+  return Object.assign(out, { coffee: await loadCoffee() }); // добавки читаем вместе с ценами: заказ считается по одному снимку
 }
 
 // Причина отказа, которую можно показать клиенту: разобрали, сняли с продажи, сменилась цена.
@@ -630,33 +630,47 @@ const SIZE_PRICES = {
   'торт шоколадный':   { '0,8 кг': 52.00 },
   'торт ягодный':      { '0,7 кг': 58.00 },
 };
-// Добавки к кофе: [группа, доплата]. Из каждой группы берётся одна добавка, всё остальное отбрасывается.
-// Должно совпадать с окном кофе в bot/index.html.
-const COFFEE_ADDONS = {
-  '200 мл': ['vol', 0], '300 мл': ['vol', 0.5], '400 мл': ['vol', 1],
-  '1 ч.л. сахара': ['sugar', 0], '2 ч.л. сахара': ['sugar', 0],
-  'сироп ваниль': ['syrup', 0.5], 'сироп карамель': ['syrup', 0.5], 'сироп лесной орех': ['syrup', 0.5], 'сироп кокос': ['syrup', 0.5],
-  'корица': ['cin', 0.3],
-};
+// Добавки к кофе ведёт дашборд (настройка coffee_addons, цена в копейках). Пока её нет — этот список,
+// такой же, как DEFAULT_COFFEE в CRM (src/utils/coffee.ts) и в bot/index.html.
+const DEFAULT_COFFEE = [
+  { name: '200 мл', group: 'volume', cents: 0 }, { name: '300 мл', group: 'volume', cents: 50 }, { name: '400 мл', group: 'volume', cents: 100 },
+  { name: 'сироп ваниль', group: 'syrup', cents: 50 }, { name: 'сироп карамель', group: 'syrup', cents: 50 }, { name: 'сироп лесной орех', group: 'syrup', cents: 50 },
+  { name: 'сироп кокос', group: 'syrup', cents: 50 }, { name: 'сироп мята', group: 'syrup', cents: 50 },
+  { name: 'корица', group: 'extra', cents: 30 },
+];
+const SUGAR_RE = /^[1-4] ч\.л\. сахара$/;
+function readCoffee(value) {
+  try {
+    const list = JSON.parse(value).filter(a => a && !a.off && typeof a.name === 'string' && a.name && ['volume', 'syrup', 'extra'].includes(a.group) && Number.isInteger(a.cents) && a.cents >= 0)
+      .map(a => ({ name: a.name.slice(0, 60), group: a.group, cents: a.cents }));
+    if (list.some(a => a.group === 'volume')) return list;
+  } catch { /* не настроено */ }
+  return DEFAULT_COFFEE;
+}
+async function loadCoffee() {
+  try { return readCoffee((await pgPool.query('SELECT value FROM "Setting" WHERE key = $1', ['coffee_addons'])).rows[0]?.value); }
+  catch (e) { if (e.code === '42P01') return DEFAULT_COFFEE; throw e; } // таблицы ещё нет: дашборд не запускали
+}
+// Доплата за добавки, в копейках. Строка — чего сейчас нет: молча выбрасывать добавку из оплаченного заказа нельзя.
+// Объём, сахар и сироп — по одному, остальных добавок сколько угодно разных.
+function coffeeExtra(text, list) {
+  const used = new Set();
+  let cents = 0;
+  for (const name of String(text).slice(0, 400).split(',').map(t => t.trim()).filter(Boolean)) {
+    const sugar = SUGAR_RE.test(name), a = sugar ? { group: 'sugar', cents: 0 } : list.find(x => x.name === name);
+    const slot = a && (a.group === 'extra' ? name : a.group);
+    if (!a || used.has(slot)) return name.slice(0, 60);
+    used.add(slot);
+    cents += a.cents;
+  }
+  return cents;
+}
 const mainSize = (product) => (product.sizes.find(s => s.main) || product.sizes.find(s => s.price === product.price) || product.sizes[0]).size;
 const findSize = (product, size) => product.sizes && product.sizes.find(s => sizeKey(s.size) === sizeKey(size));
-function _hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
-// Цена позиции: размер, объём и добавки — только из белых списков выше
-function priceItem(product, item) {
-  let price = product.price;
+// Цена позиции: размер и добавки — только из списков дашборда. extra — доплата из coffeeExtra
+function priceItem(product, item, extra) {
   const option = findSize(product, item.selected_size);
-  if (option) price = option.price;
-  if (product.category === 'Кофе' && item.addons) {
-    const used = new Set();
-    String(item.addons).slice(0, 200).split(',').forEach(t => {
-      const key = t.trim();
-      if (!_hasOwn(COFFEE_ADDONS, key)) return;
-      const [group, extra] = COFFEE_ADDONS[key];
-      if (used.has(group)) return;
-      used.add(group);
-      price += extra;
-    });
-  }
+  const price = (option ? option.price : product.price) + extra / 100;
   return Math.round(price * 100) / 100;
 }
 
@@ -695,7 +709,12 @@ function priceOrder(body, isPreorder, products) {
     if (!product) { missing.push(name.slice(0, 100)); continue; }
     // Выбранный размер сняли с продажи: молча подменять его другим нельзя
     if (i.selected_size && product.sizes && product.sizes.some(s => s.id) && !findSize(product, i.selected_size)) { missing.push(`${product.name} (${String(i.selected_size).slice(0, 30)})`); continue; }
-    const price = priceItem(product, i);
+    let extra = 0;
+    if (product.category === UNTRACKED_CATEGORY && i.addons) {
+      extra = coffeeExtra(i.addons, products.coffee);
+      if (typeof extra === 'string') { missing.push(`${product.name}: ${extra}`); continue; }
+    }
+    const price = priceItem(product, i, extra);
     const unit = hhActive && hhEligible(product) ? Math.round(price * hhFactor * 100) / 100 : price;
     goods += Math.round(unit * 100) * qty;
     full += Math.round(price * 100) * qty;
@@ -1338,7 +1357,7 @@ app.get('/api/stock', stockLimiter, async (req, res) => {
       if (p.isNew || p.isBestSeller) flags[p.name.trim().toLowerCase()] = { isNew: !!p.isNew, bestseller: !!p.isBestSeller };
     });
     // catalog пустой намеренно: приложение, открытое до обновления, заводило из него товар-призрак
-    const payload = { ok: true, stock, catalog: [], products: products.map(publicProduct), flags };
+    const payload = { ok: true, stock, catalog: [], products: products.map(publicProduct), coffee: products.coffee, flags };
     _stockCache.payload = payload;
     _stockCache.ts = Date.now();
     res.json(payload);

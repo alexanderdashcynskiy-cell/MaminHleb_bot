@@ -1062,7 +1062,7 @@
    .pd-tags>button.on{background:#FFFBF6;color:#22150b}
    .pd-tags .pd-mb svg{transition:transform .25s}
    .pd-card.pd-more .pd-mb svg{transform:rotate(180deg)}
-   /* кофе: объём и добавки прямо в карточке (доплаты = COFFEE_ADDONS в bot/index.js) */
+   /* кофе: объём и добавки прямо в карточке (список приходит из дашборда) */
    /* здесь выбор занимает почти всю карточку, поэтому фото сверху сразу и чуть ниже ростом */
    .pd-card.pd-cof::before{flex-basis:24%}
    .pd-card.pd-cof .pd-ph{height:27%}
@@ -1243,8 +1243,8 @@
    .sg-on{position:relative;isolation:isolate}
    .sg-on>:not(.sg-pill){position:relative;z-index:1}
    .sg-on>button.on{background:none!important;box-shadow:none!important}
-   /* подложка в группе одна и стоит под сахаром — корица подсвечивается сама */
-   .pd-tags.sg-on>button.on[data-g="cinnamon"]{background:#FFFBF6!important}
+   /* подложка в группе одна и стоит под сахаром — добавки подсвечиваются сами */
+   .pd-tags.sg-on>button.on[data-g="extra"]{background:#FFFBF6!important}
    .sg-pill{position:absolute;top:0;left:0;width:0;height:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;
      background:linear-gradient(135deg,#F5B83A,#EC9F1A);box-shadow:0 6px 16px rgba(236,159,26,.3)}
    .co-seg>button{transition:color .25s ease .05s}
@@ -2263,7 +2263,7 @@
    </div>
   </div>
 
-  <!-- Окно кофе: объём, сироп, сахар, корица. Доплаты должны совпадать с COFFEE_ADDONS в bot/index.js, размеры товаров — с SIZE_PRICES -->
+  <!-- Окно кофе: объём, сироп, сахар, корица. Кнопки рисует _cfFill из настройки дашборда, размеры товаров — с SIZE_PRICES -->
   <style>
    #coffee-addons-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;justify-content:center;background:rgba(253,239,226,.28);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}
    .cf-sh{position:relative;width:100%;max-width:560px;max-height:94vh;display:flex;flex-direction:column;background:#FDF6EC;border-radius:30px 30px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(45,21,5,.2);font-family:'Nunito',sans-serif;color:#22150b;animation:cfUp .36s cubic-bezier(.2,.8,.2,1) both}
@@ -2287,12 +2287,13 @@
    .cf-box{margin-top:16px;background:#FFFBF6;border-radius:22px;padding:14px;box-shadow:0 6px 18px rgba(45,21,5,.06)}
    .cf-h{display:flex;align-items:center;gap:10px;font:700 18px 'Playfair Display',serif}
    .cf-h svg{width:24px;height:24px;fill:none;stroke:#6B4423;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-   .cf-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+   .cf-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;margin-top:12px}
    .cf-seg button{min-height:52px;border:none;border-radius:999px;background:#F4EBDF;color:#3a2a1c;font:600 15px 'Nunito',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
    .cf-seg button small{font-size:12px;font-weight:600;color:#C98A16}
    .cf-seg button.on{background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff;box-shadow:0 6px 16px rgba(236,159,26,.28)}
    .cf-seg button.on small{color:#fff}
    .cf-syr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+   .cf-syr.cf-3{grid-template-columns:repeat(3,1fr)}
    .cf-syr button{position:relative;border:1.5px solid transparent;border-radius:20px;background:#FFFBF6;box-shadow:0 4px 14px rgba(45,21,5,.07);padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Nunito',sans-serif;transition:border-color .15s,background .15s}
    .cf-syr img{width:100%;height:58px;object-fit:contain}
    .cf-syr b{font:700 14px/1.15 'Playfair Display',serif;color:#22150b;margin-top:6px;text-align:center}
@@ -2304,7 +2305,7 @@
    .cf-sug{display:flex;gap:4px;margin-top:12px}
    .cf-sug button{flex:1;height:40px;border:none;border-radius:999px;background:transparent;color:#3a2a1c;font:600 14px 'Nunito',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
    .cf-sug button.on{background:linear-gradient(90deg,#EC9F1A,#F5B83A);color:#fff}
-   .cf-cin{display:flex;align-items:center;gap:10px;width:100%;height:100%;border:none;background:none;padding:0;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Nunito',sans-serif;color:#22150b}
+   .cf-cin{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:none;background:none;padding:0;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:'Nunito',sans-serif;color:#22150b}
    .cf-cin .cf-h{flex:1;flex-wrap:wrap;row-gap:2px}
    .cf-cin .cf-h small{flex-basis:100%;padding-left:34px;font:600 13px 'Nunito',sans-serif;color:#C98A16}
    .cf-tg{flex-shrink:0;width:50px;height:30px;border-radius:999px;background:#E6D8C6;position:relative;transition:background .2s}
@@ -2340,20 +2341,11 @@
 
       <div class="cf-box">
        <div class="cf-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v3M12 3v3"/></svg>Объём</div>
-       <div class="cf-seg">
-        <button type="button" data-group="volume" data-value="200 мл" data-extra="0" data-action="selectCoffeeAddon" data-arg1="volume" data-arg2="200 мл" data-arg3="0">200 мл</button>
-        <button type="button" data-group="volume" data-value="300 мл" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="volume" data-arg2="300 мл" data-arg3="0.5">300 мл<small>+0.50</small></button>
-        <button type="button" data-group="volume" data-value="400 мл" data-extra="1" data-action="selectCoffeeAddon" data-arg1="volume" data-arg2="400 мл" data-arg3="1">400 мл<small>+1.00</small></button>
-       </div>
+       <div class="cf-seg" id="cf-vol"></div>
       </div>
 
-      <div class="cf-h" style="margin-top:20px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.7l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>Сироп</div>
-      <div class="cf-syr">
-       <button type="button" data-group="syrup" data-value="сироп ваниль" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп ваниль" data-arg3="0.5"><img src="/images/syrup-vanilla.webp" alt=""><b>Ваниль</b><small>+0.50</small></button>
-       <button type="button" data-group="syrup" data-value="сироп карамель" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп карамель" data-arg3="0.5"><img src="/images/syrup-caramel.webp" alt=""><b>Карамель</b><small>+0.50</small></button>
-       <button type="button" data-group="syrup" data-value="сироп лесной орех" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп лесной орех" data-arg3="0.5"><img src="/images/syrup-hazelnut.svg" alt=""><b>Лесной орех</b><small>+0.50</small></button>
-       <button type="button" data-group="syrup" data-value="сироп кокос" data-extra="0.5" data-action="selectCoffeeAddon" data-arg1="syrup" data-arg2="сироп кокос" data-arg3="0.5"><img src="/images/syrup-coconut.webp" alt=""><b>Кокос</b><small>+0.50</small></button>
-      </div>
+      <div id="cf-syr-box"><div class="cf-h" style="margin-top:20px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.7l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>Сироп</div>
+      <div class="cf-syr" id="cf-syr"></div></div>
 
       <div class="cf-two">
        <div class="cf-box">
@@ -2364,9 +2356,7 @@
          <button type="button" data-group="sugar" data-value="2 ч.л. сахара" data-extra="0" data-action="selectCoffeeAddon" data-arg1="sugar" data-arg2="2 ч.л. сахара" data-arg3="0">2 ч.л.</button>
         </div>
        </div>
-       <div class="cf-box">
-        <button type="button" class="cf-cin" role="switch" aria-checked="false" data-group="cinnamon" data-value="корица" data-extra="0.3" data-action="selectCoffeeAddon" data-arg1="cinnamon" data-arg2="корица" data-arg3="0.3"><span class="cf-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20c-1.7-1.7-1.7-4.6 0-6.3L14.5 5.2c1.7-1.7 4.6-1.7 6.3 0"/><path d="M3.5 17.5c-1.2-2.6-.7-5.6 1.4-7.7L12 2.7"/><path d="M9 11l4 4"/></svg>Корица<small>+0.30</small></span><span class="cf-tg" aria-hidden="true"></span></button>
-       </div>
+       <div class="cf-box" id="cf-extra"></div>
       </div>
      </div>
     </div>
@@ -2861,6 +2851,7 @@
         const json = await res.json();
         if (json.ok && json.stock) {
           stockData = json.stock;
+          if (Array.isArray(json.coffee) && json.coffee.some(a => a.group === 'volume')) _coffee = json.coffee;
           if (Array.isArray(json.products)) _applyCatalog(json.products);
           // Применяем флаги «Новинка» / «Хит продаж» из Склада
           if (json.flags && typeof json.flags === 'object') {
@@ -3883,13 +3874,31 @@
       return _pd.st[id] || (_pd.st[id] = { qty: 1, size: p.sizes && p.sizes.length ? (p.sizes.find(function (o) { return o.stock !== 0; }) || p.sizes[0]).size : null,
         cf: /^coffee-/.test(id) ? _pdCf0() : null });
     }
-    function _pdCf0() { return { volume: '200 мл', sugar: '', syrup: '', cinnamon: '', ex: { volume: 0, sugar: 0, syrup: 0, cinnamon: 0 } }; }
+    // Добавки к кофе приходят из дашборда вместе с товарами. До этого — список по умолчанию (DEFAULT_COFFEE в bot/index.js)
+    var _coffee = [['200 мл', 'volume', 0], ['300 мл', 'volume', 50], ['400 мл', 'volume', 100], ['сироп ваниль', 'syrup', 50], ['сироп карамель', 'syrup', 50],
+      ['сироп лесной орех', 'syrup', 50], ['сироп кокос', 'syrup', 50], ['сироп мята', 'syrup', 50], ['корица', 'extra', 30]].map(function (a) { return { name: a[0], group: a[1], cents: a[2] }; });
+    var _SYR_PIC = { 'сироп ваниль': 'syrup-vanilla.webp', 'сироп карамель': 'syrup-caramel.webp', 'сироп лесной орех': 'syrup-hazelnut.svg', 'сироп кокос': 'syrup-coconut.webp', 'сироп мята': 'syrup-mint.svg' };
+    function _cfOf(g) { return _coffee.filter(function (a) { return a.group === g; }); }
+    function _cfLabel(n) { n = n.replace(/^сироп /, ''); return n.charAt(0).toUpperCase() + n.slice(1); }
+    function _cfPic(n) { return '<img src="/images/' + (_SYR_PIC[n] || 'syrup-any.svg') + '" alt="">'; }
+    function _cfBase() { return _cfOf('volume')[0].name; }
+    // доплата за одну добавку в рублях; null — такой сейчас нет
+    function _cfPrice(n) { if (/^[1-4] ч\.л\. сахара$/.test(n)) return 0; var a = _coffee.find(function (x) { return x.name === n; }); return a ? a.cents / 100 : null; }
+    function _cfParts(cf) { return [cf.volume, cf.sugar, cf.syrup].concat(_cfOf('extra').map(function (a) { return a.name; }).filter(function (n) { return cf.extra[n]; })).filter(Boolean); }
+    function _cfSum(cf) { return _cfParts(cf).reduce(function (s, n) { return s + (_cfPrice(n) || 0); }, 0); }
+    // объём, сахар и сироп — по одному, другие добавки можно вместе; сироп и добавку снимает повторное нажатие
+    function _cfPick(cf, g, v) {
+      if (g === 'extra') { cf.extra[v] = !cf.extra[v]; return; }
+      cf[g] = g === 'syrup' && cf.syrup === v ? '' : v;
+    }
+    function _cfOn(cf, g, v) { return g === 'extra' ? !!cf.extra[v] : cf[g] === v; }
+    function _pdCf0() { return { volume: _cfBase(), sugar: '', syrup: '', extra: {} }; }
     function _pdPrice(p, s) {
       if (s.size) { var o = p.sizes.find(function (x) { return x.size === s.size; }); return happyPrice(p, o ? o.price : p.price); }
-      if (s.cf) return happyPrice(p) + s.cf.ex.volume + s.cf.ex.sugar + s.cf.ex.syrup + s.cf.ex.cinnamon;
+      if (s.cf) return happyPrice(p) + _cfSum(s.cf);
       return happyPrice(p);
     }
-    function _pdAddons(s) { return s.cf ? [s.cf.volume, s.cf.sugar, s.cf.syrup, s.cf.cinnamon].filter(Boolean).join(', ') : ''; }
+    function _pdAddons(s) { return s.cf ? _cfParts(s.cf).join(', ') : ''; }
     function _pdItem(id, size, addons) {
       if (addons != null) return cart.find(function (i) { return !_isM(i) && i.product_id === id && (i.addons || '') === addons && !i.selected_size; });
       return cart.find(function (i) { return !_isM(i) && i.product_id === id && ((!size && !i.selected_size) || i.selected_size === size); });
@@ -3911,20 +3920,19 @@
     function _pdSlide(p) {
       var img = productImages[p.id], n = p.nutrition || {}, al = Array.isArray(p.allergens) ? p.allergens : [];
       var w = p.sizes && p.sizes.length ? null : p.weight, cof = /^coffee-/.test(p.id) && _pd.src !== 'preorder';
-      var opt = function (g, v, x, label, on, pic) {
-        return '<button type="button"' + (on ? ' class="on"' : '') + ' data-action="pdCf" data-g="' + g + '" data-v="' + escHtml(v) + '" data-x="' + x + '">' + (pic || '') + escHtml(label) + (x ? ' <small>+' + x.toFixed(2) + '</small>' : '') + '</button>';
+      var st = cof ? _pdSt(p.id).cf : null;
+      var opt = function (g, v, label, x, pic) {
+        return '<button type="button"' + (_cfOn(st, g, v) ? ' class="on"' : '') + ' data-action="pdCf" data-g="' + g + '" data-v="' + escHtml(v) + '">' + (pic || '') + escHtml(label) + (x ? ' <small>+' + x.toFixed(2) + '</small>' : '') + '</button>';
       };
-      var cf = cof ? '<div class="pd-cfh">Объём</div><div class="pd-tags pd-opt">' + opt('volume', '200 мл', 0, '200 мл', 1) + opt('volume', '300 мл', 0.5, '300 мл') + opt('volume', '400 мл', 1, '400 мл') + '</div>'
-        + '<div class="pd-cfh">Сироп</div><div class="pd-tags pd-opt">'
-        + opt('syrup', 'сироп ваниль', 0.5, 'Ваниль', 0, '<img src="/images/syrup-vanilla.webp" alt="">')
-        + opt('syrup', 'сироп карамель', 0.5, 'Карамель', 0, '<img src="/images/syrup-caramel.webp" alt="">')
-        + opt('syrup', 'сироп лесной орех', 0.5, 'Лесной орех', 0, '<img src="/images/syrup-hazelnut.svg" alt="">')
-        + opt('syrup', 'сироп кокос', 0.5, 'Кокос', 0, '<img src="/images/syrup-coconut.webp" alt="">') + '</div>'
-        + '<div class="pd-cfh">Сахар и корица</div><div class="pd-tags pd-opt">' + opt('sugar', '', 0, 'Без сахара', 1) + opt('sugar', '1 ч.л. сахара', 0, '1 ч.л.') + opt('sugar', '2 ч.л. сахара', 0, '2 ч.л.') + opt('cinnamon', 'корица', 0.3, 'Корица') + '</div>' : '';
+      var opts = function (g, pic) { return _cfOf(g).map(function (a) { return opt(g, a.name, _cfLabel(a.name), a.cents / 100, pic ? _cfPic(a.name) : ''); }).join(''); };
+      var cf = cof ? '<div class="pd-cfh">Объём</div><div class="pd-tags pd-opt">' + opts('volume') + '</div>'
+        + (_cfOf('syrup').length ? '<div class="pd-cfh">Сироп</div><div class="pd-tags pd-opt">' + opts('syrup', 1) + '</div>' : '')
+        + '<div class="pd-cfh">' + (_cfOf('extra').length ? 'Сахар и добавки' : 'Сахар') + '</div><div class="pd-tags pd-opt">' + opt('sugar', '', 'Без сахара') + opt('sugar', '1 ч.л. сахара', '1 ч.л.') + opt('sugar', '2 ч.л. сахара', '2 ч.л.') + opts('extra') + '</div>' : '';
+      var vols = _cfOf('volume');
       var tags = (p.sizes && p.sizes.length ? p.sizes.map(function (o) {
           return '<button type="button"' + (o.size === _pdSt(p.id).size ? ' class="on"' : '') + ' data-action="pdSize" data-arg="' + escHtml(o.size) + '">' + escHtml(_pdW(o.size)) + '</button>';
         }).join('') : '')
-        + (/^coffee-/.test(p.id) ? (cof ? '' : '<span>200–400 мл</span>') : (w ? '<span>' + escHtml(_pdW(w)) + '</span>' : ''))
+        + (/^coffee-/.test(p.id) ? (cof ? '' : '<span>' + escHtml(vols.length > 1 ? parseInt(vols[0].name) + '–' + vols[vols.length - 1].name : vols[0].name) + '</span>') : (w ? '<span>' + escHtml(_pdW(w)) + '</span>' : ''))
         + (n.calories != null ? '<span>' + escHtml(n.calories + ' ккал') + '</span>' : '')
         + '<button type="button" class="pd-mb" data-action="pdMore" aria-expanded="false">Подробнее<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
       var more = (n.protein != null ? '<h4>Б · Ж · У на 100 г</h4><p>' + escHtml(n.protein + ' · ' + n.fat + ' · ' + n.carbs + ' г') + '</p>' : '')
@@ -3980,7 +3988,7 @@
       var left = _pdLeft(p, s.size), it = s.cf ? _pdItem(id, null, _pdAddons(s)) : _pdItem(id, s.size);
       if (s.qty > Math.max(1, left)) s.qty = Math.max(1, left);
       var cups = s.cf ? cart.filter(function (i) { return !_isM(i) && i.product_id === id; }) : [];
-      foot.innerHTML = (s.cf ? (cups.length ? '<p class="pd-in">В корзине: ' + cups.map(function (i) { return escHtml(i.addons || '200 мл') + (i.quantity > 1 ? ' × ' + i.quantity : ''); }).join(' · ') + '</p>' : '')
+      foot.innerHTML = (s.cf ? (cups.length ? '<p class="pd-in">В корзине: ' + cups.map(function (i) { return escHtml(i.addons || _cfBase()) + (i.quantity > 1 ? ' × ' + i.quantity : ''); }).join(' · ') + '</p>' : '')
           : (it ? '<p class="pd-in">Уже в корзине: ' + it.quantity + ' шт.</p>' : ''))
         + '<div class="pd-row"><div class="pd-step"><button type="button" data-action="pdQty" data-arg="-1" aria-label="Меньше"' + (s.qty <= 1 ? ' disabled' : '') + '>−</button><span>' + s.qty + '</span><button type="button" data-action="pdQty" data-arg="1" aria-label="Больше"' + (s.qty >= left ? ' disabled' : '') + '>+</button></div>'
         + (left > 0 ? '<button type="button" class="pd-add" data-action="pdAdd"><span>В корзину · <span class="rn">' + (price * s.qty).toFixed(2) + '</span></span>' + BYN + '</button>' : '<div class="pd-oos" style="flex:1">Больше нет в наличии</div>')
@@ -4004,11 +4012,9 @@
     }
     function pdCf(el) {
       var id = _pdId(el); if (!id) return;
-      var cf = _pdSt(id).cf, g = el.dataset.g, v = el.dataset.v, x = +el.dataset.x || 0; if (!cf) return;
-      // сироп и корицу можно снять повторным нажатием
-      if ((g === 'syrup' || g === 'cinnamon') && cf[g] === v) { v = ''; x = 0; }
-      cf[g] = v; cf.ex[g] = x;
-      el.closest('.pd-card').querySelectorAll('[data-g="' + g + '"]').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
+      var cf = _pdSt(id).cf, g = el.dataset.g; if (!cf) return;
+      _cfPick(cf, g, el.dataset.v);
+      el.closest('.pd-card').querySelectorAll('[data-g="' + g + '"]').forEach(function (b) { b.classList.toggle('on', _cfOn(cf, g, b.dataset.v)); });
       _pdFoot(id);
     }
     function pdAdd(el) {
@@ -4022,7 +4028,7 @@
       s.qty = 1;
       if (s.cf) {
         s.cf = _pdCf0();
-        el.closest('.pd-card').querySelectorAll('[data-g]').forEach(function (b) { b.classList.toggle('on', b.dataset.v === s.cf[b.dataset.g]); });
+        el.closest('.pd-card').querySelectorAll('[data-g]').forEach(function (b) { b.classList.toggle('on', _cfOn(s.cf, b.dataset.g, b.dataset.v)); });
       }
       _pdFoot(id);
       try { Telegram.WebApp.HapticFeedback.notificationOccurred('success'); } catch (e) {}
@@ -4223,8 +4229,7 @@
     }
 
     // Цены в корзине — как у сервера сейчас: счастливый час мог начаться или кончиться, а «Повторить заказ»
-    // приносит старые. Доплаты за кофе — как в карточке товара и COFFEE_ADDONS на сервере.
-    var _CF_X = { '300 мл': 0.5, '400 мл': 1, 'сироп ваниль': 0.5, 'сироп карамель': 0.5, 'сироп лесной орех': 0.5, 'сироп кокос': 0.5, 'корица': 0.3 };
+    // приносит старые. Доплаты за кофе приходят из дашборда; добавку, которой больше нет, убираем и говорим об этом
     function _repriceCart() {
       var changed = false;
       cart.forEach(function (i) {
@@ -4234,7 +4239,11 @@
         var o = i.selected_size && p.sizes ? p.sizes.find(function (x) { return x.size === i.selected_size; }) : null;
         if (i.selected_size && !o) return;
         var base = o ? o.price : p.price, price = _isM(i) ? base : happyPrice(p, base);
-        if (i.addons) i.addons.split(', ').forEach(function (a) { price += _CF_X[a] || 0; });
+        if (i.addons) {
+          var parts = i.addons.split(', '), have = parts.filter(function (a) { return _cfPrice(a) != null; });
+          if (have.length < parts.length) { showToast('Этой добавки больше нет: ' + parts.filter(function (a) { return have.indexOf(a) < 0; }).join(', '), 'info'); if (!have.some(function (a) { return _cfOf('volume').some(function (v) { return v.name === a; }); })) have.unshift(_cfBase()); i.addons = have.join(', '); }
+          have.forEach(function (a) { price += _cfPrice(a); });
+        }
         if (typeof price === 'number' && Math.abs(price - i.price) >= 0.005) { i.price = price; changed = true; }
       });
       return changed;
@@ -6972,8 +6981,7 @@
     var _coffeeAddonProductId = null, _coffeeAddonPrice = 0;
     var _coffeeAddonQty = 1;
     var _coffeeModalMode = 'preorder';
-    var _coffeeAddons = { volume: '200 мл', sugar: '', syrup: '', cinnamon: '' };
-    var _coffeeAddonExtras = { volume: 0, sugar: 0, syrup: 0, cinnamon: 0 };
+    var _coffeeAddons = null; // как s.cf в карточке товара
 
     function openCoffeeModal(productId, price, mode) {
       _coffeeAddonProductId = productId;
@@ -6982,8 +6990,8 @@
       _coffeeModalMode = mode || 'preorder';
       // новый напиток — цена появляется сразу, без прокрутки от прошлого
       ['coffee-modal-price', 'coffee-modal-total'].forEach(function (id) { var e = document.getElementById(id); if (e) delete e.dataset.rv; });
-      _coffeeAddons = { volume: '200 мл', sugar: '', syrup: '', cinnamon: '' };
-      _coffeeAddonExtras = { volume: 0, sugar: 0, syrup: 0, cinnamon: 0 };
+      _coffeeAddons = _pdCf0();
+      _cfFill();
       var product = productsById.get(productId);
       var nameEl = document.getElementById('coffee-modal-name');
       if (nameEl) nameEl.textContent = product ? product.name : '';
@@ -7000,12 +7008,7 @@
       }
       var qtyEl = document.getElementById('coffee-modal-qty');
       if (qtyEl) qtyEl.textContent = '1';
-      var _addonDefaults = { volume: '200 мл', sugar: '', syrup: '', cinnamon: '' };
-      ['volume','sugar','syrup','cinnamon'].forEach(function(group) {
-        document.querySelectorAll('#coffee-addons-overlay [data-group="' + group + '"]').forEach(function(btn) {
-          _setAddonBtnActive(btn, btn.dataset.value === _addonDefaults[group]);
-        });
-      });
+      _cfMark();
       updateCoffeeModalTotal();
       var ov = document.getElementById('coffee-addons-overlay');
       if (ov) ov.style.display = 'flex';
@@ -7020,14 +7023,27 @@
       if (ov) ov.style.display = 'none';
     }
 
-    function selectCoffeeAddon(group, value, extra) {
-      // сироп и корицу можно снять повторным нажатием
-      if ((group === 'syrup' || group === 'cinnamon') && value && _coffeeAddons[group] === value) { value = ''; extra = 0; }
-      _coffeeAddons[group] = value;
-      _coffeeAddonExtras[group] = extra || 0;
-      document.querySelectorAll('#coffee-addons-overlay [data-group="' + group + '"]').forEach(function(btn) {
-        _setAddonBtnActive(btn, btn.dataset.value === value);
-      });
+    function _cfFill() {
+      var btn = function (a, html, cls) {
+        return '<button type="button"' + (cls || '') + ' data-group="' + a.group + '" data-value="' + escHtml(a.name) + '" data-action="selectCoffeeAddon" data-arg1="' + a.group + '" data-arg2="' + escHtml(a.name) + '">' + html + '</button>';
+      };
+      var plus = function (a) { return a.cents ? '<small>+' + (a.cents / 100).toFixed(2) + '</small>' : ''; };
+      document.getElementById('cf-vol').innerHTML = _cfOf('volume').map(function (a) { return btn(a, escHtml(a.name) + plus(a)); }).join('');
+      document.getElementById('cf-syr').innerHTML = _cfOf('syrup').map(function (a) { return btn(a, _cfPic(a.name) + '<b>' + escHtml(_cfLabel(a.name)) + '</b>' + plus(a)); }).join('');
+      document.getElementById('cf-syr').classList.toggle('cf-3', _cfOf('syrup').length % 4 === 1); // пятый сироп не остаётся один в строке
+      document.getElementById('cf-syr-box').style.display = _cfOf('syrup').length ? '' : 'none';
+      var ex = document.getElementById('cf-extra'); ex.style.display = _cfOf('extra').length ? '' : 'none';
+      ex.innerHTML = _cfOf('extra').map(function (a) {
+        return btn(a, '<span class="cf-h">' + (a.name === 'корица' ? _CIN_SVG : '') + escHtml(_cfLabel(a.name)) + plus(a) + '</span><span class="cf-tg" aria-hidden="true"></span>', ' class="cf-cin" role="switch"');
+      }).join('');
+    }
+    var _CIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20c-1.7-1.7-1.7-4.6 0-6.3L14.5 5.2c1.7-1.7 4.6-1.7 6.3 0"/><path d="M3.5 17.5c-1.2-2.6-.7-5.6 1.4-7.7L12 2.7"/><path d="M9 11l4 4"/></svg>';
+    function _cfMark() {
+      document.querySelectorAll('#coffee-addons-overlay [data-group]').forEach(function (b) { _setAddonBtnActive(b, _cfOn(_coffeeAddons, b.dataset.group, b.dataset.value)); });
+    }
+    function selectCoffeeAddon(group, value) {
+      _cfPick(_coffeeAddons, group, value || '');
+      _cfMark();
       updateCoffeeModalTotal();
     }
 
@@ -7037,7 +7053,7 @@
     }
 
     function updateCoffeeModalTotal() {
-      var extra = _coffeeAddonExtras.volume + _coffeeAddonExtras.sugar + _coffeeAddonExtras.syrup + _coffeeAddonExtras.cinnamon;
+      var extra = _cfSum(_coffeeAddons);
       var unitPrice = _coffeeAddonPrice + extra;
       var total = unitPrice * _coffeeAddonQty;
       var priceEl = document.getElementById('coffee-modal-price');
@@ -7067,10 +7083,9 @@
     }
 
     function confirmCoffeeAddon() {
-      var extra = _coffeeAddonExtras.volume + _coffeeAddonExtras.sugar + _coffeeAddonExtras.syrup + _coffeeAddonExtras.cinnamon;
+      var extra = _cfSum(_coffeeAddons);
       var finalPrice = _coffeeAddonPrice + extra;
-      var parts = [_coffeeAddons.volume, _coffeeAddons.sugar, _coffeeAddons.syrup, _coffeeAddons.cinnamon].filter(Boolean);
-      var addons = parts.join(', ');
+      var addons = _cfParts(_coffeeAddons).join(', ');
       var product = productsById.get(_coffeeAddonProductId);
       if (!product) { closeCoffeeAddons(); return; }
       if (_coffeeModalMode === 'preorder') {
