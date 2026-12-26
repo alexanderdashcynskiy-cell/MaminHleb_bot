@@ -6,7 +6,7 @@ const SHOP = {
   contact: { city: 'Витебск', street: 'ул. Ленина, 74', phone: '+375 (29) 722-20-22' },
   happy: { on: true, weekday: [1140, 1200], weekend: [1020, 1080], pct: 30, categories: ['Хлеб', 'Пироги', 'Пирожки', 'Пицца'], names: ['пончик глазированный'], till: false },
   delivery: { cents: 350, from: 30, to: 40 },
-  preorder: { span: [420, 660], limit: 0 }, // limit 0 — без лимита на день
+  preorder: { span: [420, 660], limit: 0, till: 1260 }, // limit 0 — без лимита на день; till — до скольких принимаем накануне
 };
 const whole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const isSpan = (v) => Array.isArray(v) && v.length === 2 && whole(v[0], 0, 1439) && whole(v[1], 0, 1439) && v[0] < v[1];
@@ -19,7 +19,7 @@ const OK = {
   contact: v => text(v.city, 40) && text(v.street, 80) && typeof v.phone === 'string' && /^\+?[\d ()-]{7,25}$/.test(v.phone),
   happy: v => typeof v.on === 'boolean' && isSpan(v.weekday) && isSpan(v.weekend) && whole(v.pct, 1, 90) && texts(v.categories) && texts(v.names),
   delivery: v => whole(v.cents, 0, 10_000) && whole(v.from, 5, 600) && whole(v.to, 5, 600) && v.from <= v.to,
-  preorder: v => isSpan(v.span) && whole(v.limit, 0, 1000),
+  preorder: v => isSpan(v.span) && whole(v.limit, 0, 1000) && whole(v.till, 0, 1439),
 };
 
 /** Нет записи или она испорчена — прежние значения. */
@@ -30,6 +30,8 @@ async function loadShop(db) {
   for (const s of Object.keys(SHOP)) {
     let v = null;
     try { v = JSON.parse(rows.find(r => r.key === `crm_shop_${s}`)?.value || 'null'); } catch { /* прежние значения */ }
+    // Запись до появления нового поля: недостающее берём из прежних значений
+    if (s === 'preorder' && v && typeof v === 'object') v = { ...SHOP.preorder, ...v };
     out[s] = v && typeof v === 'object' && OK[s](v) ? v : SHOP[s];
   }
   return out;
@@ -76,6 +78,9 @@ async function fullDays(db, limit) {
   return Array.from({ length: 31 }, (_, i) => minsk(Date.now() + i * 86400_000).day).filter(d => (n[dm(d)] || 0) >= limit);
 }
 
+/** Ближайший день, на который ещё принимаем предзаказ: завтра, а после часа till — послезавтра. */
+const firstPreorderDay = (till, now = Date.now()) => minsk(now + (minsk(now).min < till ? 1 : 2) * 86400_000).day;
+
 /** Счастливый час сегодня, минуты от и до: по расписанию и только пока пекарня открыта. null — его нет. */
 function happySpan(shop, now) {
   const { day, week } = minsk(now), open = daySpan(shop.hours, day), w = week === 0 || week === 6 ? shop.happy.weekend : shop.happy.weekday;
@@ -91,4 +96,4 @@ function isHappy(shop, now) {
 const key = (s) => String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
 const happyItem = (happy, p) => p.category !== 'Кофе' && (happy.categories.includes(p.category) || happy.names.map(key).some(n => n === p.key || n === key(p.name)));
 
-module.exports = { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem, preorderCounts, fullDays, dm, hhmm };
+module.exports = { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem, preorderCounts, fullDays, firstPreorderDay, dm, hhmm };

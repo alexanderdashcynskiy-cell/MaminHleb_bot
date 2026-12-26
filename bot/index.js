@@ -9,7 +9,7 @@ const rateLimit = require('express-rate-limit');
 const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
 const { PerkError, promoCode, previewPerks, friendInfo, takePerks, spendBonus } = require('./perks');
-const { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem, preorderCounts, fullDays, dm, hhmm } = require('./shop');
+const { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem, preorderCounts, fullDays, firstPreorderDay, dm, hhmm } = require('./shop');
 const { ChatError, unread, readChat, sendChat } = require('./chat');
 
 const app = express();
@@ -1067,7 +1067,7 @@ app.post('/order', orderLimiter, async (req, res) => {
     const fullM = fullTimeStr.match(/^(\d{4})-(\d{2})-(\d{2})\s+в\s+(\d{1,2}):(\d{2})$/);
     if (!fullM) return res.status(400).json({ ok: false, error: 'invalid_preorder_time_format' });
     const totalMin = parseInt(fullM[4], 10) * 60 + parseInt(fullM[5], 10);
-    const { hours, preorder: { span } } = await loadShop(pgPool);
+    const { hours, preorder: { span, till } } = await loadShop(pgPool);
     if (totalMin < span[0] || totalMin > span[1]) {
       return res.status(400).json({ ok: false, error: 'preorder_time_out_of_range', message: `Предзаказы выдаём ${hhmm(span[0])}–${hhmm(span[1])}. Выберите другое время` });
     }
@@ -1075,6 +1075,9 @@ app.post('/order', orderLimiter, async (req, res) => {
     const orderAt = Date.UTC(+fullM[1], +fullM[2] - 1, +fullM[3]) + totalMin * 60_000;
     if (!(orderAt > minskNow().getTime())) {
       return res.status(400).json({ ok: false, error: 'preorder_date_in_past', message: 'Это время уже прошло. Выберите другое' });
+    }
+    if (fullM[0].slice(0, 10) < firstPreorderDay(till)) {
+      return res.status(400).json({ ok: false, error: 'preorder_too_late', message: `Предзаказ принимаем накануне до ${hhmm(till)}. Выберите другой день` });
     }
     if (!daySpan(hours, fullM[0].slice(0, 10))) {
       return res.status(400).json({ ok: false, error: 'preorder_day_closed', message: 'В этот день пекарня закрыта. Выберите другую дату' });
@@ -1388,7 +1391,7 @@ app.get('/api/config', hhLimiter, async (req, res) => {
   const old = ([start, end]) => ({ start: start / 60, end: end / 60 });
   res.json({
     ok: true,
-    shop: { hours, contact, delivery, preorder: { span: preorder.span, full: _shopCache.full }, happy: { on: happy.on, weekday: happy.weekday, weekend: happy.weekend, pct: happy.pct } },
+    shop: { hours, contact, delivery, preorder: { span: preorder.span, till: preorder.till, full: _shopCache.full }, happy: { on: happy.on, weekday: happy.weekday, weekend: happy.weekend, pct: happy.pct } },
     // Прежний вид: приложение, открытое до обновления
     happyHour: { weekday: old(happy.weekday), weekend: old(happy.weekend), discount: happy.on ? happy.pct / 100 : 0 },
     // База ссылки для QR в чеке; только https, иначе не отдаём

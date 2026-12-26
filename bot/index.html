@@ -2073,7 +2073,7 @@
       <h1 class="pr-ttl"><em>Утренний</em><b>предзаказ</b></h1>
       <i class="pr-ln"></i>
       <div class="pr-steps">
-       <div><i>01</i><b>до 22:00</b><span>заказ</span></div>
+       <div><i>01</i><b class="js-po-till">до 21:00</b><span>заказ</span></div>
        <div><i>02</i><b class="js-po-from">к 07:00</b><span>готовим</span></div>
        <div><i>03</i><b class="js-po-to">до 11:00</b><span>заберите</span></div>
       </div>
@@ -3299,8 +3299,7 @@
             var dateInput = document.getElementById('preorder-date');
             var timeInput = document.getElementById('preorder-time');
             if (dateInput) {
-              var now = new Date();
-              var localDate = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+              var localDate = _poFirst();
               dateInput.min = localDate; dateInput.max = _morningMax();
               var heroDate = document.getElementById('po-hero-date');
               if (heroDate) { heroDate.min = localDate; heroDate.max = _morningMax(); }
@@ -4888,7 +4887,7 @@
       contact: { city: 'Витебск', street: 'ул. Ленина, 74', phone: '+375 (29) 722-20-22' },
       happy: { on: true, weekday: [1140, 1200], weekend: [1020, 1080], pct: 30 },
       delivery: { cents: 350, from: 30, to: 40 },
-      preorder: { span: [420, 660], full: [] },
+      preorder: { span: [420, 660], till: 1260, full: [] },
     };
     // Пока каталог не загрузился: на что действует скидка. Дальше сервер отмечает товары сам (hh)
     const HH_CATEGORIES = ['bread','pies','pastries','pizza'];
@@ -4922,6 +4921,8 @@
     // Предзаказ: часы выдачи и дни, на которые заказов уже хватает
     function _poHours() { return _shop.preorder.span.map(_hm).join('–'); }
     function _poOff(t) { return t < _hm(_shop.preorder.span[0]) || t > _hm(_shop.preorder.span[1]); }
+    // Ближайший день, на который ещё принимаем: завтра, а после часа till — послезавтра
+    function _poFirst() { return _minsk(_minsk().min < _shop.preorder.till ? 1 : 2).day; }
     function _poFull(day) { return _shop.preorder.full.indexOf(day) !== -1; }
     // Счастливый час сегодня, минуты от и до; null — его нет
     function _hhSpan() {
@@ -4951,7 +4952,7 @@
       set('.js-deliv', _delivMin() + ' мин');
       document.querySelectorAll('.js-tel').forEach(function (e) { e.href = _telHref(); });
       var po = _shop.preorder.span.map(_hm), pt = document.getElementById('preorder-time');
-      set('.js-po-from', 'к ' + po[0]); set('.js-po-to', 'до ' + po[1]); set('.js-po-span', _poHours());
+      set('.js-po-from', 'к ' + po[0]); set('.js-po-to', 'до ' + po[1]); set('.js-po-span', _poHours()); set('.js-po-till', 'до ' + _hm(_shop.preorder.till));
       if (pt) { pt.min = po[0]; pt.max = po[1]; }
       var l = _hoursLines(); set('#mf-h1', l[0]); set('#mf-h2', l[1]);
       set('#co-del-cost', (_shop.delivery.cents / 100).toFixed(2));
@@ -5056,7 +5057,7 @@
         if (_poOff(tv)) return 'Время ' + _poHours();
         if (!_daySpan(document.getElementById('preorder-date').value)) return 'В этот день закрыто';
         if (_poFull(document.getElementById('preorder-date').value)) return 'Этот день заполнен';
-        if (_morningPast()) return 'Время прошло';
+        if (_morningPast()) return 'На этот день поздно';
         if (_morningFar()) return 'До 30 дней';
         return '';
       }
@@ -5067,10 +5068,10 @@
       } else if (!document.getElementById('checkout-pickup-time').value) return 'Выберите время';
       return '';
     }
-    // Предзаказ на сегодня, а час уже прошёл
+    // На этот день уже не принимаем: предзаказ делают накануне
     function _morningPast() {
-      var d = document.getElementById('preorder-date').value, t = document.getElementById('preorder-time').value;
-      return !!d && !!t && d + 'T' + t <= new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 16);
+      var d = document.getElementById('preorder-date').value;
+      return !!d && d < _poFirst();
     }
     // Предзаказ — не дальше 30 дней, как на сервере
     function _morningMax() { return new Date(Date.now() + 3 * 3600 * 1000 + 30 * 86400000).toISOString().slice(0, 10); }
@@ -5397,7 +5398,7 @@
       if (m) {
         ['pickup-time-section', 'address-section', 'payment-section'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
         var dv = document.getElementById('preorder-date');
-        if (dv && !dv.value) syncPreorderDate(_poTomorrow());
+        if (dv && (!dv.value || _morningPast())) syncPreorderDate(_poTomorrow());
         _renderMorningWarn();
         updateCheckoutTotal();
       } else {
@@ -5571,7 +5572,7 @@
         if (_poOff(timeVal)) { resetBtn(); showToast('Время получения: ' + _poHours(), 'err'); return; }
         if (!_daySpan(dateVal)) { resetBtn(); showToast('В этот день пекарня закрыта. Выберите другую дату', 'err'); return; }
         if (_poFull(dateVal)) { resetBtn(); showToast('На этот день предзаказов уже достаточно. Выберите другой', 'err'); return; }
-        if (_morningPast()) { resetBtn(); showToast('Это время уже прошло. Выберите другое', 'err'); return; }
+        if (_morningPast()) { resetBtn(); showToast('Предзаказ принимаем накануне до ' + _hm(_shop.preorder.till) + '. Выберите другой день', 'err'); return; }
         if (_morningFar()) { resetBtn(); showToast('Предзаказ можно оформить не дальше чем на 30 дней', 'err'); return; }
         if (!name || !phone) { resetBtn(); showToast('Пожалуйста, укажите имя и телефон', 'err'); return; }
         if (!validatePhone(phone)) { resetBtn(); showToast('Укажите реальный номер: +375 (25/29/33/44) XXX-XX-XX', 'err'); return; }
@@ -5922,10 +5923,11 @@
     }
 
     // Дата предзаказа: чип в шапке и поле в окне оформления показывают одно значение
-    // Ближайший рабочий день начиная с завтра, на который ещё есть место
+    // Ближайший рабочий день, на который ещё принимаем и есть место
     function _poTomorrow() {
-      for (var i = 1; i < 30; i++) if (_daySpan(_minsk(i).day) && !_poFull(_minsk(i).day)) return _minsk(i).day;
-      return _minsk(1).day;
+      var first = _poFirst();
+      for (var i = 1; i <= 30; i++) { var d = _minsk(i).day; if (d >= first && _daySpan(d) && !_poFull(d)) return d; }
+      return first;
     }
     function _poDateLabel(v) {
       if (!v) return 'Выберите дату';
@@ -6317,7 +6319,7 @@
       } else if (mins >= hhStart && mins < hhEnd) {
         s = { icon: 'clock', title: 'Счастливый час · −' + pct + '%', sub: 'На выпечку до ' + end + ' · осталось ' + _fmtLeft(hhEnd - mins), act: 'hh' };
       } else if (mins >= evening || !_friendOn()) {
-        s = { icon: 'sun', title: 'Завтрак к утру?', sub: !_daySpan(_minsk(1).day) ? 'Завтра закрыто, выберите другой день' : _poFull(_minsk(1).day) ? 'На завтра мест нет, выберите другой день' : 'Оформите предзаказ на завтра', act: 'preorder' };
+        s = { icon: 'sun', title: 'Завтрак к утру?', sub: !_daySpan(_minsk(1).day) ? 'Завтра закрыто, выберите другой день' : _poFull(_minsk(1).day) ? 'На завтра мест нет, выберите другой день' : _poFirst() > _minsk(1).day ? 'Ближайший день: ' + _poDateLabel(_poTomorrow()) : 'Оформите предзаказ на завтра', act: 'preorder' };
       } else {
         s = { icon: 'gift', title: 'Приведи друга', sub: 'Ему −' + _perks.friend.percent + '%, вам ' + _perks.friend.bonus + ' ' + _bonusWord(_perks.friend.bonus), act: 'referral' };
       }
