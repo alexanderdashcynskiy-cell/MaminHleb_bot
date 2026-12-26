@@ -234,8 +234,8 @@ const UNTRACKED_CATEGORY = 'Кофе';
 // Как сравнивает названия CRM: без регистра, лишних пробелов и разницы «ё/е».
 const nameKey = (s) => String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
 const CATALOG_BY_KEY = new Map(CATALOG.map(p => [nameKey(p.name), p]));
-// Разделы меню приложения. Товар из другой категории («Другое») в приложение не попадает.
-const APP_CATEGORIES = new Map(CATALOG.map(p => [nameKey(p.category), p.category]));
+// Разделы меню приложения. Товар без раздела или из незнакомого в приложение не попадает.
+const APP_CATEGORIES = new Map([...CATALOG.map(p => p.category), 'Напитки', 'Другое'].map(c => [nameKey(c), c]));
 
 async function syncCatalogToWarehouse() {
   if (!pgPool) return;

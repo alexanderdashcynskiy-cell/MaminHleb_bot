@@ -453,6 +453,8 @@
        <button data-action="selectCategory" data-arg="pastries" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/pastries.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пирожки</span><div class="cat-inner-border"></div></div></button>
        <button data-action="selectCategory" data-arg="pizza" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/pizza.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Пицца</span><div class="cat-inner-border"></div></div></button>
        <button data-action="selectCategory" data-arg="desserts" class="cat-btn flex-shrink-0"><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/desserts.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Десерты</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="drinks" class="cat-btn flex-shrink-0" hidden><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/drinks.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Напитки</span><div class="cat-inner-border"></div></div></button>
+       <button data-action="selectCategory" data-arg="other" class="cat-btn flex-shrink-0" hidden><div class="cat-pill pl-1 pr-6 rounded-full bg-beige flex items-center gap-2" style="box-shadow:0 2px 6px rgba(0,0,0,0.03);"><div class="cat-pill-shimmer"></div><div class="cat-pill-glow"></div><div class="rounded-full bg-warmWhite flex items-center justify-center flex-shrink-0"><div class="cat-icon-wrap"><img src="/images/cat/other.webp" alt="" width="42" height="42" decoding="async" style="width:42px;height:42px;object-fit:contain;display:block;"></div></div><span class="cat-label font-semibold text-coffee whitespace-nowrap" style="position:relative;z-index:1;">Другое</span><div class="cat-inner-border"></div></div></button>
       </div>
      </div>
     </div>
@@ -2531,7 +2533,7 @@
     function _nameKey(s) { return String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' '); }
     const _ownProducts = products.slice();
     const _ownByKey = new Map(_ownProducts.map(p => [_nameKey(p.name), p]));
-    const _APP_CAT = { 'Хлеб': 'bread', 'Пироги': 'pies', 'Торты': 'cakes', 'Пирожки': 'pastries', 'Пицца': 'pizza', 'Кофе': 'buns', 'Десерты': 'desserts' };
+    const _APP_CAT = { 'Хлеб': 'bread', 'Пироги': 'pies', 'Торты': 'cakes', 'Пирожки': 'pastries', 'Пицца': 'pizza', 'Кофе': 'buns', 'Десерты': 'desserts', 'Напитки': 'drinks', 'Другое': 'other' };
     function _applyCatalog(list) {
       const live = new Set();
       list.forEach(d => {
@@ -2552,6 +2554,12 @@
       // порядок в меню прежний, новые товары — в конце
       const own = _ownProducts.filter(p => live.has(p));
       products.splice(0, products.length, ...own, ...[...live].filter(p => !own.includes(p)));
+      // «Напитки» и «Другое» появляются, только когда в них есть товары
+      ['drinks', 'other'].forEach(c => {
+        const btn = document.querySelector('.cat-btn[data-arg="' + c + '"]'), empty = !products.some(p => p.category === c);
+        if (btn) btn.hidden = empty;
+        if (empty && currentCategory === c) selectCategory('all');
+      });
     }
 
     // ── Product Images ─────────────────────────────────────────────────────────
@@ -2812,7 +2820,7 @@
     // Экранирование HTML для пользовательских строк (имена товаров из корзины, адреса, и т.п.)
     // Товар без фото: рисунок его раздела. Размер задаёт font-size вокруг
     function _catPic(p) { return '<span class="cat-pic" style="background-image:url(/images/cat/' + (p && _CAT_PIC.has(p.category) ? p.category : 'bread') + '.webp)"></span>'; }
-    const _CAT_PIC = new Set(['bread', 'buns', 'cakes', 'desserts', 'pastries', 'pies', 'pizza']);
+    const _CAT_PIC = new Set(['bread', 'buns', 'cakes', 'desserts', 'pastries', 'pies', 'pizza', 'drinks', 'other']);
     function escHtml(s) {
       if (s == null) return '';
       return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -2828,7 +2836,7 @@
       { name: 'Елена', rating: 5, text: 'Пироги просто объедение! Рекомендую всем друзьям.' }
     ];
     // Предзаказ «к утру» оформляется из общей корзины; к утру готовим только эти категории
-    var MORNING_CATS = ['pastries', 'pizza', 'bread', 'pies', 'buns'];
+    var MORNING_CATS = ['pastries', 'pizza', 'bread', 'pies', 'buns', 'drinks'];
     // В корзине два блока: «заказ сейчас» (товары из меню) и «предзаказ к утру» (с экрана предзаказа, mode: 'morning').
     // cartMode — какой блок сейчас оформляется в окне «Оформление»
     var cartMode = 'now';
@@ -3310,7 +3318,7 @@
     // ── Products ───────────────────────────────────────────────────────────────
     function selectCategory(category) {
       currentCategory = category;
-      const titles = { all: 'РЕКОМЕНДУЕМЫЕ', bread: 'ХЛЕБ', pies: 'ПИРОГИ', cakes: 'ТОРТЫ', pastries: 'ПИРОЖКИ', pizza: 'ПИЦЦА', buns: 'КОФЕ', desserts: 'ДЕСЕРТЫ' };
+      const titles = { all: 'РЕКОМЕНДУЕМЫЕ', bread: 'ХЛЕБ', pies: 'ПИРОГИ', cakes: 'ТОРТЫ', pastries: 'ПИРОЖКИ', pizza: 'ПИЦЦА', buns: 'КОФЕ', desserts: 'ДЕСЕРТЫ', drinks: 'НАПИТКИ', other: 'ДРУГОЕ' };
       document.getElementById('products-section-title').textContent = titles[category] || 'РЕКОМЕНДУЕМЫЕ';
       var _cw0 = _catWidths();
       document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -3375,7 +3383,9 @@
       cakes:    { o: '50% 100%', k: [{ transform: 'skewX(0)' }, { transform: 'skewX(-9deg)', offset: .2 }, { transform: 'skewX(7deg)', offset: .45 }, { transform: 'skewX(-3deg)', offset: .7 }, { transform: 'skewX(0)' }], d: 640 },
       pastries: { o: '50% 60%', k: [{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-6px) rotate(-14deg)', offset: .35 }, { transform: 'translateY(0) rotate(6deg)', offset: .7 }, { transform: 'translateY(0) rotate(0)' }], d: 600 },
       pizza:    { o: '50% 50%', k: [{ transform: 'rotate(0)' }, { transform: 'rotate(-20deg)', offset: .2 }, { transform: 'rotate(360deg)' }], d: 720, e: 'cubic-bezier(.4,0,.2,1)' },
-      desserts: { o: '50% 100%', k: [{ transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(0) scale(1.1,.88)', offset: .15 }, { transform: 'translateY(-9px) scale(.94,1.08)', offset: .45 }, { transform: 'translateY(0) scale(1.08,.92)', offset: .75 }, { transform: 'translateY(0) scale(1,1)' }], d: 640 }
+      desserts: { o: '50% 100%', k: [{ transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(0) scale(1.1,.88)', offset: .15 }, { transform: 'translateY(-9px) scale(.94,1.08)', offset: .45 }, { transform: 'translateY(0) scale(1.08,.92)', offset: .75 }, { transform: 'translateY(0) scale(1,1)' }], d: 640 },
+      drinks:   { o: '50% 100%', k: [{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg)', offset: .25 }, { transform: 'rotate(6deg)', offset: .55 }, { transform: 'rotate(0)' }], d: 620 },
+      other:    { o: '50% 100%', k: [{ transform: 'translateY(0)' }, { transform: 'translateY(-6px)', offset: .4 }, { transform: 'translateY(0)' }], d: 520 }
     };
     function _catLive(wrap, cat) {
       var img = wrap.querySelector('img'), m = CAT_LIVE[cat];
@@ -3846,7 +3856,7 @@
     }
 
     // ── Карточки товаров: колода, листается вбок ───────────────────────────────
-    var PD_CAT = { bread: 'Хлеб', pies: 'Пироги', cakes: 'Торты', pastries: 'Выпечка', pizza: 'Пицца', buns: 'Кофе', desserts: 'Десерты' };
+    var PD_CAT = { bread: 'Хлеб', pies: 'Пироги', cakes: 'Торты', pastries: 'Выпечка', pizza: 'Пицца', buns: 'Кофе', desserts: 'Десерты', drinks: 'Напитки', other: 'Другое' };
     var _pd = { ids: [], st: {}, src: 'main', idx: 0 };
     // список для листания — товары того блока, из которого открыли карточку
     function _pdListFrom(target, id) {
