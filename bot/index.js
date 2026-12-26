@@ -5,7 +5,7 @@ const express   = require('express');
 const path      = require('path');
 const { Pool }  = require('pg');
 const helmet    = require('helmet');
-const rateLimit = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
 const { PerkError, promoCode, previewPerks, friendInfo, takePerks, spendBonus } = require('./perks');
@@ -49,13 +49,22 @@ app.use((req, res, next) => {
   next();
 });
 
-const orderLimiter = rateLimit({ windowMs: 60 * 1000, max: 10,  standardHeaders: true, legacyHeaders: false });
-const stockLimiter = rateLimit({ windowMs: 60 * 1000, max: 30,  standardHeaders: true, legacyHeaders: false });
-const photoLimiter = rateLimit({ windowMs: 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false });
-const perkLimiter  = rateLimit({ windowMs: 60 * 1000, max: 60,  standardHeaders: true, legacyHeaders: false });
-// Открытая переписка обновляется каждые 8 с, а в мобильной сети у многих клиентов один адрес
-const chatLimiter  = rateLimit({ windowMs: 60 * 1000, max: 600,  standardHeaders: true, legacyHeaders: false });
-const hhLimiter    = rateLimit({ windowMs: 60 * 1000, max: 60,  standardHeaders: true, legacyHeaders: false });
+// У мобильного оператора один адрес на многих клиентов. Поэтому тех, кого подтвердил Telegram, считаем каждого отдельно,
+// и только остальных — по адресу. Неподтверждённому id верить нельзя: его меняли бы, обходя лимит.
+const byClient = (req) => { const id = perkUser(req.body); return id ? `tg:${id}` : ipKeyGenerator(req.ip); };
+const limiter = (max, keyGenerator) => rateLimit({ windowMs: 60 * 1000, max, standardHeaders: true, legacyHeaders: false, ...(keyGenerator && { keyGenerator }) });
+const orderLimiter   = limiter(10, byClient);
+const historyLimiter = limiter(30, byClient);
+const perkLimiter    = limiter(60, byClient);
+const chatLimiter    = limiter(60, byClient); // открытая переписка обновляется каждые 8 с
+const notifyLimiter  = limiter(60, byClient);
+// Кто спрашивает, здесь не известно, а ответ одинаковый для всех и берётся из памяти
+const screenLimiter  = limiter(600);
+const photoLimiter   = limiter(300);
+
+// Express 4 сам не передаёт ошибку из async-обработчика в общий обработчик ошибок
+const safe = (handler) => (req, res, next) => handler(req, res, next).catch(next);
+process.on('unhandledRejection', (e) => console.error('unhandledRejection:', e));
 
 const { BOT_TOKEN, DELIVERY_CHAT_ID, WEBHOOK_SECRET, PORT } = config;
 
@@ -1054,7 +1063,7 @@ app.post('/webhook', (req, res) => {
 const VALID_ORDER_TYPES = new Set(['Заказ', 'Предзаказ', 'Доставка', 'Самовывоз', '']);
 const PHONE_RE = /^\+?[\d\s\-()]{7,20}$/;
 
-app.post('/order', orderLimiter, async (req, res) => {
+app.post('/order', orderLimiter, safe(async (req, res) => {
   if (!stateReady) return res.status(503).json({ ok: false, error: 'starting', message: 'Заказы сейчас не принимаются. Повторите через минуту' });
   let body = req.body;
   if (typeof body === 'string') {
@@ -1063,7 +1072,7 @@ app.post('/order', orderLimiter, async (req, res) => {
       return res.status(400).json({ ok: false, error: 'invalid_json' });
     }
   }
-  if (!body) return res.status(400).json({ ok: false, error: 'empty_body' });
+  if (!body || typeof body !== 'object') return res.status(400).json({ ok: false, error: 'empty_body' });
 
   const phone = String(body.phone || '').trim().slice(0, 30);
   const name  = String(body.name  || '').trim().slice(0, 100);
@@ -1134,11 +1143,11 @@ app.post('/order', orderLimiter, async (req, res) => {
     console.error('order err:', e);
     return res.status(500).json({ ok: false, error: 'internal' });
   }
-});
+}));
 
 
 // Вызывается дашбордом когда заказ выдан/доставлен — отправляет клиенту запрос оценки
-app.post('/api/order/done', async (req, res) => {
+app.post('/api/order/done', safe(async (req, res) => {
   const secret = config.ADMIN_SECRET;
   if (!secret) {
     console.error('[order/done] ADMIN_SECRET не задан — все запросы отклоняются. Задайте ADMIN_SECRET в .env');
@@ -1184,11 +1193,11 @@ app.post('/api/order/done', async (req, res) => {
   if (ratingResult?.ok) {
     setProp(`done_msg_${orderNum}`, JSON.stringify({ chatId: String(clientId), msgId: ratingResult.result.message_id }));
   }
-});
+}));
 
 // BOT-H1/DS-01: история доступна только по верифицированному initData.
 // telegramId берётся из подписанного payload'а Telegram, не из query-параметра.
-app.post('/api/orders/history', stockLimiter, async (req, res) => {
+app.post('/api/orders/history', historyLimiter, safe(async (req, res) => {
   const rawInitData = req.body?.tgInitData || '';
   if (!rawInitData) return res.json({ ok: true, orders: [] });
 
@@ -1215,13 +1224,13 @@ app.post('/api/orders/history', stockLimiter, async (req, res) => {
     console.error('/api/orders/history error:', e.message);
     res.json({ ok: true, orders: [] });
   }
-});
+}));
 
 // Кабинет → «Уведомления»: подписка на рассылку счастливого часа.
 // Клиент — только из верифицированного initData. Без поля on — просто вернуть состояние.
 // Включение добавляет клиента в known_clients: рассылка идёт только по этому списку.
 // Отписка — тот же список bot_state.hh_optout, что и у кнопки «Не присылать акции» в рассылке.
-app.post('/api/notify', hhLimiter, async (req, res) => {
+app.post('/api/notify', notifyLimiter, safe(async (req, res) => {
   const tgUser = verifyTgInitData(req.body?.tgInitData || '', BOT_TOKEN, ORDER_STATUS_INIT_DATA_MAX_AGE_SEC);
   if (!tgUser || !tgUser.id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
   const id = String(tgUser.id);
@@ -1237,7 +1246,7 @@ app.post('/api/notify', hhLimiter, async (req, res) => {
     console.error('/api/notify:', e.message);
     res.status(503).json({ ok: false, error: 'db_unavailable' });
   }
-});
+}));
 
 // Клиент поделился номером: запоминаем его, если подпись верна и номер принадлежит ему самому.
 app.post('/api/phone', perkLimiter, (req, res) => {
@@ -1253,7 +1262,7 @@ app.post('/api/phone', perkLimiter, (req, res) => {
 
 // «Приведи друга»: личный код и кто по нему пришёл.
 let _botUrl = '';
-app.post('/api/friend', perkLimiter, async (req, res) => {
+app.post('/api/friend', perkLimiter, safe(async (req, res) => {
   const id = perkUser(req.body);
   if (!id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
   if (!pgPool) return res.status(503).json({ ok: false });
@@ -1268,10 +1277,10 @@ app.post('/api/friend', perkLimiter, async (req, res) => {
     console.error('/api/friend:', e.message);
     res.status(500).json({ ok: false });
   }
-});
+}));
 
 // Бонусы и промокод для открытой корзины. Ничего не записывает.
-app.post('/api/perks', perkLimiter, async (req, res) => {
+app.post('/api/perks', perkLimiter, safe(async (req, res) => {
   const id = perkUser(req.body);
   if (!id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
   if (!pgPool) return res.json({ ok: true, on: false, codes: false });
@@ -1282,10 +1291,10 @@ app.post('/api/perks', perkLimiter, async (req, res) => {
     console.error('/api/perks:', e.message);
     res.status(500).json({ ok: false });
   }
-});
+}));
 
 // Экран «Написать нам». peek — только число непрочитанных ответов; text — отправить сообщение; иначе вся переписка.
-app.post('/api/chat', chatLimiter, async (req, res) => {
+app.post('/api/chat', chatLimiter, safe(async (req, res) => {
   const user = verifyTgInitData(String(req.body?.tgInitData || ''), BOT_TOKEN, ORDER_STATUS_INIT_DATA_MAX_AGE_SEC);
   if (!user || !user.id) return res.status(401).json({ ok: false, message: 'Закройте приложение и откройте его из бота ещё раз' });
   if (!pgPool) return res.status(503).json({ ok: false });
@@ -1299,10 +1308,10 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
     console.error('/api/chat:', e.message);
     res.status(500).json({ ok: false });
   }
-});
+}));
 
 // Отзыв из Mini App. Чей он — только из подписанного initData: иначе можно писать в чужие заказы.
-app.post('/review', orderLimiter, async (req, res) => {
+app.post('/review', orderLimiter, safe(async (req, res) => {
   const body = req.body || {};
   const name = String(body.name || '').trim().slice(0, 100);
   const text = String(body.text || '').trim().slice(0, 2000);
@@ -1335,7 +1344,7 @@ app.post('/review', orderLimiter, async (req, res) => {
   }
 
   res.json({ ok: true });
-});
+}));
 
 // Кэш /api/stock: каждое открытие Mini App дёргает этот endpoint, без кэша
 // 50 одновременных пользователей = 50 SELECT и исчерпание пула соединений.
@@ -1371,7 +1380,7 @@ async function shopForScreen() {
   return _shopCache.shop;
 }
 
-app.get('/api/stock', stockLimiter, async (req, res) => {
+app.get('/api/stock', screenLimiter, safe(async (req, res) => {
   if (!pgPool) {
     return res.json({ ok: false, error: 'db_unavailable', stock: {}, catalog: [], flags: {} });
   }
@@ -1395,10 +1404,10 @@ app.get('/api/stock', stockLimiter, async (req, res) => {
     console.error('/api/stock DB error:', e.message);
     res.json({ ok: false, error: 'db_error', stock: {}, catalog: [], flags: {} });
   }
-});
+}));
 
 // Фото нового товара, загруженное в дашборде
-app.get('/api/product-photo/:id', photoLimiter, async (req, res) => {
+app.get('/api/product-photo/:id', photoLimiter, safe(async (req, res) => {
   const id = Number(req.params.id);
   if (!pgPool || !Number.isInteger(id) || id <= 0 || id > 2147483647) return res.sendStatus(404);
   try {
@@ -1412,16 +1421,16 @@ app.get('/api/product-photo/:id', photoLimiter, async (req, res) => {
     console.error('/api/product-photo:', e.message);
     res.sendStatus(500);
   }
-});
+}));
 
 // P2 #13: happy hour статус по серверному времени (UTC+3, Минск)
-app.get('/api/happyhour', hhLimiter, async (req, res) => {
+app.get('/api/happyhour', screenLimiter, safe(async (req, res) => {
   const shop = await shopForScreen(), active = isHappy(shop);
   res.json({ ok: true, active, minLeft: active ? happySpan(shop)[1] - minsk().min : 0 });
-});
+}));
 
 // Настройки для Mini App (fetchConfig): часы, адрес, счастливый час, доставка.
-app.get('/api/config', hhLimiter, async (req, res) => {
+app.get('/api/config', screenLimiter, safe(async (req, res) => {
   const { hours, contact, happy, delivery, preorder } = await shopForScreen();
   const old = ([start, end]) => ({ start: start / 60, end: end / 60 });
   res.json({
@@ -1432,10 +1441,10 @@ app.get('/api/config', hhLimiter, async (req, res) => {
     // База ссылки для QR в чеке; только https, иначе не отдаём
     crmOrderUrl: /^https:\/\//.test(config.CRM_PUBLIC_URL) ? config.CRM_PUBLIC_URL + '/o/' : null,
   });
-});
+}));
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-app.get('/health', async (req, res) => {
+app.get('/health', safe(async (req, res) => {
   const isAdmin = config.ADMIN_SECRET && safeEquals(req.headers['x-admin-secret'] || '', config.ADMIN_SECRET);
   if (!isAdmin) return res.json({ status: 'ok' });
   // Реальный пинг БД: !!pgPool всегда true даже когда база недоступна —
@@ -1451,7 +1460,7 @@ app.get('/health', async (req, res) => {
     telegram: !!BOT_TOKEN,
     ts: new Date().toISOString(),
   });
-});
+}));
 
 // ─── Установка вебхука ────────────────────────────────────────────────────────
 // Вебхук Telegram у бота и CRM общий (один TELEGRAM_BOT_TOKEN), а Telegram
@@ -1539,7 +1548,7 @@ const setOptout = (id, off) => changeList('hh_optout', id, off, 10000);
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   console.error('request error:', req.path, err.message);
-  res.status(err.status || 500).json({ ok: false, error: 'bad_request' });
+  res.status(err.status || 500).json({ ok: false, error: err.status ? 'bad_request' : 'internal' });
 });
 // ─── Запуск ───────────────────────────────────────────────────────────────────
 validateConfig();
