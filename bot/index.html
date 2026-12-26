@@ -645,6 +645,7 @@
     .co-seg button.on{background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;box-shadow:0 6px 16px rgba(236,159,26,.3)}
     .co-seg small{font-size:15px;color:#B8862B;white-space:nowrap}
     .co-seg button.on small{color:#fff}
+    .co-seg button.co-late{opacity:.45}
     .co-lbl{font-size:14px;color:#5e4d3d;margin:20px 0 8px 4px}
     .co-in{background:#F3E8DC;border:1.5px solid transparent;border-radius:16px;padding:0 14px;height:54px;font-size:16px}
     textarea.co-in{height:auto;padding:14px 16px;resize:none}
@@ -2553,6 +2554,9 @@
     // Список выше — описания, состав и фото. Что продаётся, как называется и сколько стоит, приходит из дашборда.
     function _nameKey(s) { return String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' '); }
     const _ownProducts = products.slice();
+    // Вес и калорийность из дашборда важнее; там пусто — остаются эти
+    const _ownFacts = new Map(products.map(p => [p, { weight: p.weight, nutrition: p.nutrition }]));
+    function _appWeight(w) { return String(w || '').trim().replace(/^(\d+)$/, '$1g').replace(/(\d)\s*(г|гр)\.?$/i, '$1g').replace(/(\d)\s*мл\.?$/i, '$1ml'); }
     const _ownByKey = new Map(_ownProducts.map(p => [_nameKey(p.name), p]));
     const _APP_CAT = { 'Хлеб': 'bread', 'Пироги': 'pies', 'Торты': 'cakes', 'Пирожки': 'pastries', 'Пицца': 'pizza', 'Кофе': 'buns', 'Десерты': 'desserts', 'Напитки': 'drinks', 'Другое': 'other' };
     function _applyCatalog(list) {
@@ -2563,8 +2567,10 @@
         p.name = d.name; p.price = d.price; p.category = _APP_CAT[d.category] || p.category; p.hh = d.hh;
         ['description', 'ingredients', 'allergens'].forEach(k => { if (d[k] != null) p[k] = d[k]; });
         if (d.sizes) p.sizes = d.sizes; else if (!d.key) delete p.sizes;
+        const own = _ownFacts.get(p) || {};
+        p.weight = _appWeight(d.weight) || own.weight || '';
+        p.nutrition = d.nutrition ? Object.assign({ exact: true }, d.nutrition) : own.nutrition;
         if (!d.key) {
-          p.weight = d.weight || '';
           if (d.photo) productImages[p.id] = d.photo; else delete productImages[p.id];
         }
         productsById.set(p.id, p);
@@ -2801,7 +2807,7 @@
       pill.style.backgroundImage = L.bg; pill.style.backgroundColor = L.bc; pill.style.boxShadow = L.sh; pill.style.borderRadius = L.br;
       // дробные размеры (offset* округляет до целых — подложка вылезала на пиксель); с поправкой на масштаб родителя
       var sr = seg.getBoundingClientRect(), r = on.getBoundingClientRect(), k = sr.width / seg.offsetWidth || 1;
-      var x = +((r.left - sr.left) / k - seg.clientLeft).toFixed(2), y = +((r.top - sr.top) / k - seg.clientTop).toFixed(2), w = +(r.width / k).toFixed(2), h = +(r.height / k).toFixed(2);
+      var x = +((r.left - sr.left) / k - seg.clientLeft + seg.scrollLeft).toFixed(2), y = +((r.top - sr.top) / k - seg.clientTop).toFixed(2), w = +(r.width / k).toFixed(2), h = +(r.height / k).toFixed(2);
       var px = seg._x, py = seg._y, pw = seg._w, ph = seg._h;
       pill.style.opacity = '1';
       pill.style.transform = 'translate(' + x + 'px,' + y + 'px)'; pill.style.width = w + 'px'; pill.style.height = h + 'px';
@@ -3971,10 +3977,11 @@
       if (!(k in stockData)) return Infinity;
       return Math.max(0, stockData[k] - cart.reduce(function (s, i) { return s + (!_isM(i) && i.product_id === p.id ? i.quantity : 0); }, 0));
     }
+    function _num(v) { return String(v).replace('.', ','); }
     function _pdSlide(p) {
       var img = productImages[p.id], n = p.nutrition || {}, al = Array.isArray(p.allergens) ? p.allergens : [];
       var w = p.sizes && p.sizes.length ? null : p.weight, cof = /^coffee-/.test(p.id) && _pd.src !== 'preorder';
-      var st = cof ? _pdSt(p.id).cf : null;
+      var st = cof ? _pdSt(p.id).cf : null, per = p.category === 'buns' || p.category === 'drinks' ? 'мл' : 'г';
       var opt = function (g, v, label, x, pic) {
         return '<button type="button"' + (_cfOn(st, g, v) ? ' class="on"' : '') + ' data-action="pdCf" data-g="' + g + '" data-v="' + escHtml(v) + '">' + (pic || '') + escHtml(label) + (x ? ' <small>+' + x.toFixed(2) + '</small>' : '') + '</button>';
       };
@@ -3987,9 +3994,9 @@
           return '<button type="button"' + (o.size === _pdSt(p.id).size ? ' class="on"' : '') + ' data-action="pdSize" data-arg="' + escHtml(o.size) + '">' + escHtml(_pdW(o.size)) + '</button>';
         }).join('') : '')
         + (/^coffee-/.test(p.id) ? (cof ? '' : '<span>' + escHtml(vols.length > 1 ? parseInt(vols[0].name) + '–' + vols[vols.length - 1].name : vols[0].name) + '</span>') : (w ? '<span>' + escHtml(_pdW(w)) + '</span>' : ''))
-        + (n.calories != null ? '<span>' + escHtml(n.calories + ' ккал') + '</span>' : '')
+        + (n.calories != null ? '<span>' + escHtml(n.exact ? _num(n.calories) + ' ккал/100 ' + per : '≈ ' + n.calories + ' ккал') + '</span>' : '')
         + '<button type="button" class="pd-mb" data-action="pdMore" aria-expanded="false">Подробнее<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
-      var more = (n.protein != null ? '<h4>Б · Ж · У на 100 г</h4><p>' + escHtml(n.protein + ' · ' + n.fat + ' · ' + n.carbs + ' г') + '</p>' : '')
+      var more = (n.protein != null ? '<h4>Б · Ж · У ' + (n.exact ? 'на 100 ' + per : 'примерно') + '</h4><p>' + escHtml(_num(n.protein) + ' · ' + _num(n.fat) + ' · ' + _num(n.carbs) + ' г') + '</p>' : '')
         + (p.ingredients ? '<h4>Состав</h4><p>' + escHtml(p.ingredients) + '</p>' : '')
         // Список — только из поля allergens. По краткому составу не угадываем: в эклере яйца в составе не названы
         + '<h4>Аллергены</h4>' + (al.length ? '<div class="pd-chips">' + al.map(function (x) { return '<span>' + escHtml(x) + '</span>'; }).join('') + '</div>' : '')
@@ -5180,6 +5187,8 @@
       if (s) for (var t = Math.ceil((Math.max(n.min, s[0]) + _shop.delivery.from) / 30) * 30; t + 30 <= s[1]; t += 30) out.push(t);
       return out;
     }
+    // До закрытия уже не привезти: доставку на сегодня не предлагаем, остаётся самовывоз
+    function _delivLate() { var n = _minsk(), s = _daySpan(n.day); return !s || n.min + _shop.delivery.to > s[1]; }
     function _slotText(v) { var p = v.split(':'); return v + '–' + _hm(+p[0] * 60 + +p[1] + 30); }
     function _renderCoSlots() {
       var box = document.getElementById('co-slots'); if (!box) return;
@@ -5535,9 +5544,12 @@
 
     // Самовывоз / доставка — переключение на месте, введённое не теряется
     function coSetMode(method, silent) {
-      deliveryMethod = method === 'delivery' ? 'delivery' : 'pickup';
+      var late = _delivLate();
+      if (late && method === 'delivery' && !silent) showToast('До закрытия уже не успеем привезти. Можно забрать заказ самому', 'info');
+      deliveryMethod = method === 'delivery' && !late ? 'delivery' : 'pickup';
       var isDel = deliveryMethod === 'delivery';
-      try { localStorage.setItem('mh_mode', deliveryMethod); } catch (e) {}
+      if (!late) try { localStorage.setItem('mh_mode', deliveryMethod); } catch (e) {}
+      document.getElementById('co-mode-delivery').classList.toggle('co-late', late);
       document.getElementById('co-mode-pickup').classList.toggle('on', !isDel);
       document.getElementById('co-mode-delivery').classList.toggle('on', isDel);
       document.getElementById('co-mode-pickup').setAttribute('aria-selected', String(!isDel));
@@ -7793,7 +7805,7 @@
             if (res.status === 409) {
                 const d = await res.json().catch(() => ({}));
                 if (d.error === 'cart') await fetchStock();
-                _renderCoSlots(); // выбранное время могло пройти
+                if (cartMode === 'now') coSetMode(deliveryMethod, true); // выбранное время могло пройти
                 showToast(d.message || 'Скидка изменилась. Проверьте сумму и повторите', 'err');
                 _perksSync(true);
                 return false;

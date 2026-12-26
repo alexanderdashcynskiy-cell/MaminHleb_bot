@@ -62,9 +62,14 @@ function deliverySlots(shop, now, slack = 0) {
   for (let t = Math.ceil((Math.max(min, s[0]) + shop.delivery.from - slack) / SLOT) * SLOT; t + SLOT <= s[1]; t += SLOT) out.push(t);
   return out;
 }
-/** Когда обещаем привезти: выбранный промежуток или обычное время из настроек. null — такого промежутка уже нет. */
+/** Когда обещаем привезти: выбранный промежуток или обычное время из настроек. null — до закрытия уже не успеем. */
 function deliveryDue(shop, slot, now = Date.now()) {
-  if (!slot) return { from: new Date(now + shop.delivery.from * 60_000), to: new Date(now + shop.delivery.to * 60_000) };
+  if (!slot) {
+    // 5 минут — запас, пока клиент дописывает адрес
+    const { day, min } = minsk(now), s = daySpan(shop.hours, day);
+    if (!s || min + shop.delivery.to - 5 > s[1]) return null;
+    return { from: new Date(now + shop.delivery.from * 60_000), to: new Date(now + shop.delivery.to * 60_000) };
+  }
   const t = deliverySlots(shop, now, 15).find(m => hhmm(m) === slot);
   if (t === undefined) return null;
   const from = Date.parse(`${minsk(now).day}T${hhmm(t)}:00+03:00`);

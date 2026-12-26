@@ -255,7 +255,11 @@ async function syncCatalogToWarehouse() {
       ADD COLUMN IF NOT EXISTS description TEXT,
       ADD COLUMN IF NOT EXISTS ingredients TEXT,
       ADD COLUMN IF NOT EXISTS allergens TEXT,
-      ADD COLUMN IF NOT EXISTS "preorderLimit" INT`);
+      ADD COLUMN IF NOT EXISTS "preorderLimit" INT,
+      ADD COLUMN IF NOT EXISTS kcal DOUBLE PRECISION,
+      ADD COLUMN IF NOT EXISTS protein DOUBLE PRECISION,
+      ADD COLUMN IF NOT EXISTS fat DOUBLE PRECISION,
+      ADD COLUMN IF NOT EXISTS carbs DOUBLE PRECISION`);
     // Способ оплаты заказа — CRM показывает его курьеру и в «живом» сообщении.
     try { await pgPool.query(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "paymentMethod" TEXT`); }
     catch (e) { console.error('Order.paymentMethod column:', e.message); }
@@ -308,7 +312,7 @@ function toProduct(r, key, own) {
   }
   // Цена из дашборда относится к размеру, который раньше стоил столько же, сколько сам товар
   const sizes = base && SIZE_PRICES[key]
-    ? Object.entries(SIZE_PRICES[key]).map(([size, price]) => ({ size, price: price === base.price ? r.price : price })) : null;
+    ? Object.entries(SIZE_PRICES[key]).map(([size, price], _i, all) => ({ size: (all.length === 1 && r.weight) || size, price: price === base.price ? r.price : price })) : null;
   return { ...r, key: base ? key : null, category: APP_CATEGORIES.get(nameKey(r.category)), sizes };
 }
 
@@ -324,7 +328,7 @@ async function loadProducts() {
   if (!pgPool) return Object.assign(CATALOG.map(p => toProduct({ ...p, id: null, stock: 0, weight: '', image: '' }, nameKey(p.name))), { coffee: DEFAULT_COFFEE });
   // Загруженное фото — мегабайты base64: здесь только его отпечаток, само фото отдаёт /api/product-photo
   const { rows } = await pgPool.query(
-    `SELECT id, name, stock, price::float8 AS price, category, weight, "isNew", "isBestSeller", "appKey", "sizeOf", paused, description, ingredients, allergens,
+    `SELECT id, name, stock, price::float8 AS price, category, weight, "isNew", "isBestSeller", "appKey", "sizeOf", paused, description, ingredients, allergens, kcal, protein, fat, carbs,
             CASE WHEN image LIKE 'data:%' THEN 'data:' || CASE WHEN "appKey" IS NULL THEN md5(image) ELSE '' END ELSE image END AS image
      FROM "Product" ORDER BY id`);
   const held = await heldStock(pgPool);
@@ -812,7 +816,7 @@ async function placeOrder(body) {
   if (isDeliveryOrder(body, isPreorder) && !hasHouse(body.address)) throw new OrderRefused('Укажите номер дома в адресе доставки');
 
   const due = isDeliveryOrder(body, isPreorder) ? deliveryDue(shop, body.slot) : undefined;
-  if (due === null) throw new OrderRefused('К этому времени уже не успеем. Выберите другое');
+  if (due === null) throw new OrderRefused(body.slot ? 'К этому времени уже не успеем. Выберите другое' : 'До закрытия уже не успеем привезти. Можно забрать заказ самому');
 
   const clientId = resolveClientId(body);
   const priced = priceOrder(body, isPreorder, await loadProducts(), shop);
@@ -1346,11 +1350,14 @@ function publicProduct(p, happy) {
   if (p.description != null) out.description = String(p.description).slice(0, 300);
   if (p.ingredients != null) out.ingredients = String(p.ingredients).slice(0, 600);
   if (p.allergens != null) out.allergens = String(p.allergens).split(',').map(a => a.trim()).filter(Boolean).slice(0, 20);
+  if (p.weight) out.weight = String(p.weight).slice(0, 30);
+  // На 100 г. Заполнено не всё: приложение покажет свои примерные цифры
+  const kbju = [p.kcal, p.protein, p.fat, p.carbs];
+  if (kbju.every(Number.isFinite)) out.nutrition = { calories: kbju[0], protein: kbju[1], fat: kbju[2], carbs: kbju[3] };
   if (p.key) return out;
   const img = String(p.image || '').trim();
   if (img.startsWith('data:')) out.photo = `/api/product-photo/${p.id}?v=${img.slice(5)}`;
   else if (img.startsWith('/products/')) { if (/^https:\/\//.test(config.CRM_PUBLIC_URL)) out.photo = config.CRM_PUBLIC_URL + encodeURI(img); }
-  if (p.weight) out.weight = String(p.weight).slice(0, 30);
   return out;
 }
 const _stockCache = { payload: null, ts: 0 };
