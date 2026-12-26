@@ -54,6 +54,22 @@ function isOpen(shop, now) {
   const { day, min } = minsk(now), s = daySpan(shop.hours, day);
   return !!s && min >= s[0] && min < s[1];
 }
+/** Промежутки доставки на сегодня: начало в минутах, по полчаса, до закрытия. slack — запас, пока клиент дописывает адрес. */
+const SLOT = 30;
+function deliverySlots(shop, now, slack = 0) {
+  const { day, min } = minsk(now), s = daySpan(shop.hours, day), out = [];
+  if (!s) return out;
+  for (let t = Math.ceil((Math.max(min, s[0]) + shop.delivery.from - slack) / SLOT) * SLOT; t + SLOT <= s[1]; t += SLOT) out.push(t);
+  return out;
+}
+/** Когда обещаем привезти: выбранный промежуток или обычное время из настроек. null — такого промежутка уже нет. */
+function deliveryDue(shop, slot, now = Date.now()) {
+  if (!slot) return { from: new Date(now + shop.delivery.from * 60_000), to: new Date(now + shop.delivery.to * 60_000) };
+  const t = deliverySlots(shop, now, 15).find(m => hhmm(m) === slot);
+  if (t === undefined) return null;
+  const from = Date.parse(`${minsk(now).day}T${hhmm(t)}:00+03:00`);
+  return { from: new Date(from), to: new Date(from + SLOT * 60_000) };
+}
 /** Когда откроемся: «в 09:00» сегодня или завтра, иначе «02.01 в 09:00». */
 function nextOpen(shop, now = Date.now()) {
   const { min } = minsk(now);
@@ -96,4 +112,4 @@ function isHappy(shop, now) {
 const key = (s) => String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
 const happyItem = (happy, p) => p.category !== 'Кофе' && (happy.categories.includes(p.category) || happy.names.map(key).some(n => n === p.key || n === key(p.name)));
 
-module.exports = { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem, preorderCounts, fullDays, firstPreorderDay, dm, hhmm };
+module.exports = { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, deliverySlots, deliveryDue, happySpan, isHappy, happyItem, preorderCounts, fullDays, firstPreorderDay, dm, hhmm };
