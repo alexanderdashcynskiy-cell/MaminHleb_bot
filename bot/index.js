@@ -9,7 +9,7 @@ const rateLimit = require('express-rate-limit');
 const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
 const { PerkError, promoCode, previewPerks, friendInfo, takePerks, spendBonus } = require('./perks');
-const { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, deliveryDue, happySpan, isHappy, happyItem, preorderCounts, fullDays, firstPreorderDay, dm, hhmm } = require('./shop');
+const { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, deliveryDue, happySpan, isHappy, happyItem, preorderCounts, fullDays, preorderLimits, preorderTaken, preorderLeft, firstPreorderDay, dm, hhmm } = require('./shop');
 const { ChatError, unread, readChat, sendChat } = require('./chat');
 
 const app = express();
@@ -253,7 +253,8 @@ async function syncCatalogToWarehouse() {
       ADD COLUMN IF NOT EXISTS paused BOOLEAN NOT NULL DEFAULT false,
       ADD COLUMN IF NOT EXISTS description TEXT,
       ADD COLUMN IF NOT EXISTS ingredients TEXT,
-      ADD COLUMN IF NOT EXISTS allergens TEXT`);
+      ADD COLUMN IF NOT EXISTS allergens TEXT,
+      ADD COLUMN IF NOT EXISTS "preorderLimit" INT`);
     // Способ оплаты заказа — CRM показывает его курьеру и в «живом» сообщении.
     try { await pgPool.query(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "paymentMethod" TEXT`); }
     catch (e) { console.error('Order.paymentMethod column:', e.message); }
@@ -379,11 +380,19 @@ async function saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks
   try {
     db = await pgPool.connect();
     await db.query('BEGIN');
-    if (isPreorder && limit) {
+    const need = new Map();
+    if (isPreorder) for (const l of priced.lines) need.set(l.stockId, (need.get(l.stockId) || 0) + l.qty);
+    const limited = isPreorder ? (await preorderLimits(db)).filter(l => need.has(l.id)) : [];
+    if (isPreorder && (limit || limited.length)) {
       // Последнее место на день: предзаказы записываем по одному, иначе двое займут его сразу
       await db.query(`SELECT pg_advisory_xact_lock(hashtext('preorder_limit'))`);
       const day = dm(body.time);
-      if (((await preorderCounts(db))[day] || 0) >= limit) throw new OrderRefused(`На ${day} предзаказов уже достаточно. Выберите другой день`);
+      if (limit && ((await preorderCounts(db))[day] || 0) >= limit) throw new OrderRefused(`На ${day} предзаказов уже достаточно. Выберите другой день`);
+      const taken = limited.length ? (await preorderTaken(db, limited.map(l => l.id)))[day] || {} : {};
+      for (const l of limited) {
+        const left = Math.max(0, l.max - (taken[l.id] || 0)), name = l.size ? `${l.name} (${l.size})` : l.name;
+        if (need.get(l.id) > left) throw new OrderRefused(left ? `«${name}» на ${day}: осталось ${left} шт. Уменьшите количество или выберите другой день` : `«${name}» на ${day} уже разобрали. Выберите другой день`);
+      }
     }
     // К утру пекут отдельно: предзаказ сегодняшний товар не трогает, его спишет CRM, когда заказ соберут.
     // Нет колонки — CRM старой версии: она ждёт, что бот списал сам.
@@ -711,7 +720,9 @@ function priceOrder(body, isPreorder, products, shop) {
     // Без размера пекарня не знает, какой делать: берём тот, чья цена стоит на карточке
     const size = product.sizes && (findSize(product, i.selected_size) || findSize(product, mainSize(product)));
     if (size) item.selected_size = size.size;
-    lines.push({ product, qty, stockId: (size && size.id) || product.id });
+    // По stockId считаем лимит предзаказов на товар, пока CRM не разобрала заказ
+    item.stockId = (size && size.id) || product.id;
+    lines.push({ product, qty, stockId: item.stockId });
     items.push(item);
   }
   const delivery = isDeliveryOrder(body, isPreorder) ? shop.delivery.cents : 0;
@@ -1345,10 +1356,10 @@ const _stockCache = { payload: null, ts: 0 };
 const STOCK_CACHE_TTL = 30_000;
 function invalidateStockCache() { _stockCache.payload = null; _stockCache.ts = 0; _shopCache.ts = 0; }
 // Настройки для экрана: пять секунд из памяти, чтобы каждое открытие приложения не ходило в базу. Заказ всегда читает базу.
-const _shopCache = { shop: SHOP, full: [], ts: 0 };
+const _shopCache = { shop: SHOP, full: [], left: [], ts: 0 };
 async function shopForScreen() {
   if (Date.now() - _shopCache.ts > 5000) {
-    try { const shop = await loadShop(pgPool); _shopCache.full = await fullDays(pgPool, shop.preorder.limit); _shopCache.shop = shop; _shopCache.ts = Date.now(); } catch(e) { console.error('настройки:', e.message); }
+    try { const shop = await loadShop(pgPool); _shopCache.full = await fullDays(pgPool, shop.preorder.limit); _shopCache.left = await preorderLeft(pgPool); _shopCache.shop = shop; _shopCache.ts = Date.now(); } catch(e) { console.error('настройки:', e.message); }
   }
   return _shopCache.shop;
 }
@@ -1408,7 +1419,7 @@ app.get('/api/config', hhLimiter, async (req, res) => {
   const old = ([start, end]) => ({ start: start / 60, end: end / 60 });
   res.json({
     ok: true,
-    shop: { hours, contact, delivery, preorder: { span: preorder.span, till: preorder.till, full: _shopCache.full }, happy: { on: happy.on, weekday: happy.weekday, weekend: happy.weekend, pct: happy.pct } },
+    shop: { hours, contact, delivery, preorder: { span: preorder.span, till: preorder.till, full: _shopCache.full, left: _shopCache.left }, happy: { on: happy.on, weekday: happy.weekday, weekend: happy.weekend, pct: happy.pct } },
     // Прежний вид: приложение, открытое до обновления
     happyHour: { weekday: old(happy.weekday), weekend: old(happy.weekend), discount: happy.on ? happy.pct / 100 : 0 },
     // База ссылки для QR в чеке; только https, иначе не отдаём

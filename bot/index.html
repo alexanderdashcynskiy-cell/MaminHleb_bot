@@ -4933,7 +4933,7 @@
       contact: { city: 'Витебск', street: 'ул. Ленина, 74', phone: '+375 (29) 722-20-22' },
       happy: { on: true, weekday: [1140, 1200], weekend: [1020, 1080], pct: 30 },
       delivery: { cents: 350, from: 30, to: 40 },
-      preorder: { span: [420, 660], till: 1260, full: [] },
+      preorder: { span: [420, 660], till: 1260, full: [], left: [] },
     };
     // Пока каталог не загрузился: на что действует скидка. Дальше сервер отмечает товары сам (hh)
     const HH_CATEGORIES = ['bread','pies','pastries','pizza'];
@@ -4970,6 +4970,16 @@
     // Ближайший день, на который ещё принимаем: завтра, а после часа till — послезавтра
     function _poFirst() { return _minsk(_minsk().min < _shop.preorder.till ? 1 : 2).day; }
     function _poFull(day) { return _shop.preorder.full.indexOf(day) !== -1; }
+    // Чего на этот день не хватит: шеф ограничил, сколько штук товара берём к предзаказу
+    function _poShort(day) {
+      return (_shop.preorder.left || []).map(function (l) {
+        var want = _ofMode('morning').reduce(function (s, i) {
+          var p = productsById.get(i.product_id);
+          return p && _nameKey(p.name) === _nameKey(l.name) && (!l.size || _sizeKey(i.selected_size) === _sizeKey(l.size)) ? s + i.quantity : s;
+        }, 0), left = day in l.days ? l.days[day] : l.max;
+        return want > left ? { name: l.name + (l.size ? ' (' + l.size + ')' : ''), left: left } : null;
+      }).filter(Boolean);
+    }
     // Счастливый час сегодня, минуты от и до; null — его нет
     function _hhSpan() {
       var n = _minsk(), open = _daySpan(n.day), w = n.week === 0 || n.week === 6 ? _shop.happy.weekend : _shop.happy.weekday;
@@ -5105,6 +5115,7 @@
         if (_poFull(document.getElementById('preorder-date').value)) return 'Этот день заполнен';
         if (_morningPast()) return 'На этот день поздно';
         if (_morningFar()) return 'До 30 дней';
+        if (_poShort(document.getElementById('preorder-date').value).length) return 'Не хватает на этот день';
         return '';
       }
       if (deliveryMethod === 'delivery') {
@@ -5125,6 +5136,7 @@
     function _syncCheckoutBtn() {
       var btn = document.getElementById('submit-checkout-btn');
       if (!btn || _checkoutLock) return;
+      if (cartMode === 'morning') _renderMorningWarn();
       var miss = _checkoutMissing();
       btn.classList.toggle('co-off', !!miss);
       document.getElementById('co-btn-text').textContent = miss || 'Подтвердить заказ';
@@ -5450,7 +5462,11 @@
     function _renderMorningWarn() {
       var bad = _notForMorning(), box = document.getElementById('co-morning-warn');
       if (!box) return;
-      box.style.display = bad.length ? 'flex' : 'none';
+      var day = document.getElementById('preorder-date').value, few = day && !bad.length ? _poShort(day) : [];
+      box.style.display = bad.length || few.length ? 'flex' : 'none';
+      if (few.length) document.getElementById('co-morning-warn-text').textContent = 'На ' + day.slice(8) + '.' + day.slice(5, 7) + ': '
+        + few.map(function (f) { return f.name + (f.left ? ' — осталось ' + f.left + ' шт.' : ' — уже разобрали'); }).join(', ').replace(/([^.])$/, '$1.')
+        + (few.some(function (f) { return f.left; }) ? ' Уменьшите количество или выберите другой день.' : ' Выберите другой день.');
       if (bad.length) document.getElementById('co-morning-warn-text').textContent =
         'К утру не готовим: ' + bad.map(function (i) { return i.product_name; }).join(', ') + '. Уберите из корзины.';
     }
