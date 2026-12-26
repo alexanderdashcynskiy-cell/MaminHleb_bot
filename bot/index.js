@@ -811,7 +811,7 @@ async function placeOrder(body) {
   if (isDeliveryOrder(body, isPreorder) && !hasHouse(body.address)) throw new OrderRefused('Укажите номер дома в адресе доставки');
 
   const due = isDeliveryOrder(body, isPreorder) ? deliveryDue(shop, body.slot) : undefined;
-  if (due === null) throw new OrderRefused('К этому времени уже не успеем. Выберите другое');
+  if (due === null) throw new OrderRefused(body.slot ? 'К этому времени уже не успеем. Выберите другое' : 'До закрытия уже не успеем привезти. Можно забрать заказ самому');
 
   const clientId = resolveClientId(body);
   const priced = priceOrder(body, isPreorder, await loadProducts(), shop);

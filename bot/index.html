@@ -645,6 +645,7 @@
     .co-seg button.on{background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#fff;box-shadow:0 6px 16px rgba(236,159,26,.3)}
     .co-seg small{font-size:15px;color:#B8862B;white-space:nowrap}
     .co-seg button.on small{color:#fff}
+    .co-seg button.co-late{opacity:.45}
     .co-lbl{font-size:14px;color:#5e4d3d;margin:20px 0 8px 4px}
     .co-in{background:#F3E8DC;border:1.5px solid transparent;border-radius:16px;padding:0 14px;height:54px;font-size:16px}
     textarea.co-in{height:auto;padding:14px 16px;resize:none}
@@ -2801,7 +2802,7 @@
       pill.style.backgroundImage = L.bg; pill.style.backgroundColor = L.bc; pill.style.boxShadow = L.sh; pill.style.borderRadius = L.br;
       // дробные размеры (offset* округляет до целых — подложка вылезала на пиксель); с поправкой на масштаб родителя
       var sr = seg.getBoundingClientRect(), r = on.getBoundingClientRect(), k = sr.width / seg.offsetWidth || 1;
-      var x = +((r.left - sr.left) / k - seg.clientLeft).toFixed(2), y = +((r.top - sr.top) / k - seg.clientTop).toFixed(2), w = +(r.width / k).toFixed(2), h = +(r.height / k).toFixed(2);
+      var x = +((r.left - sr.left) / k - seg.clientLeft + seg.scrollLeft).toFixed(2), y = +((r.top - sr.top) / k - seg.clientTop).toFixed(2), w = +(r.width / k).toFixed(2), h = +(r.height / k).toFixed(2);
       var px = seg._x, py = seg._y, pw = seg._w, ph = seg._h;
       pill.style.opacity = '1';
       pill.style.transform = 'translate(' + x + 'px,' + y + 'px)'; pill.style.width = w + 'px'; pill.style.height = h + 'px';
@@ -5180,6 +5181,8 @@
       if (s) for (var t = Math.ceil((Math.max(n.min, s[0]) + _shop.delivery.from) / 30) * 30; t + 30 <= s[1]; t += 30) out.push(t);
       return out;
     }
+    // До закрытия уже не привезти: доставку на сегодня не предлагаем, остаётся самовывоз
+    function _delivLate() { var n = _minsk(), s = _daySpan(n.day); return !s || n.min + _shop.delivery.to > s[1]; }
     function _slotText(v) { var p = v.split(':'); return v + '–' + _hm(+p[0] * 60 + +p[1] + 30); }
     function _renderCoSlots() {
       var box = document.getElementById('co-slots'); if (!box) return;
@@ -5535,9 +5538,12 @@
 
     // Самовывоз / доставка — переключение на месте, введённое не теряется
     function coSetMode(method, silent) {
-      deliveryMethod = method === 'delivery' ? 'delivery' : 'pickup';
+      var late = _delivLate();
+      if (late && method === 'delivery' && !silent) showToast('До закрытия уже не успеем привезти. Можно забрать заказ самому', 'info');
+      deliveryMethod = method === 'delivery' && !late ? 'delivery' : 'pickup';
       var isDel = deliveryMethod === 'delivery';
-      try { localStorage.setItem('mh_mode', deliveryMethod); } catch (e) {}
+      if (!late) try { localStorage.setItem('mh_mode', deliveryMethod); } catch (e) {}
+      document.getElementById('co-mode-delivery').classList.toggle('co-late', late);
       document.getElementById('co-mode-pickup').classList.toggle('on', !isDel);
       document.getElementById('co-mode-delivery').classList.toggle('on', isDel);
       document.getElementById('co-mode-pickup').setAttribute('aria-selected', String(!isDel));
@@ -7793,7 +7799,7 @@
             if (res.status === 409) {
                 const d = await res.json().catch(() => ({}));
                 if (d.error === 'cart') await fetchStock();
-                _renderCoSlots(); // выбранное время могло пройти
+                if (cartMode === 'now') coSetMode(deliveryMethod, true); // выбранное время могло пройти
                 showToast(d.message || 'Скидка изменилась. Проверьте сумму и повторите', 'err');
                 _perksSync(true);
                 return false;
