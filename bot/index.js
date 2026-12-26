@@ -49,13 +49,14 @@ app.use((req, res, next) => {
   next();
 });
 
-const orderLimiter = rateLimit({ windowMs: 60 * 1000, max: 10,  standardHeaders: true, legacyHeaders: false });
-const stockLimiter = rateLimit({ windowMs: 60 * 1000, max: 30,  standardHeaders: true, legacyHeaders: false });
-const photoLimiter = rateLimit({ windowMs: 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false });
-const perkLimiter  = rateLimit({ windowMs: 60 * 1000, max: 60,  standardHeaders: true, legacyHeaders: false });
+// У мобильных операторов сотни клиентов выходят с одного адреса, поэтому лимиты с запасом: они от перебора и мусора, а не от очереди за хлебом
+const orderLimiter = rateLimit({ windowMs: 60 * 1000, max: 30,  standardHeaders: true, legacyHeaders: false });
+const stockLimiter = rateLimit({ windowMs: 60 * 1000, max: 600,  standardHeaders: true, legacyHeaders: false });
+const photoLimiter = rateLimit({ windowMs: 60 * 1000, max: 1200, standardHeaders: true, legacyHeaders: false });
+const perkLimiter  = rateLimit({ windowMs: 60 * 1000, max: 300,  standardHeaders: true, legacyHeaders: false });
 // Открытая переписка обновляется каждые 8 с, а в мобильной сети у многих клиентов один адрес
 const chatLimiter  = rateLimit({ windowMs: 60 * 1000, max: 600,  standardHeaders: true, legacyHeaders: false });
-const hhLimiter    = rateLimit({ windowMs: 60 * 1000, max: 60,  standardHeaders: true, legacyHeaders: false });
+const hhLimiter    = rateLimit({ windowMs: 60 * 1000, max: 600,  standardHeaders: true, legacyHeaders: false });
 
 const { BOT_TOKEN, DELIVERY_CHAT_ID, WEBHOOK_SECRET, PORT } = config;
 
@@ -909,8 +910,8 @@ async function handleCallback(cb) {
 
   // ── Курьер подтверждает доставку ("Доставлен" в чате доставки) ─────────
   if (action === 'delivered') {
-    // Only accept from the configured delivery chat to prevent unauthorized status changes
-    if (DELIVERY_CHAT_ID && String(cb.message?.chat?.id) !== String(DELIVERY_CHAT_ID)) {
+    // Команду кнопки можно подделать: верим только чату доставки, а если он не задан — никому
+    if (!DELIVERY_CHAT_ID || String(cb.message?.chat?.id) !== String(DELIVERY_CHAT_ID)) {
       await tg('answerCallbackQuery', { callback_query_id: String(cb.id), text: '', show_alert: false });
       return;
     }
