@@ -9,7 +9,7 @@ const rateLimit = require('express-rate-limit');
 const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
 const { PerkError, promoCode, previewPerks, friendInfo, takePerks, spendBonus } = require('./perks');
-const { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem, preorderCounts, fullDays, preorderLimits, preorderTaken, preorderLeft, firstPreorderDay, dm, hhmm } = require('./shop');
+const { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, deliveryDue, happySpan, isHappy, happyItem, preorderCounts, fullDays, preorderLimits, preorderTaken, preorderLeft, firstPreorderDay, dm, hhmm } = require('./shop');
 const { ChatError, unread, readChat, sendChat } = require('./chat');
 
 const app = express();
@@ -374,7 +374,7 @@ async function takeStock(db, lines, soft) {
 // P2 #16: возвращает true/false — вызывающий код подтверждает запись перед выдачей чека
 // Заказ, списание товара, промокод и бонусы записываются одной транзакцией.
 // 'taken' — номер занят: нужен следующий.
-async function saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks, limit) {
+async function saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks, limit, due) {
   if (!pgPool) return true; // БД не настроена (dev): не блокируем заказ, считаем «нечего терять»
   let db, broken, total = priced.total;
   try {
@@ -396,8 +396,9 @@ async function saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks
     }
     // К утру пекут отдельно: предзаказ сегодняшний товар не трогает, его спишет CRM, когда заказ соберут.
     // Нет колонки — CRM старой версии: она ждёт, что бот списал сам.
-    const later = isPreorder && (await db.query(
-      `SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'Order' AND column_name = 'stockLater'`)).rowCount > 0;
+    const cols = new Set((await db.query(
+      `SELECT column_name AS c FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'Order' AND column_name IN ('stockLater', 'dueTo')`)).rows.map(r => r.c));
+    const later = isPreorder && cols.has('stockLater');
     let taken = { customerId: null, promoId: null, promoCents: 0, bonusCents: 0 };
     if (perks) {
       taken = await takePerks(db, perks);
@@ -435,6 +436,7 @@ async function saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks
         ...(perks ? [taken.customerId, taken.promoId, taken.promoCents, taken.bonusCents] : [])
       ]
     );
+    if (due && cols.has('dueTo')) await db.query(`UPDATE "Order" SET "dueFrom" = $1::timestamp, "dueTo" = $2::timestamp WHERE id = $3`, [due.from.toISOString(), due.to.toISOString(), row.id]);
     if (taken.bonusCents) await spendBonus(db, taken.customerId, row.id, taken.bonusCents);
     await db.query('COMMIT');
     invalidateStockCache();
@@ -745,7 +747,7 @@ function buildDeliveryBlock(body, isPreorder) {
 
 // Первое «живое» сообщение заказа (статус «Оформлен»). Дальше его текст и кнопки
 // обновляет CRM (buildLiveOrder в server.ts) — формат держим одинаковым.
-function buildLiveOrderMessage(body, isPreorder, total, orderNum, { contact, delivery }) {
+function buildLiveOrderMessage(body, isPreorder, total, orderNum, { contact }, due) {
   const n = escHtml(String(orderNum));
   const addr = String(body.address || 'Самовывоз');
   const isDelivery = isDeliveryOrder(body, isPreorder);
@@ -759,7 +761,7 @@ function buildLiveOrderMessage(body, isPreorder, total, orderNum, { contact, del
     when = pt ? `Предзаказ на <b>${pt[3]}.${pt[2]} в ${pt[4]}</b> · ${escHtml(contact.street)}` : `Предзаказ · ${escHtml(contact.street)}`;
   } else if (isDelivery) {
     // Как в чеке Mini App
-    when = `Доставим к <b>${hhmm(Date.now() + delivery.from * 60000)}–${hhmm(Date.now() + delivery.to * 60000)}</b> · ${escHtml(addr)}`;
+    when = `Доставим <b>${hhmm(due.from)}–${hhmm(due.to)}</b> · ${escHtml(addr)}`;
   } else {
     const mins = parseInt(body.time, 10) || 20;
     when = `Заберите к <b>${hhmm(Date.now() + mins * 60000)}</b> · ${escHtml(contact.street)}`;
@@ -808,6 +810,9 @@ async function placeOrder(body) {
   if (!isPreorder && !isOpen(shop)) throw new OrderRefused(`Пекарня закрыта, откроемся ${nextOpen(shop)}. К утру можно оформить предзаказ`);
   if (isDeliveryOrder(body, isPreorder) && !hasHouse(body.address)) throw new OrderRefused('Укажите номер дома в адресе доставки');
 
+  const due = isDeliveryOrder(body, isPreorder) ? deliveryDue(shop, body.slot) : undefined;
+  if (due === null) throw new OrderRefused('К этому времени уже не успеем. Выберите другое');
+
   const clientId = resolveClientId(body);
   const priced = priceOrder(body, isPreorder, await loadProducts(), shop);
   if (priced.missing.length) throw new OrderRefused(`«${priced.missing[0]}» сейчас не продаём. Уберите из корзины`);
@@ -829,7 +834,7 @@ async function placeOrder(body) {
   let orderNum, saved;
   for (let attempt = 0; attempt < 5; attempt++) {
     orderNum = await getNextOrderNum();
-    saved = await saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks, shop.preorder.limit);
+    saved = await saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks, shop.preorder.limit, due);
     if (saved !== 'taken') break;
   }
   if (!saved || saved === 'taken') {
@@ -847,7 +852,7 @@ async function placeOrder(body) {
 
     // «Живое» сообщение заказа: бот создаёт его, CRM дальше редактирует на месте
     // при каждом статусе (id сохраняем в "Order"."crmMessageId").
-    const live = buildLiveOrderMessage(body, isPreorder, total, orderNum, shop);
+    const live = buildLiveOrderMessage(body, isPreorder, total, orderNum, shop, due);
     const r = await tg('sendMessage', { chat_id: clientId, text: live.text, parse_mode: 'HTML', reply_markup: live.reply_markup });
     if (r?.ok) {
       setProp(`receipt_${orderNum}`, JSON.stringify({ chatId: clientId, msgId: r.result.message_id }));
@@ -1062,6 +1067,7 @@ app.post('/order', orderLimiter, async (req, res) => {
   body.address = String(body.address || '').trim().slice(0, 300);
   body.note    = String(body.note    || '').trim().slice(0, 500);
   body.time    = String(body.time    || '').trim().slice(0, 60);
+  body.slot    = String(body.slot    || '').trim().slice(0, 5);
   body.phone   = phone;
   body.name    = name;
 

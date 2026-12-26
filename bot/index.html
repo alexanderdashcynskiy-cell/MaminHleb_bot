@@ -678,6 +678,9 @@
     .co-info{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin-top:16px}
     .co-info .co-hint{margin:0;font-size:13.5px;line-height:1.35;color:#3d2a1a;gap:12px}
     .co-info .co-hint+.co-hint{border-left:1px solid #E6D8C7;padding-left:18px;margin-left:12px}
+    .co-slots{display:flex;overflow-x:auto;margin:12px -32px -14px;padding:0 32px 22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .co-slots::-webkit-scrollbar{display:none}
+    .co-chips.co-slots button{flex:0 0 auto;padding-right:34px}
     .co-dot{width:8px;height:8px;border-radius:50%;background:#3FA66B;flex-shrink:0;align-self:flex-start;margin-top:6px}
     .co-saved{width:100%;display:flex;align-items:center;gap:16px;margin-top:20px;padding:12px 16px 12px 12px;border:none;border-radius:22px;background:#F6ECE1;text-align:left;font-family:'Nunito',sans-serif;color:#22150b;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
     .co-saved:active{transform:scale(.98)}
@@ -698,7 +701,7 @@
     .co-fbar .co-btn.co-off .co-arr{display:none}
     .co-agree{font-size:12px;margin-top:12px}
     @media (max-width:440px){
-     .co-head,.co-body{padding-left:20px;padding-right:20px}.co-foot{margin:0 20px}
+     .co-head,.co-body{padding-left:20px;padding-right:20px}.co-slots{margin:12px -20px -14px;padding:0 20px 22px}.co-foot{margin:0 20px}
      .co-chips{gap:7px}.co-chips button{padding:10px}.co-chips button b{font-size:18px}.co-chips button small{font-size:12px}
      .co-fpay{display:none}.co-ftot b{font-size:24px}
      .co-seg button{font-size:15px;gap:7px}.co-seg button svg{display:none}.co-seg small{font-size:13px}
@@ -858,7 +861,7 @@
         <span class="co-sv-t"><b id="co-addr-main"></b><small id="co-addr-sub"></small></span><span class="co-edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Изменить</span>
        </button>
        <div id="co-addr-f">
-       <label id="co-street-f"><span class="co-lbl">Улица и дом <span class="mc-num" style="float:right;"><span class="js-deliv">30–40 мин</span></span></span><input id="checkout-address" class="co-in" type="text" autocomplete="off" maxlength="200" placeholder="ул. Ленина, 10"></label>
+       <label id="co-street-f"><span class="co-lbl">Улица и дом</span><input id="checkout-address" class="co-in" type="text" autocomplete="off" maxlength="200" placeholder="ул. Ленина, 10"></label>
        <div id="address-dropdown" style="display:none;position:absolute;left:0;right:0;z-index:5;margin-top:4px;background:#fff;border-radius:16px;box-shadow:0 12px 30px rgba(61,31,10,.15);overflow:hidden;"></div>
        <div class="co-four mc-num">
         <label><span class="co-lbl">Кв.</span><input id="checkout-apartment" class="co-in" type="text" inputmode="numeric" maxlength="10"></label>
@@ -868,6 +871,8 @@
        </div>
        </div>
        <input type="hidden" id="checkout-building">
+       <span class="co-h">Когда привезти</span>
+       <div class="co-chips co-slots mc-num" id="co-slots"></div>
       </div>
       <div id="payment-section" style="display:none;">
        <span class="co-lbl" id="co-pay-label">Оплата курьеру</span>
@@ -5004,7 +5009,7 @@
     function _shopPaint() {
       var c = _shop.contact, set = function (sel, v) { document.querySelectorAll(sel).forEach(function (e) { e.textContent = v; }); };
       set('.js-city', c.city); set('.js-street', c.street); set('.js-street0', c.street.replace(/,/g, '')); set('.js-phone', c.phone);
-      set('.js-deliv', _delivMin() + ' мин');
+      _renderCoSlots();
       document.querySelectorAll('.js-tel').forEach(function (e) { e.href = _telHref(); });
       var po = _shop.preorder.span.map(_hm), pt = document.getElementById('preorder-time');
       set('.js-po-from', 'к ' + po[0]); set('.js-po-to', 'до ' + po[1]); set('.js-po-span', _poHours()); set('.js-po-till', 'до ' + _hm(_shop.preorder.till));
@@ -5153,19 +5158,40 @@
     }
     // Успеем собрать до закрытия? Ближе всего к закрытию остаётся самое короткое время
     function _fitsToday(min) { return min <= Math.max(PICKUP_MINUTES[0], _workDay().left); }
+    var CO_CHK = '<i class="co-chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
     function _renderCoTimes() {
       var box = document.getElementById('co-times');
       if (!box) return;
       var cur = document.getElementById('checkout-pickup-time').value;
       var quick = ['20 мин', '30 мин', '45 мин'];
       var other = cur && quick.indexOf(cur) === -1;
-      var CHK = '<i class="co-chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
+      var CHK = CO_CHK;
       box.innerHTML = quick.map(function (l) {
         var on = cur === l, t = _hhmmAfter(parseInt(l, 10));
         return '<button type="button" class="' + (on ? 'on' : '') + '"' + (_fitsToday(parseInt(l, 10)) ? '' : ' disabled') + ' onclick="selectPickupTime(\'' + l + '\')"><b>' + l + '</b><small>' + (on ? 'Готово к ' : 'к ') + t + '</small>' + (on ? CHK : '') + '</button>';
       }).join('') + (other
         ? '<button type="button" class="on" onclick="togglePickupTimePicker()"><b>' + cur + '</b><small>Готово к ' + _hhmmAfter(parseInt(cur, 10)) + '</small>' + CHK + '</button>'
         : '<button type="button" class="co-oth" onclick="togglePickupTimePicker()"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Другое<br>время</span></button>');
+    }
+    // Когда привезти: как можно скорее или получасовой промежуток до закрытия. Правила те же, что в bot/shop.js
+    var _coSlot = '';
+    function _slots() {
+      var n = _minsk(), s = _daySpan(n.day), out = [];
+      if (s) for (var t = Math.ceil((Math.max(n.min, s[0]) + _shop.delivery.from) / 30) * 30; t + 30 <= s[1]; t += 30) out.push(t);
+      return out;
+    }
+    function _slotText(v) { var p = v.split(':'); return v + '–' + _hm(+p[0] * 60 + +p[1] + 30); }
+    function _renderCoSlots() {
+      var box = document.getElementById('co-slots'); if (!box) return;
+      var list = _slots().map(_hm), x = box.scrollLeft;
+      if (_coSlot && list.indexOf(_coSlot) === -1) _coSlot = '';
+      var one = function (v, a, b) { return '<button type="button" class="' + (_coSlot === v ? 'on' : '') + '" aria-pressed="' + (_coSlot === v) + '" onclick="coPickSlot(\'' + v + '\')"><b>' + a + '</b><small>' + b + '</small>' + (_coSlot === v ? CO_CHK : '') + '</button>'; };
+      box.innerHTML = one('', 'Скорее', 'за ' + _delivMin() + ' мин') + list.map(function (v) { return one(v, _slotText(v), 'сегодня'); }).join('');
+      box.scrollLeft = x;
+    }
+    function coPickSlot(v) {
+      _coSlot = v; _renderCoSlots();
+      try { Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {}
     }
     // Окно оформления: выезжает снизу поверх корзины / предзаказа
     function _sheetOpen(id) {
@@ -5218,7 +5244,7 @@
       if (adr) {
         document.getElementById('co-addr-main').textContent = c.address;
         var parts = [c.apt && 'кв. ' + c.apt, c.ent && 'подъезд ' + c.ent, c.floor && 'этаж ' + c.floor, c.icom && 'домофон ' + c.icom].filter(Boolean);
-        document.getElementById('co-addr-sub').textContent = parts.length ? parts.join(' · ') : _shop.contact.city + ' · ' + _delivMin() + ' мин';
+        document.getElementById('co-addr-sub').textContent = parts.length ? parts.join(' · ') : _shop.contact.city;
       }
     }
     // Тап по строке — показать поля для правки
@@ -5488,6 +5514,7 @@
         [['checkout-apartment', c.apt], ['checkout-entrance', c.ent], ['checkout-floor', c.floor], ['checkout-intercom', c.icom]].forEach(function (f) { document.getElementById(f[0]).value = f[1] || ''; });
       }
       _coSavedRows(c);
+      _coSlot = '';
       document.getElementById('co-note-add').style.display = 'flex';
       document.getElementById('co-note-f').style.display = 'none';
       const dd = document.getElementById('address-dropdown');
@@ -5525,6 +5552,7 @@
         ? (pm === 'card' ? 'картой курьеру' : pm === 'cash' ? 'наличными курьеру' : 'курьеру при получении')
         : 'в пекарне картой или наличными';
       var fp = document.getElementById('co-foot-pay'); if (fp) fp.textContent = isDel ? 'Курьеру' : 'В пекарне';
+      if (isDel) _renderCoSlots();
       updateCheckoutTotal();
       if (!silent) { try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) Telegram.WebApp.HapticFeedback.selectionChanged(); } catch (e) {} }
     }
@@ -5576,6 +5604,7 @@
         if (deliveryMethod === 'delivery' && !address) { resetBtn(); showToast('Пожалуйста, укажите адрес доставки', 'err'); return; }
         if (deliveryMethod === 'pickup' && !pickupTime) { resetBtn(); showToast('Пожалуйста, выберите время получения', 'err'); return; }
         btn.disabled = true; document.getElementById('co-btn-text').textContent = 'Отправляем…';
+        const slot = _coSlot;
         let cartSnapshot;
         cartSnapshot = _coSnapshot('now');
         const subtotal = cartSnapshot.reduce((s, i) => s + i.price * i.quantity, 0);
@@ -5589,6 +5618,7 @@
             address: address || "Самовывоз",
             time: pickupTime || "Как можно быстрее",
             payment: paymentMethod || "",
+            slot: deliveryMethod === 'delivery' ? slot : "",
             items: JSON.stringify(cartSnapshot),
             total,
             note: note || "",
@@ -5611,7 +5641,7 @@
         selectPayment('');
         resetBtn();
         closeCheckout(true);
-        showReceipt(typeof ok === 'string' ? ok : orderId, name, phone, cartSnapshot, total, deliveryMethod, address, pickupTime, paymentMethod);
+        showReceipt(typeof ok === 'string' ? ok : orderId, name, phone, cartSnapshot, total, deliveryMethod, address, pickupTime, paymentMethod, slot);
       } catch(e) {
         console.error('submitCheckout error:', e);
         showToast('Произошла ошибка. Попробуйте ещё раз.', 'err');
@@ -5906,7 +5936,7 @@
     }
 
     var _lastReceiptData = {};
-    function showReceipt(orderId, customerName, customerPhone, cartSnapshot, total, method, address, pickupTime, paymentMethod) {
+    function showReceipt(orderId, customerName, customerPhone, cartSnapshot, total, method, address, pickupTime, paymentMethod, slot) {
       _lastReceiptData = { customerName, cartSnapshot };
       if (!method) method = 'pickup';
       var isDelivery = method !== 'pickup';
@@ -5924,9 +5954,9 @@
         _setReceiptPayment('Оплата в пекарне', 'При получении');
       } else {
         document.getElementById('receipt-when-label').textContent = 'Привезём сегодня';
-        document.getElementById('receipt-when').textContent = _hhmm(new Date(now + _shop.delivery.from * 60000)) + '–' + _hhmm(new Date(now + _shop.delivery.to * 60000));
+        document.getElementById('receipt-when').textContent = slot ? _slotText(slot) : _hhmm(new Date(now + _shop.delivery.from * 60000)) + '–' + _hhmm(new Date(now + _shop.delivery.to * 60000));
         document.getElementById('receipt-when').style.fontSize = '28px';
-        document.getElementById('receipt-when-sub').textContent = 'Через ' + _delivMin() + ' ' + _plural(_shop.delivery.to, 'минуту', 'минуты', 'минут');
+        document.getElementById('receipt-when-sub').textContent = slot ? 'В выбранное вами время' : 'Через ' + _delivMin() + ' ' + _plural(_shop.delivery.to, 'минуту', 'минуты', 'минут');
         _setReceiptPlace('Доставка', 'Адрес доставки', address || '—', false);
         var pm = paymentMethod === 'card' ? 'Картой курьеру' : paymentMethod === 'cash' ? 'Наличными курьеру' : 'Курьеру при получении';
         _setReceiptPayment(pm, pm);
@@ -7727,7 +7757,7 @@
     try { _orderTry = JSON.parse(localStorage.getItem('mh_try') || 'null') || _orderTry; } catch (e) {}
     function _setTry(t) { _orderTry = t; try { t.id ? localStorage.setItem('mh_try', JSON.stringify(t)) : localStorage.removeItem('mh_try'); } catch (e) {} }
     function _requestId(order) {
-      const sig = JSON.stringify([String(telegramId || ''), order.type, order.name, order.phone, order.address, order.time, order.payment, order.items, order.total, order.note, order.off, _promo]);
+      const sig = JSON.stringify([String(telegramId || ''), order.type, order.name, order.phone, order.address, order.time, order.slot, order.payment, order.items, order.total, order.note, order.off, _promo]);
       if (_orderTry.sig !== sig) {
         const b = new Uint8Array(16); crypto.getRandomValues(b);
         _setTry({ sig, id: Array.from(b, x => x.toString(16).padStart(2, '0')).join('') });
@@ -7748,6 +7778,7 @@
                     deliveryMethod: order.deliveryMethod || "pickup",
                     address: order.address || "Самовывоз",
                     time: order.time || "Как можно быстрее",
+                    slot: order.slot || "",
                     payment: order.payment || "",
                     items: typeof order.items === 'string' ? order.items : JSON.stringify(order.items),
                     total: order.total,
@@ -7762,6 +7793,7 @@
             if (res.status === 409) {
                 const d = await res.json().catch(() => ({}));
                 if (d.error === 'cart') await fetchStock();
+                _renderCoSlots(); // выбранное время могло пройти
                 showToast(d.message || 'Скидка изменилась. Проверьте сумму и повторите', 'err');
                 _perksSync(true);
                 return false;
