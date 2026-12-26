@@ -118,19 +118,20 @@ async function previewPerks(db, { phone, telegramId, promo, goods, full }) {
   };
 }
 
-/** Так же клиента заводит CRM (linkCustomer): она потом найдёт его по тому же ключу. Строка блокируется до конца транзакции. */
-const upsertCustomer = async (db, { phone, name, telegramId }) => (await db.query(
+/** Так же клиента заводит CRM (linkCustomer): она потом найдёт его по тому же ключу. Строка блокируется до конца транзакции.
+ * confirmed — номер подтверждён этим Telegram. Иначе Telegram ставим только новой карточке, в готовую не вписываем. */
+const upsertCustomer = async (db, { phone, name, telegramId, confirmed }) => (await db.query(
   `INSERT INTO "Customer" ("key", "name", "phone", "telegramId") VALUES ($1, $2, $3, $4)
    ON CONFLICT ("key") DO UPDATE SET
      "name"       = CASE WHEN "Customer"."name" = '' THEN EXCLUDED."name" ELSE "Customer"."name" END,
-     "telegramId" = CASE WHEN "Customer"."telegramId" = '' THEN EXCLUDED."telegramId" ELSE "Customer"."telegramId" END
-   RETURNING id`, [customerKey(phone), name || '', phone, telegramId === '0' ? '' : telegramId])).rows[0];
+     "telegramId" = CASE WHEN $5 AND EXCLUDED."telegramId" <> '' THEN EXCLUDED."telegramId" ELSE "Customer"."telegramId" END
+   RETURNING id`, [customerKey(phone), name || '', phone, telegramId === '0' ? '' : telegramId, !!confirmed])).rows[0];
 
 /** Экран «Приведи друга»: условия, личный код (заводится при первом открытии) и кто уже пришёл — без имён. */
 async function friendInfo(db, { phone, name, telegramId }) {
   const f = await loadFriend(db, await loadLoyalty(db));
   if (!f.on || !phone) return { ...f, phone: phone || '' };
-  const { id } = await upsertCustomer(db, { phone, name, telegramId });
+  const { id } = await upsertCustomer(db, { phone, name, telegramId, confirmed: true });
   const own = async () => (await db.query('SELECT id, "code" FROM "PromoCode" WHERE "ownerId" = $1', [id])).rows[0];
   let p = await own();
   for (let i = 0; !p && i < 20; i++) {
@@ -155,7 +156,7 @@ async function takePerks(db, { phone, orderPhone, name, telegramId, promo, bonus
   const code = promoCode(promo), known = samePhone(phone, orderPhone);
   if (code && bonusCents) throw new PerkError('С промокодом бонусы не списываются. Выберите что-то одно');
   if (bonusCents && !known) throw new PerkError('Бонусы можно списать только с подтверждённого номера');
-  const c = await upsertCustomer(db, { phone: orderPhone, name, telegramId });
+  const c = await upsertCustomer(db, { phone: orderPhone, name, telegramId, confirmed: known });
   let promoId = null, promoCents = 0;
   if (code) {
     const found = await findPromo(db, code, { goods, full }, known ? c.id : null, { phone: orderPhone, telegramId }, true);

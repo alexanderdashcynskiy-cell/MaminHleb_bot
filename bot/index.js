@@ -1108,6 +1108,9 @@ app.post('/order', orderLimiter, safe(async (req, res) => {
     const fullTimeStr = String(body.time || '').trim();
     const fullM = fullTimeStr.match(/^(\d{4})-(\d{2})-(\d{2})\s+в\s+(\d{1,2}):(\d{2})$/);
     if (!fullM) return res.status(400).json({ ok: false, error: 'invalid_preorder_time_format' });
+    const day = fullM[0].slice(0, 10), real = new Date(`${day}T00:00:00Z`);
+    // «32.12» и «08:99» по шаблону проходят, но такого дня и времени нет
+    if (Number.isNaN(real.getTime()) || real.toISOString().slice(0, 10) !== day || +fullM[5] > 59) return res.status(400).json({ ok: false, error: 'preorder_bad_date', message: 'Такой даты нет. Выберите другую' });
     const totalMin = parseInt(fullM[4], 10) * 60 + parseInt(fullM[5], 10);
     const { hours, preorder: { span, till } } = await loadShop(pgPool);
     if (totalMin < span[0] || totalMin > span[1]) {
