@@ -310,6 +310,13 @@ function toProduct(r, key, own) {
   return { ...r, key: base ? key : null, category: APP_CATEGORIES.get(nameKey(r.category)), sizes };
 }
 
+// Товар под сегодняшние предзаказы: лежит на складе, но продавать его нельзя. Правило считает CRM (server/held.ts).
+// Нет функции — CRM старой версии: продаём всё, что есть.
+async function heldStock(db) {
+  if (!(await db.query(`SELECT to_regprocedure('held_stock()') IS NOT NULL AS ok`)).rows[0].ok) return new Map();
+  return new Map((await db.query('SELECT "productId" AS id, "qty" FROM held_stock()')).rows.map(r => [r.id, r.qty]));
+}
+
 // Что сейчас продаётся: товары из дашборда с ценой и разделом, который есть в приложении.
 async function loadProducts() {
   if (!pgPool) return Object.assign(CATALOG.map(p => toProduct({ ...p, id: null, stock: 0, weight: '', image: '' }, nameKey(p.name))), { coffee: DEFAULT_COFFEE });
@@ -318,6 +325,8 @@ async function loadProducts() {
     `SELECT id, name, stock, price::float8 AS price, category, weight, "isNew", "isBestSeller", "appKey", "sizeOf", paused, description, ingredients, allergens,
             CASE WHEN image LIKE 'data:%' THEN 'data:' || CASE WHEN "appKey" IS NULL THEN md5(image) ELSE '' END ELSE image END AS image
      FROM "Product" ORDER BY id`);
+  const held = await heldStock(pgPool);
+  for (const r of rows) r.stock = Math.max(0, r.stock - (held.get(r.id) || 0));
   const taken = new Set(rows.map(r => r.appKey).filter(Boolean)), names = new Set();
   const out = [], own = new Map();
   for (const r of rows) if (r.sizeOf && r.weight && r.price > 0) own.set(r.sizeOf, [...(own.get(r.sizeOf) || []), r]);
@@ -349,6 +358,8 @@ async function takeStock(db, lines, soft) {
   // По возрастанию id, как в CRM: два заказа с одними товарами не заблокируют друг друга
   const { rows } = await db.query('SELECT id, name, stock FROM "Product" WHERE id = ANY($1::int[]) ORDER BY id FOR UPDATE', [ids]);
   if (rows.length < ids.length) throw new OrderRefused('Один из товаров сняли с продажи. Проверьте корзину');
+  const held = await heldStock(db);
+  for (const r of rows) r.stock = Math.max(0, r.stock - (held.get(r.id) || 0));
   if (soft) rows.forEach(r => need.set(r.id, Math.min(r.stock, need.get(r.id))));
   const short = rows.find(r => r.stock < need.get(r.id));
   if (short) {
