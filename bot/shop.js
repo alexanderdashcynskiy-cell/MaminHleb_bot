@@ -63,11 +63,13 @@ function nextOpen(shop, now = Date.now()) {
   }
   return 'позже';
 }
-/** Сколько живых предзаказов на каждый день: { '28.12': 5 }. Год в адресе не пишется, поэтому берём оформленные за 130 дней, как в CRM. */
+// Живые предзаказы. Год в адресе не пишется, поэтому берём оформленные за 130 дней, как в CRM.
+const LIVE_PREORDERS = `"isPreorder" AND "createdAt" > now() - interval '130 days' AND "status" NOT IN ('Отменен', 'Отменён', 'Отклонен', 'Отклонён')`;
+/** Сколько живых предзаказов на каждый день: { '28.12': 5 }. */
 async function preorderCounts(db) {
   const { rows } = await db.query(`
     SELECT substring("address" from '\\((\\d{2}\\.\\d{2}) в ') AS d, count(*)::int AS n FROM "Order"
-    WHERE "isPreorder" AND "createdAt" > now() - interval '130 days' AND "status" NOT IN ('Отменен', 'Отменён', 'Отклонен', 'Отклонён') GROUP BY 1`);
+    WHERE ${LIVE_PREORDERS} GROUP BY 1`);
   return Object.fromEntries(rows.filter(r => r.d).map(r => [r.d, r.n]));
 }
 const dm = (day) => `${day.slice(8, 10)}.${day.slice(5, 7)}`;
@@ -76,6 +78,37 @@ async function fullDays(db, limit) {
   if (!db || !limit) return [];
   const n = await preorderCounts(db);
   return Array.from({ length: 31 }, (_, i) => minsk(Date.now() + i * 86400_000).day).filter(d => (n[dm(d)] || 0) >= limit);
+}
+
+/** Товары, которым шеф поставил «к предзаказу не больше … в день»: [{ id, name, size, max }]. size пустой, если у товара один размер. */
+async function preorderLimits(db) {
+  const { rows } = await db.query(`
+    SELECT p.id, trim(coalesce(b.name, p.name)) AS name, p."preorderLimit" AS max,
+           CASE WHEN p."sizeOf" IS NOT NULL OR EXISTS (SELECT 1 FROM "Product" s WHERE s."sizeOf" = p.id) THEN p.weight ELSE '' END AS size
+    FROM "Product" p LEFT JOIN "Product" b ON b.id = p."sizeOf" WHERE p."preorderLimit" IS NOT NULL ORDER BY p.id`);
+  return rows;
+}
+/** Сколько штук этих товаров уже предзаказали: { '28.12': { 15: 30 } }. */
+async function preorderTaken(db, ids) {
+  // CRM разбирает заказ бота раз в минуту. Пока не разобрала, состав берём из самого заказа: stockId пишет сервер
+  const { rows } = await db.query(`
+    SELECT substring(o."address" from '\\((\\d{2}\\.\\d{2}) в ') AS d, o."content", (SELECT json_agg(json_build_array(i."productId", i."qty")) FROM "OrderItem" i WHERE i."orderId" = o.id) AS lines
+    FROM "Order" o WHERE ${LIVE_PREORDERS}`);
+  const want = new Set(ids), out = {};
+  for (const r of rows) {
+    if (!r.d) continue;
+    let lines = r.lines;
+    if (!lines) { try { lines = JSON.parse(r.content).map(i => [i.stockId, i.quantity]); } catch { lines = []; } }
+    for (const [id, qty] of lines) if (want.has(id) && qty > 0) { const day = out[r.d] ||= {}; day[id] = (day[id] || 0) + qty; }
+  }
+  return out;
+}
+/** Для экрана: что ограничено и сколько осталось по дням, где уже заказывали: [{ name, size, max, days: { '2026-12-28': 4 } }]. */
+async function preorderLeft(db) {
+  const limits = db ? await preorderLimits(db) : [];
+  if (!limits.length) return [];
+  const taken = await preorderTaken(db, limits.map(l => l.id)), days = Array.from({ length: 31 }, (_, i) => minsk(Date.now() + i * 86400_000).day);
+  return limits.map(({ id, ...l }) => ({ ...l, days: Object.fromEntries(days.filter(d => taken[dm(d)]?.[id]).map(d => [d, Math.max(0, l.max - taken[dm(d)][id])])) }));
 }
 
 /** Ближайший день, на который ещё принимаем предзаказ: завтра, а после часа till — послезавтра. */
@@ -96,4 +129,4 @@ function isHappy(shop, now) {
 const key = (s) => String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
 const happyItem = (happy, p) => p.category !== 'Кофе' && (happy.categories.includes(p.category) || happy.names.map(key).some(n => n === p.key || n === key(p.name)));
 
-module.exports = { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem, preorderCounts, fullDays, firstPreorderDay, dm, hhmm };
+module.exports = { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem, preorderCounts, fullDays, preorderLimits, preorderTaken, preorderLeft, firstPreorderDay, dm, hhmm };
