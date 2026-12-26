@@ -2554,6 +2554,9 @@
     // Список выше — описания, состав и фото. Что продаётся, как называется и сколько стоит, приходит из дашборда.
     function _nameKey(s) { return String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' '); }
     const _ownProducts = products.slice();
+    // Вес и калорийность из дашборда важнее; там пусто — остаются эти
+    const _ownFacts = new Map(products.map(p => [p, { weight: p.weight, nutrition: p.nutrition }]));
+    function _appWeight(w) { return String(w || '').trim().replace(/^(\d+)$/, '$1g').replace(/(\d)\s*(г|гр)\.?$/i, '$1g').replace(/(\d)\s*мл\.?$/i, '$1ml'); }
     const _ownByKey = new Map(_ownProducts.map(p => [_nameKey(p.name), p]));
     const _APP_CAT = { 'Хлеб': 'bread', 'Пироги': 'pies', 'Торты': 'cakes', 'Пирожки': 'pastries', 'Пицца': 'pizza', 'Кофе': 'buns', 'Десерты': 'desserts', 'Напитки': 'drinks', 'Другое': 'other' };
     function _applyCatalog(list) {
@@ -2564,8 +2567,10 @@
         p.name = d.name; p.price = d.price; p.category = _APP_CAT[d.category] || p.category; p.hh = d.hh;
         ['description', 'ingredients', 'allergens'].forEach(k => { if (d[k] != null) p[k] = d[k]; });
         if (d.sizes) p.sizes = d.sizes; else if (!d.key) delete p.sizes;
+        const own = _ownFacts.get(p) || {};
+        p.weight = _appWeight(d.weight) || own.weight || '';
+        p.nutrition = d.nutrition ? Object.assign({ exact: true }, d.nutrition) : own.nutrition;
         if (!d.key) {
-          p.weight = d.weight || '';
           if (d.photo) productImages[p.id] = d.photo; else delete productImages[p.id];
         }
         productsById.set(p.id, p);
@@ -3972,10 +3977,11 @@
       if (!(k in stockData)) return Infinity;
       return Math.max(0, stockData[k] - cart.reduce(function (s, i) { return s + (!_isM(i) && i.product_id === p.id ? i.quantity : 0); }, 0));
     }
+    function _num(v) { return String(v).replace('.', ','); }
     function _pdSlide(p) {
       var img = productImages[p.id], n = p.nutrition || {}, al = Array.isArray(p.allergens) ? p.allergens : [];
       var w = p.sizes && p.sizes.length ? null : p.weight, cof = /^coffee-/.test(p.id) && _pd.src !== 'preorder';
-      var st = cof ? _pdSt(p.id).cf : null;
+      var st = cof ? _pdSt(p.id).cf : null, per = p.category === 'buns' || p.category === 'drinks' ? 'мл' : 'г';
       var opt = function (g, v, label, x, pic) {
         return '<button type="button"' + (_cfOn(st, g, v) ? ' class="on"' : '') + ' data-action="pdCf" data-g="' + g + '" data-v="' + escHtml(v) + '">' + (pic || '') + escHtml(label) + (x ? ' <small>+' + x.toFixed(2) + '</small>' : '') + '</button>';
       };
@@ -3988,9 +3994,9 @@
           return '<button type="button"' + (o.size === _pdSt(p.id).size ? ' class="on"' : '') + ' data-action="pdSize" data-arg="' + escHtml(o.size) + '">' + escHtml(_pdW(o.size)) + '</button>';
         }).join('') : '')
         + (/^coffee-/.test(p.id) ? (cof ? '' : '<span>' + escHtml(vols.length > 1 ? parseInt(vols[0].name) + '–' + vols[vols.length - 1].name : vols[0].name) + '</span>') : (w ? '<span>' + escHtml(_pdW(w)) + '</span>' : ''))
-        + (n.calories != null ? '<span>' + escHtml(n.calories + ' ккал') + '</span>' : '')
+        + (n.calories != null ? '<span>' + escHtml(n.exact ? _num(n.calories) + ' ккал/100 ' + per : '≈ ' + n.calories + ' ккал') + '</span>' : '')
         + '<button type="button" class="pd-mb" data-action="pdMore" aria-expanded="false">Подробнее<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
-      var more = (n.protein != null ? '<h4>Б · Ж · У на 100 г</h4><p>' + escHtml(n.protein + ' · ' + n.fat + ' · ' + n.carbs + ' г') + '</p>' : '')
+      var more = (n.protein != null ? '<h4>Б · Ж · У ' + (n.exact ? 'на 100 ' + per : 'примерно') + '</h4><p>' + escHtml(_num(n.protein) + ' · ' + _num(n.fat) + ' · ' + _num(n.carbs) + ' г') + '</p>' : '')
         + (p.ingredients ? '<h4>Состав</h4><p>' + escHtml(p.ingredients) + '</p>' : '')
         // Список — только из поля allergens. По краткому составу не угадываем: в эклере яйца в составе не названы
         + '<h4>Аллергены</h4>' + (al.length ? '<div class="pd-chips">' + al.map(function (x) { return '<span>' + escHtml(x) + '</span>'; }).join('') + '</div>' : '')
