@@ -10,6 +10,7 @@ const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
 const { PerkError, promoCode, previewPerks, friendInfo, takePerks, spendBonus } = require('./perks');
 const { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, deliveryDue, happySpan, isHappy, happyItem, preorderCounts, fullDays, preorderLimits, preorderTaken, preorderLeft, firstPreorderDay, dm, hhmm } = require('./shop');
+const { startWatch } = require('./watch');
 const { ChatError, unread, readChat, sendChat } = require('./chat');
 
 const app = express();
@@ -1550,4 +1551,5 @@ app.listen(PORT, async () => {
   await initDB();             // состояние загружено из PostgreSQL
   await syncCatalogToWarehouse();
   await setWebhook();
+  startWatch(pgPool, tg);
 });
