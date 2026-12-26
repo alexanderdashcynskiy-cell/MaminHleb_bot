@@ -9,6 +9,7 @@ const rateLimit = require('express-rate-limit');
 const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
 const { PerkError, promoCode, previewPerks, friendInfo, takePerks, spendBonus } = require('./perks');
+const { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem } = require('./shop');
 const { ChatError, unread, readChat, sendChat } = require('./chat');
 
 const app = express();
@@ -180,20 +181,6 @@ async function initDB() {
   // Дамп схемы БД в логи убран: Railway-логи доступны через dashboard/API,
   // полный список таблиц и колонок — подарок атакующему
 }
-
-// BOT-M3: единый источник расписания «счастливого часа» и скидки.
-// Используется и в isHappyHourNow(), и в /api/happyhour, и в /api/config —
-// чтобы расписание не расходилось между бэкендом и Mini App.
-const HAPPY_HOUR = {
-  weekday: { start: 19, end: 20 }, // Пн–Пт
-  weekend: { start: 17, end: 18 }, // Сб–Вс
-  discount: 0.30,                  // 30% скидка
-};
-// На что действует скидка счастливого часа: хлеб, пироги, пирожки, пицца и пончик.
-// Торты, остальные десерты и кофе — без скидки. Должно совпадать с happyPrice() в Mini App.
-const HH_CATEGORIES = new Set(['Хлеб', 'Пироги', 'Пирожки', 'Пицца']);
-const HH_EXTRA_NAMES = new Set(['пончик глазированный']);
-function hhEligible(p) { return HH_CATEGORIES.has(p.category) || HH_EXTRA_NAMES.has(p.key); }
 
 // Стартовый набор товаров. Название, цену, категорию и наличие дальше ведёт дашборд (таблица "Product"),
 // а здесь — с чем сравнивать, чтобы узнать «свой» товар и подставить ему описание и фото из приложения.
@@ -584,23 +571,7 @@ function savedOrderNum(key, body) {
 }
 const _ordersInWork = new Map();
 
-// Часы работы — как в блоке контактов Mini App (WORK_HOURS в bot/index.html): Пн–Пт 09–20, Сб–Вс 09–18.
-const WORK_HOURS = { open: 9, weekday: 20, weekend: 18 };
 const minskNow = () => new Date(Date.now() + 3 * 3600_000); // читать только через getUTC*
-function isOpenNow() {
-  const d = minskNow(), h = d.getUTCHours(), day = d.getUTCDay();
-  return h >= WORK_HOURS.open && h < (day === 0 || day === 6 ? WORK_HOURS.weekend : WORK_HOURS.weekday);
-}
-
-function isHappyHourNow() {
-  const now = new Date();
-  const msk = new Date(now.getTime() + 3 * 3600_000);
-  const day = msk.getUTCDay();
-  const h   = msk.getUTCHours();
-  const isWeekend = day === 0 || day === 6;
-  const win = isWeekend ? HAPPY_HOUR.weekend : HAPPY_HOUR.weekday;
-  return h >= win.start && h < win.end;
-}
 
 // ─── Обработка заказа ─────────────────────────────────────────────────────────
 // Bot Арх #4: чистые помощники вынесены из handleOrder().
@@ -674,8 +645,7 @@ function priceItem(product, item, extra) {
   return Math.round(price * 100) / 100;
 }
 
-// Доставка: та же цена, что DELIVERY_COST в Mini App; скидка счастливого часа на неё не действует.
-const DELIVERY_COST = 3.50;
+// Скидка счастливого часа на доставку не действует, цена доставки — из настроек.
 function isDeliveryOrder(body, isPreorder) {
   const addr = String(body.address || '').trim();
   return !isPreorder && addr !== '' && addr !== 'Самовывоз';
@@ -689,7 +659,7 @@ function hasHouse(address) {
 // Цена заказа по товарам из дашборда; скидку счастливого часа тоже считает сервер, как happyPrice() в Mini App:
 // с округлением за штуку. items — состав для базы: названия и цены серверные, а не присланные клиентом.
 // missing — чего уже нет в продаже; total включает доставку, goods и full — товары без неё, в копейках.
-function priceOrder(body, isPreorder, products) {
+function priceOrder(body, isPreorder, products, shop) {
   let parsed = null;
   try { parsed = typeof body.items === 'string' ? JSON.parse(body.items) : body.items; } catch { /* не JSON */ }
   // DoS-защита: без лимита атакующий может прислать 100 000 позиций
@@ -697,8 +667,8 @@ function priceOrder(body, isPreorder, products) {
 
   const byName = new Map(products.filter(p => p.key).map(p => [p.key, p])); // прежнее название: корзина и «Повторить заказ»
   products.forEach(p => byName.set(nameKey(p.name), p));
-  const hhActive = !isPreorder && isHappyHourNow();
-  const hhFactor = 1 - HAPPY_HOUR.discount;
+  const hhActive = !isPreorder && isHappy(shop);
+  const hhFactor = 1 - shop.happy.pct / 100;
   const lines = [], items = [], missing = [];
   let goods = 0, full = 0;
   for (const i of parsed) {
@@ -715,7 +685,7 @@ function priceOrder(body, isPreorder, products) {
       if (typeof extra === 'string') { missing.push(`${product.name}: ${extra}`); continue; }
     }
     const price = priceItem(product, i, extra);
-    const unit = hhActive && hhEligible(product) ? Math.round(price * hhFactor * 100) / 100 : price;
+    const unit = hhActive && happyItem(shop.happy, product) ? Math.round(price * hhFactor * 100) / 100 : price;
     goods += Math.round(unit * 100) * qty;
     full += Math.round(price * 100) * qty;
     const item = { ...i, product_name: product.name, price: unit, quantity: qty };
@@ -725,7 +695,7 @@ function priceOrder(body, isPreorder, products) {
     lines.push({ product, qty, stockId: (size && size.id) || product.id });
     items.push(item);
   }
-  const delivery = isDeliveryOrder(body, isPreorder) ? Math.round(DELIVERY_COST * 100) : 0;
+  const delivery = isDeliveryOrder(body, isPreorder) ? shop.delivery.cents : 0;
   return { lines, items, missing, total: (goods + delivery) / 100, goods, full };
 }
 
@@ -747,7 +717,7 @@ function buildDeliveryBlock(body, isPreorder) {
 
 // Первое «живое» сообщение заказа (статус «Оформлен»). Дальше его текст и кнопки
 // обновляет CRM (buildLiveOrder в server.ts) — формат держим одинаковым.
-function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
+function buildLiveOrderMessage(body, isPreorder, total, orderNum, { contact, delivery }) {
   const n = escHtml(String(orderNum));
   const addr = String(body.address || 'Самовывоз');
   const isDelivery = isDeliveryOrder(body, isPreorder);
@@ -758,13 +728,13 @@ function buildLiveOrderMessage(body, isPreorder, total, orderNum) {
   let when;
   if (isPreorder) {
     const pt = /^(\d{4})-(\d{2})-(\d{2}) в (\d{1,2}:\d{2})$/.exec(String(body.time || ''));
-    when = pt ? `Предзаказ на <b>${pt[3]}.${pt[2]} в ${pt[4]}</b> · ул. Ленина, 74` : 'Предзаказ · ул. Ленина, 74';
+    when = pt ? `Предзаказ на <b>${pt[3]}.${pt[2]} в ${pt[4]}</b> · ${escHtml(contact.street)}` : `Предзаказ · ${escHtml(contact.street)}`;
   } else if (isDelivery) {
-    // Как в чеке Mini App: «через 30–40 минут»
-    when = `Доставим к <b>${hhmm(Date.now() + 30 * 60000)}–${hhmm(Date.now() + 40 * 60000)}</b> · ${escHtml(addr)}`;
+    // Как в чеке Mini App
+    when = `Доставим к <b>${hhmm(Date.now() + delivery.from * 60000)}–${hhmm(Date.now() + delivery.to * 60000)}</b> · ${escHtml(addr)}`;
   } else {
     const mins = parseInt(body.time, 10) || 20;
-    when = `Заберите к <b>${hhmm(Date.now() + mins * 60000)}</b> · ул. Ленина, 74`;
+    when = `Заберите к <b>${hhmm(Date.now() + mins * 60000)}</b> · ${escHtml(contact.street)}`;
   }
   const pay = isDelivery
     ? (body.payment === 'card' ? 'картой курьеру' : body.payment === 'cash' ? 'наличными курьеру' : 'оплата курьеру')
@@ -806,17 +776,20 @@ async function runOrder(body, key) {
 
 async function placeOrder(body) {
   const isPreorder = body.type === 'Предзаказ';
-  if (!isPreorder && !isOpenNow()) throw new OrderRefused(`Пекарня закрыта, откроемся в ${String(WORK_HOURS.open).padStart(2, '0')}:00. К утру можно оформить предзаказ`);
+  const shop = await loadShop(pgPool);
+  if (!isPreorder && !isOpen(shop)) throw new OrderRefused(`Пекарня закрыта, откроемся ${nextOpen(shop)}. К утру можно оформить предзаказ`);
   if (isDeliveryOrder(body, isPreorder) && !hasHouse(body.address)) throw new OrderRefused('Укажите номер дома в адресе доставки');
 
   const clientId = resolveClientId(body);
-  const priced = priceOrder(body, isPreorder, await loadProducts());
+  const priced = priceOrder(body, isPreorder, await loadProducts(), shop);
   if (priced.missing.length) throw new OrderRefused(`«${priced.missing[0]}» сейчас не продаём. Уберите из корзины`);
   if (!priced.lines.length) return { ok: false, error: 'empty_order' };
   // goodsCents — сумма товаров на экране клиента. Приложение, открытое до обновления, присылает только итог
   // и новых цен само не получит — просим открыть его заново.
   if (body.goodsCents !== undefined) {
     if (body.goodsCents !== priced.goods) throw new OrderRefused('Цены обновились. Проверьте сумму и подтвердите ещё раз');
+    // Пока клиент оформлял, в настройках сменилась цена доставки
+    if (Math.round(Number(body.total) * 100) + (Number(body.perkOff) || 0) !== Math.round(priced.total * 100)) throw new OrderRefused('Цена доставки изменилась. Проверьте сумму и подтвердите ещё раз');
   } else if (Math.round(Number(body.total) * 100) + (Number(body.perkOff) || 0) !== Math.round(priced.total * 100)) {
     throw new OrderRefused('Цены обновились. Закройте приложение и откройте его заново');
   }
@@ -846,7 +819,7 @@ async function placeOrder(body) {
 
     // «Живое» сообщение заказа: бот создаёт его, CRM дальше редактирует на месте
     // при каждом статусе (id сохраняем в "Order"."crmMessageId").
-    const live = buildLiveOrderMessage(body, isPreorder, total, orderNum);
+    const live = buildLiveOrderMessage(body, isPreorder, total, orderNum, shop);
     const r = await tg('sendMessage', { chat_id: clientId, text: live.text, parse_mode: 'HTML', reply_markup: live.reply_markup });
     if (r?.ok) {
       setProp(`receipt_${orderNum}`, JSON.stringify({ chatId: clientId, msgId: r.result.message_id }));
@@ -1096,6 +1069,9 @@ app.post('/order', orderLimiter, async (req, res) => {
     if (!(orderAt > minskNow().getTime())) {
       return res.status(400).json({ ok: false, error: 'preorder_date_in_past', message: 'Это время уже прошло. Выберите другое' });
     }
+    if (!daySpan((await loadShop(pgPool)).hours, fullM[0].slice(0, 10))) {
+      return res.status(400).json({ ok: false, error: 'preorder_day_closed', message: 'В этот день пекарня закрыта. Выберите другую дату' });
+    }
     // Предел — по календарным дням: 30-й день ещё можно, 31-й уже нет
     if (Math.floor(orderAt / 86400_000) - Math.floor(minskNow().getTime() / 86400_000) > 30) {
       return res.status(400).json({ ok: false, error: 'preorder_date_too_far', message: 'Дата предзаказа не может быть позже чем через 30 дней' });
@@ -1258,7 +1234,7 @@ app.post('/api/perks', perkLimiter, async (req, res) => {
   if (!id) return res.status(401).json({ ok: false, error: 'initData verification failed' });
   if (!pgPool) return res.json({ ok: true, on: false, codes: false });
   try {
-    const { goods, full } = priceOrder({ items: req.body.items }, req.body.type === 'Предзаказ', await loadProducts());
+    const { goods, full } = priceOrder({ items: req.body.items }, req.body.type === 'Предзаказ', await loadProducts(), await loadShop(pgPool));
     res.json({ ok: true, goods, ...await previewPerks(pgPool, { phone: verifiedPhone(id), telegramId: id, promo: req.body.promo, goods, full }) });
   } catch(e) {
     console.error('/api/perks:', e.message);
@@ -1323,8 +1299,9 @@ app.post('/review', orderLimiter, async (req, res) => {
 // 50 одновременных пользователей = 50 SELECT и исчерпание пула соединений.
 // TTL 30 с: за это время в приложение доходят и правки из дашборда. При заказе кэш сбрасывается.
 // Как товар видит приложение. Фото из дашборда нужно только новым товарам: у остальных в приложении своё.
-function publicProduct(p) {
-  const out = { id: p.id, key: p.key, name: p.name.trim(), price: p.price, category: p.category };
+function publicProduct(p, happy) {
+  // hh — действует ли на товар счастливый час
+  const out = { id: p.id, key: p.key, name: p.name.trim(), price: p.price, category: p.category, hh: happyItem(happy, p) };
   if (p.sizes) out.sizes = p.sizes.map(({ id, ...s }) => s);
   // Нет текста в базе: приложение оставит свой
   if (p.description != null) out.description = String(p.description).slice(0, 300);
@@ -1339,7 +1316,15 @@ function publicProduct(p) {
 }
 const _stockCache = { payload: null, ts: 0 };
 const STOCK_CACHE_TTL = 30_000;
-function invalidateStockCache() { _stockCache.payload = null; _stockCache.ts = 0; }
+function invalidateStockCache() { _stockCache.payload = null; _stockCache.ts = 0; _shopCache.ts = 0; }
+// Настройки для экрана: пять секунд из памяти, чтобы каждое открытие приложения не ходило в базу. Заказ всегда читает базу.
+const _shopCache = { shop: SHOP, ts: 0 };
+async function shopForScreen() {
+  if (Date.now() - _shopCache.ts > 5000) {
+    try { _shopCache.shop = await loadShop(pgPool); _shopCache.ts = Date.now(); } catch(e) { console.error('настройки:', e.message); }
+  }
+  return _shopCache.shop;
+}
 
 app.get('/api/stock', stockLimiter, async (req, res) => {
   if (!pgPool) {
@@ -1349,7 +1334,7 @@ app.get('/api/stock', stockLimiter, async (req, res) => {
     return res.json(_stockCache.payload);
   }
   try {
-    const products = await loadProducts();
+    const [products, { happy }] = await Promise.all([loadProducts(), loadShop(pgPool)]);
     const stock = {};
     const flags = {};
     products.forEach(p => {
@@ -1357,7 +1342,7 @@ app.get('/api/stock', stockLimiter, async (req, res) => {
       if (p.isNew || p.isBestSeller) flags[p.name.trim().toLowerCase()] = { isNew: !!p.isNew, bestseller: !!p.isBestSeller };
     });
     // catalog пустой намеренно: приложение, открытое до обновления, заводило из него товар-призрак
-    const payload = { ok: true, stock, catalog: [], products: products.map(publicProduct), coffee: products.coffee, flags };
+    const payload = { ok: true, stock, catalog: [], products: products.map(p => publicProduct(p, happy)), coffee: products.coffee, flags };
     _stockCache.payload = payload;
     _stockCache.ts = Date.now();
     res.json(payload);
@@ -1385,29 +1370,20 @@ app.get('/api/product-photo/:id', photoLimiter, async (req, res) => {
 });
 
 // P2 #13: happy hour статус по серверному времени (UTC+3, Минск)
-app.get('/api/happyhour', hhLimiter, (req, res) => {
-  const now = new Date();
-  const msk = new Date(now.getTime() + 3 * 3600_000);
-  const day = msk.getUTCDay();
-  const h   = msk.getUTCHours();
-  const m   = msk.getUTCMinutes();
-  const isWeekend = day === 0 || day === 6;
-  const win     = isWeekend ? HAPPY_HOUR.weekend : HAPPY_HOUR.weekday;
-  const active  = h >= win.start && h < win.end;
-  const minLeft = active ? (win.end * 60) - (h * 60 + m) : 0;
-  res.json({ ok: true, active, minLeft });
+app.get('/api/happyhour', hhLimiter, async (req, res) => {
+  const shop = await shopForScreen(), active = isHappy(shop);
+  res.json({ ok: true, active, minLeft: active ? happySpan(shop)[1] - minsk().min : 0 });
 });
 
-// BOT-M3: конфиг для Mini App (fetchConfig) — расписание happy hour и скидка.
-// Single source of truth — const HAPPY_HOUR выше.
-app.get('/api/config', hhLimiter, (req, res) => {
+// Настройки для Mini App (fetchConfig): часы, адрес, счастливый час, доставка.
+app.get('/api/config', hhLimiter, async (req, res) => {
+  const { hours, contact, happy, delivery } = await shopForScreen();
+  const old = ([start, end]) => ({ start: start / 60, end: end / 60 });
   res.json({
     ok: true,
-    happyHour: {
-      weekday:  HAPPY_HOUR.weekday,
-      weekend:  HAPPY_HOUR.weekend,
-      discount: HAPPY_HOUR.discount,
-    },
+    shop: { hours, contact, delivery, happy: { on: happy.on, weekday: happy.weekday, weekend: happy.weekend, pct: happy.pct } },
+    // Прежний вид: приложение, открытое до обновления
+    happyHour: { weekday: old(happy.weekday), weekend: old(happy.weekend), discount: happy.on ? happy.pct / 100 : 0 },
     // База ссылки для QR в чеке; только https, иначе не отдаём
     crmOrderUrl: /^https:\/\//.test(config.CRM_PUBLIC_URL) ? config.CRM_PUBLIC_URL + '/o/' : null,
   });

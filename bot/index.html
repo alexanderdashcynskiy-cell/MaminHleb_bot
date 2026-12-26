@@ -287,10 +287,10 @@
      <button data-action="locMenu" style="display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:none;border-radius:18px;padding:11px 18px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex-shrink:0;box-shadow:0 2px 10px rgba(45,21,5,0.09);">
       <div style="display:flex;align-items:center;gap:6px;">
        <svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B5A2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;pointer-events:none;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#8B5A2B" stroke="none"/></svg>
-       <span style="font-size:15px;font-weight:800;color:#2d1505;line-height:1;">Витебск</span>
+       <span style="font-size:15px;font-weight:800;color:#2d1505;line-height:1;"><span class="js-city">Витебск</span></span>
        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#8B5A2B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M6 9l6 6 6-6"/></svg>
       </div>
-      <span style="font-size:12px;color:#8B5A2B;line-height:1.3;margin-top:4px;white-space:nowrap;">ул. Ленина 74</span>
+      <span style="font-size:12px;color:#8B5A2B;line-height:1.3;margin-top:4px;white-space:nowrap;"><span class="js-street0">ул. Ленина 74</span></span>
      </button>
 
      <!-- Right: Cart (перенесена в нижнюю панель; элементы оставлены для счётчика) -->
@@ -338,8 +338,8 @@
       <div class="mh-acts">
        <button type="button" class="mh-glass mh-srch" onclick="toggleHeroSearch()" aria-label="Поиск"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
        <button type="button" class="mh-glass mh-loc" id="mh-loc-btn" data-action="locMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="mh-loc-menu">
-        <span class="mh-loc-c"><svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>Витебск<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
-        <span class="mh-loc-a">ул. Ленина 74</span>
+        <span class="mh-loc-c"><svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg><span class="js-city">Витебск</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+        <span class="mh-loc-a"><span class="js-street0">ул. Ленина 74</span></span>
        </button>
        <!-- Выбор точки — выпадающее меню, как в iOS -->
        <div class="mh-menu" id="mh-loc-menu" role="menu" aria-label="Точки самовывоза">
@@ -348,7 +348,7 @@
         <span class="mh-menu-h">Точки самовывоза</span>
         <button type="button" class="mh-menu-i on" role="menuitemradio" aria-checked="true" data-action="locMenu">
          <svg class="mh-menu-ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-         <span class="mh-menu-t"><b>ул. Ленина, 74</b><small>Витебск · сегодня до <span class="js-close">20:00</span></small></span>
+         <span class="mh-menu-t"><b><span class="js-street">ул. Ленина, 74</span></b><small><span class="js-city">Витебск</span> · <span class="js-today">сегодня до 20:00</span></small></span>
         </button>
         <i class="mh-menu-sep"></i>
         <button type="button" class="mh-menu-i" role="menuitem" data-action="locRoute">
@@ -485,11 +485,11 @@
      <h3 class="mf-h mf-rev" id="mf-contacts">КАК НАС НАЙТИ</h3>
      <div class="mf-card mf-rev">
       <div class="mf-info">
-       <div class="mf-row"><span class="mf-ic"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#C98A16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 21s6.5-6.6 6.5-11.5a6.5 6.5 0 10-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg></span><span class="mf-t"><b>ул. Ленина, 74</b><small>Витебск</small></span></div>
-       <div class="mf-row"><span class="mf-ic"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#C98A16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="mf-t"><b>Пн–Пт 09:00–20:00</b><small>Сб–Вс 09:00–18:00</small></span><span class="mf-open" id="mf-open"></span></div>
+       <div class="mf-row"><span class="mf-ic"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#C98A16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 21s6.5-6.6 6.5-11.5a6.5 6.5 0 10-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg></span><span class="mf-t"><b><span class="js-street">ул. Ленина, 74</span></b><small><span class="js-city">Витебск</span></small></span></div>
+       <div class="mf-row"><span class="mf-ic"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#C98A16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="mf-t"><b id="mf-h1">Пн–Пт 09:00–20:00</b><small id="mf-h2">Сб–Вс 09:00–18:00</small></span><span class="mf-open" id="mf-open"></span></div>
       </div>
       <div class="mf-act">
-       <a class="mf-call" href="tel:+375297222022"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><span class="mf-cw">Позвонить</span><span class="mc-num">+375 (29) 722-20-22</span></a>
+       <a class="mf-call js-tel" href="tel:+375297222022"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><span class="mf-cw">Позвонить</span><span class="mc-num js-phone">+375 (29) 722-20-22</span></a>
        <button type="button" class="mf-route" data-action="openReceiptRoute">Маршрут <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
       </div>
       <button type="button" class="mf-route mf-write" data-action="chatOpen">Написать нам</button>
@@ -822,7 +822,7 @@
       <div id="co-morning-section" style="display:none;">
        <div class="mc-row co-card">
         <div class="mc-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.6 6.5-11.5a6.5 6.5 0 10-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg></div>
-        <div style="flex:1;min-width:0;"><span class="mc-a">ул. Ленина, 74</span><span class="mc-b">Самовывоз утром · оплата в пекарне</span></div>
+        <div style="flex:1;min-width:0;"><span class="mc-a"><span class="js-street">ул. Ленина, 74</span></span><span class="mc-b">Самовывоз утром · оплата в пекарне</span></div>
         <button type="button" class="co-lnk" data-action="openReceiptRoute">Маршрут <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
        </div>
        <div class="co-two">
@@ -836,7 +836,7 @@
       <div id="pickup-time-section">
        <div class="mc-row co-card">
         <div class="mc-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.6 6.5-11.5a6.5 6.5 0 10-13 0C5.5 14.4 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg></div>
-        <div style="flex:1;min-width:0;"><span class="mc-a">ул. Ленина, 74</span><span class="mc-b">Витебск · сегодня до <span class="js-close">20:00</span></span></div>
+        <div style="flex:1;min-width:0;"><span class="mc-a"><span class="js-street">ул. Ленина, 74</span></span><span class="mc-b"><span class="js-city">Витебск</span> · <span class="js-today">сегодня до 20:00</span></span></div>
         <button type="button" class="co-lnk" data-action="openReceiptRoute">Маршрут <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
        </div>
        <span class="co-h">Когда заберёте</span>
@@ -856,7 +856,7 @@
         <span class="co-sv-t"><b id="co-addr-main"></b><small id="co-addr-sub"></small></span><span class="co-edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Изменить</span>
        </button>
        <div id="co-addr-f">
-       <label id="co-street-f"><span class="co-lbl">Улица и дом <span class="mc-num" style="float:right;">30–40 мин</span></span><input id="checkout-address" class="co-in" type="text" autocomplete="off" maxlength="200" placeholder="ул. Ленина, 10"></label>
+       <label id="co-street-f"><span class="co-lbl">Улица и дом <span class="mc-num" style="float:right;"><span class="js-deliv">30–40 мин</span></span></span><input id="checkout-address" class="co-in" type="text" autocomplete="off" maxlength="200" placeholder="ул. Ленина, 10"></label>
        <div id="address-dropdown" style="display:none;position:absolute;left:0;right:0;z-index:5;margin-top:4px;background:#fff;border-radius:16px;box-shadow:0 12px 30px rgba(61,31,10,.15);overflow:hidden;"></div>
        <div class="co-four mc-num">
         <label><span class="co-lbl">Кв.</span><input id="checkout-apartment" class="co-in" type="text" inputmode="numeric" maxlength="10"></label>
@@ -1577,7 +1577,7 @@
     <span class="lk-banner-img" aria-hidden="true"><svg width="150" height="110" viewBox="0 0 30 22" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 20C10 15 18 9 28 2"/><path d="M8 16.5c-1-3 0-5.5 2-7 .6 2.8-.3 5.3-2 7zM8 16.5c3 .8 5.6 0 7.2-1.8-2.8-.8-5.3 0-7.2 1.8zM13.5 12.8c-1-3 0-5.5 2-7 .6 2.8-.3 5.3-2 7zM13.5 12.8c3 .8 5.6 0 7.2-1.8-2.8-.8-5.3 0-7.2 1.8zM19 9c-1-3 0-5.5 2-7 .6 2.8-.3 5.3-2 7zM19 9c3 .8 5.6 0 7.2-1.8C23.4 6.4 21 7.2 19 9z" fill="#C9A227" fill-opacity=".25"/></svg></span>
     <span style="position:relative;flex:1;min-width:0;">
      <span class="lk-serif" style="display:block;font-size:24px;line-height:1.15;">Моя пекарня</span>
-     <span style="display:block;font-size:14px;font-weight:500;color:var(--lk-muted);margin-top:6px;line-height:1.35;">г. Витебск, ул. Ленина, 74<br>Как добраться</span>
+     <span style="display:block;font-size:14px;font-weight:500;color:var(--lk-muted);margin-top:6px;line-height:1.35;">г. <span class="js-city">Витебск</span>, <span class="js-street">ул. Ленина, 74</span><br>Как добраться</span>
     </span>
     <span class="lk-go"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
    </button>
@@ -2220,7 +2220,7 @@
    <div class="ch-top">
     <button type="button" data-action="chatClose" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button>
     <div><h2 id="ch-t">Написать нам</h2><p id="ch-hours"></p></div>
-    <a href="tel:+375297222022" aria-label="Позвонить"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
+    <a class="js-tel" href="tel:+375297222022" aria-label="Позвонить"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
    </div>
    <div id="ch-list" aria-live="polite"></div>
    <form id="ch-form">
@@ -2537,7 +2537,7 @@
       list.forEach(d => {
         const id = (d.category === 'Кофе' ? 'coffee-db-' : 'db-') + d.id;
         const p = _ownByKey.get(d.key) || productsById.get(id) || { id: id, description: '' };
-        p.name = d.name; p.price = d.price; p.category = _APP_CAT[d.category] || p.category;
+        p.name = d.name; p.price = d.price; p.category = _APP_CAT[d.category] || p.category; p.hh = d.hh;
         ['description', 'ingredients', 'allergens'].forEach(k => { if (d[k] != null) p[k] = d[k]; });
         if (d.sizes) p.sizes = d.sizes; else if (!d.key) delete p.sizes;
         if (!d.key) {
@@ -2845,8 +2845,10 @@
     const API_BASE = '';
 
     async function fetchStock() {
+      const conf = fetchConfig(); // часы, цена доставки и скидка могли смениться, пока приложение открыто
       try {
         const res  = await fetch(`${API_BASE}/api/stock`);
+        await conf;
         if (!res.ok) return;
         const json = await res.json();
         if (json.ok && json.stock) {
@@ -2901,13 +2903,6 @@
       setupKeyboardDismiss();
       setupButtonPressAnim();
       fetchStock(); // загружаем остатки — перерисовывает карточки когда придёт ответ
-      // Подтягиваем расписание happy hour с бэка (единый источник). При смене
-      // состояния — перерисовываем баннер и карточки с актуальными ценами.
-      fetchConfig().then(() => {
-        _lastHappyHourActive = getHappyHour().active;
-        updateHappyHourBanner();
-        renderProducts(); renderBestsellers();
-      });
     }
 
     let _productDetailSource = 'main';
@@ -3939,7 +3934,7 @@
         + (p.ingredients ? '<h4>Состав</h4><p>' + escHtml(p.ingredients) + '</p>' : '')
         // Список — только из поля allergens. По краткому составу не угадываем: в эклере яйца в составе не названы
         + '<h4>Аллергены</h4>' + (al.length ? '<div class="pd-chips">' + al.map(function (x) { return '<span>' + escHtml(x) + '</span>'; }).join('') + '</div>' : '')
-        + '<p class="pd-alg-note">' + (al.length ? 'Если' : p.ingredients ? 'Состав указан кратко. Если' : 'Состав пока не указан. Если') + ' у вас аллергия, уточните у нас до заказа: <a href="tel:+375297222022">+375 (29) 722-20-22</a></p>';
+        + '<p class="pd-alg-note">' + (al.length ? 'Если' : p.ingredients ? 'Состав указан кратко. Если' : 'Состав пока не указан. Если') + ' у вас аллергия, уточните у нас до заказа: ' + _telLink() + '</p>';
       var pic = img ? '<img src="' + escHtml(img) + '" alt="" decoding="async">' : '';
       return '<article class="pd-card' + (cof ? ' pd-cof' : '') + '" data-id="' + escHtml(p.id) + '">'
         + _pdFavBtn(p.id)
@@ -4384,7 +4379,7 @@
       };
       var block = function (m) { var h = ''; cart.forEach(function (it, idx) { if ((m === 'morning') === _isM(it)) h += rowHTML(it, idx); }); return h; };
       rollHTML(itemsContainer, (view === 'morning'
-        ? '<div class="ct-cap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Самовывоз 07:00–11:00 · ул. Ленина, 74</div>'
+        ? '<div class="ct-cap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Самовывоз 07:00–11:00 · ' + escHtml(_shop.contact.street) + '</div>'
         : '') + block(view));
     }
 
@@ -4876,16 +4871,15 @@
 
 
     // ── Happy Hour ─────────────────────────────────────────────────────────────
-    // Пн–Пт 19:00–20:00 | Сб–Вс 17:00–18:00 — скидка 30% на всю выпечку
-    // Дефолты-фоллбэки. Реальные значения приходят из GET /api/config (fetchConfig).
-    // Единственный источник расписания — const HAPPY_HOUR на бэкенде (bot/index.js).
-    let _hhDiscount = 0.30;
-    let HAPPY_HOUR_SCHEDULE = {
-      weekday: { start: 19, end: 20 }, // Пн–Пт
-      weekend: { start: 17, end: 18 }, // Сб–Вс
+    // Настройки пекарни. Меняет их шеф в CRM, сюда приходят из GET /api/config; здесь — запасные значения без связи.
+    // Время — минуты от полуночи по Минску, часы дня null — закрыто. Правила те же, что в bot/shop.js.
+    let _shop = {
+      hours: { weekday: [540, 1200], sat: [540, 1080], sun: [540, 1080], days: [] },
+      contact: { city: 'Витебск', street: 'ул. Ленина, 74', phone: '+375 (29) 722-20-22' },
+      happy: { on: true, weekday: [1140, 1200], weekend: [1020, 1080], pct: 30 },
+      delivery: { cents: 350, from: 30, to: 40 },
     };
-    // Скидка счастливого часа: хлеб, пироги, пирожки, пицца и пончик; торты, остальные десерты и кофе — без скидки.
-    // Должно совпадать с hhEligible() в bot/index.js
+    // Пока каталог не загрузился: на что действует скидка. Дальше сервер отмечает товары сам (hh)
     const HH_CATEGORIES = ['bread','pies','pastries','pizza'];
     const HH_EXTRA_IDS = ['new-donut'];
 
@@ -4897,40 +4891,61 @@
         if (json && typeof json.crmOrderUrl === 'string' && /^https:\/\//.test(json.crmOrderUrl)) {
           _crmOrderUrl = json.crmOrderUrl;
         }
-        const hh = json && json.ok && json.happyHour;
-        if (!hh) return;
-        if (hh.weekday && hh.weekend &&
-            Number.isFinite(hh.weekday.start) && Number.isFinite(hh.weekday.end) &&
-            Number.isFinite(hh.weekend.start) && Number.isFinite(hh.weekend.end)) {
-          HAPPY_HOUR_SCHEDULE = { weekday: hh.weekday, weekend: hh.weekend };
-        }
-        if (typeof hh.discount === 'number' && hh.discount >= 0 && hh.discount < 1) {
-          _hhDiscount = hh.discount;
-        }
+        if (json && json.shop) { _shop = json.shop; _shopPaint(); }
       } catch(e) {
         console.log('fetchConfig failed (offline?):', e.message);
       }
     }
 
+    function _hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+    // День и минуты по Минску (UTC+3 круглый год); shift — через сколько дней
+    function _minsk(shift) {
+      var d = new Date(Date.now() + 3 * 3600 * 1000 + (shift || 0) * 86400000);
+      return { day: d.toISOString().slice(0, 10), min: d.getUTCHours() * 60 + d.getUTCMinutes(), week: d.getUTCDay() };
+    }
+    // Часы работы в этот день: особый день важнее дня недели
+    function _daySpan(day) {
+      var own = _shop.hours.days.find(function (d) { return d.day === day; }), w = new Date(day).getUTCDay();
+      return own ? own.span : w === 0 ? _shop.hours.sun : w === 6 ? _shop.hours.sat : _shop.hours.weekday;
+    }
+    // Счастливый час сегодня, минуты от и до; null — его нет
+    function _hhSpan() {
+      var n = _minsk(), open = _daySpan(n.day), w = n.week === 0 || n.week === 6 ? _shop.happy.weekend : _shop.happy.weekday;
+      if (!_shop.happy.on || !open) return null;
+      var s = [Math.max(w[0], open[0]), Math.min(w[1], open[1])];
+      return s[0] < s[1] ? s : null;
+    }
     function getHappyHour() {
-      // Минск = UTC+3 постоянно (без перехода на летнее время)
-      const msk = new Date(Date.now() + 3 * 3600 * 1000);
-      const day = msk.getUTCDay();        // 0=Sun,1=Mon…6=Sat
-      const h   = msk.getUTCHours();
-      const m   = msk.getUTCMinutes();
-      const isWeekend = day === 0 || day === 6;
-      const win = isWeekend ? HAPPY_HOUR_SCHEDULE.weekend : HAPPY_HOUR_SCHEDULE.weekday;
-      const active  = h >= win.start && h < win.end;
-      const minLeft = active ? (win.end * 60) - (h * 60 + m) : 0;
-      return { active, minLeft };
+      var s = _hhSpan(), m = _minsk().min, active = !!s && m >= s[0] && m < s[1];
+      return { active: active, minLeft: active ? s[1] - m : 0 };
+    }
+    function _delivMin() { var d = _shop.delivery; return d.from === d.to ? String(d.from) : d.from + '–' + d.to; }
+    function _telHref() { return 'tel:' + _shop.contact.phone.replace(/[^\d+]/g, ''); }
+    function _telLink() { return '<a href="' + _telHref() + '">' + escHtml(_shop.contact.phone) + '</a>'; }
+    // Недельный график двумя строками
+    function _hoursLines() {
+      var h = _shop.hours, f = function (s) { return s ? _hm(s[0]) + '–' + _hm(s[1]) : 'выходной' };
+      var a = f(h.weekday), b = f(h.sat), c = f(h.sun);
+      if (a === b && b === c) return ['Каждый день', a];
+      return ['Пн–Пт ' + a, b === c ? 'Сб–Вс ' + b : 'Сб ' + b + ' · Вс ' + c];
+    }
+    // Адрес, телефон, часы и цена доставки на экранах
+    function _shopPaint() {
+      var c = _shop.contact, set = function (sel, v) { document.querySelectorAll(sel).forEach(function (e) { e.textContent = v; }); };
+      set('.js-city', c.city); set('.js-street', c.street); set('.js-street0', c.street.replace(/,/g, '')); set('.js-phone', c.phone);
+      set('.js-deliv', _delivMin() + ' мин');
+      document.querySelectorAll('.js-tel').forEach(function (e) { e.href = _telHref(); });
+      var l = _hoursLines(); set('#mf-h1', l[0]); set('#mf-h2', l[1]);
+      set('#co-del-cost', (_shop.delivery.cents / 100).toFixed(2));
+      _mfHours(); _renderSmartBar();
     }
 
     // base — цена выбранного размера (если не задана, обычная цена товара)
     function happyPrice(product, base) {
       const price = base != null ? base : product.price;
       const hh = getHappyHour();
-      if (hh.active && (HH_CATEGORIES.includes(product.category) || HH_EXTRA_IDS.includes(product.id))) {
-        return Math.round(price * (1 - _hhDiscount) * 100) / 100;
+      if (hh.active && (product.hh != null ? product.hh : HH_CATEGORIES.includes(product.category) || HH_EXTRA_IDS.includes(product.id))) {
+        return Math.round(price * (1 - _shop.happy.pct / 100) * 100) / 100;
       }
       return price;
     }
@@ -4963,7 +4978,6 @@
 
     // ── Checkout ───────────────────────────────────────────────────────────────
     let deliveryMethod = 'pickup'; // используется в submitCheckout
-    const DELIVERY_COST = 3.50;
 
     // ── Переключатель доставки в корзине ──────────────────────────────────────
     function setCartDelivery(method) {
@@ -4992,14 +5006,14 @@
       const subtotal = coItems.reduce((s, i) => s + i.price * i.quantity, 0);
       const isDel = cartMode === 'now' && deliveryMethod === 'delivery';
       const off = _perkOff(subtotal);
-      const total = subtotal + (isDel ? DELIVERY_COST : 0) - off.all / 100;
+      const total = subtotal + (isDel ? _shop.delivery.cents / 100 : 0) - off.all / 100;
       document.getElementById('checkout-total').textContent = total.toFixed(2);
       rollNum(document.getElementById('co-btn-sum'), total.toFixed(2));
       var lines = document.getElementById('co-lines');
       if (lines) {
         var nq = coItems.reduce((s, i) => s + i.quantity, 0);
         var rows = isDel
-          ? [['<span data-roll="d:n">' + nq + '</span> ' + pluralItems(nq), subtotal, 'd:s'], ['Доставка', DELIVERY_COST, 'd:c']]
+          ? [['<span data-roll="d:n">' + nq + '</span> ' + pluralItems(nq), subtotal, 'd:s'], ['Доставка', _shop.delivery.cents / 100, 'd:c']]
           : coItems.map(function (i, k) { var key = 'p:' + escHtml(i.product_id + '|' + (i.selected_size || '') + '|' + (i.addons || '')); return [escHtml(i.product_name) + (i.quantity > 1 ? ' × <span data-roll="' + key + ':n">' + i.quantity + '</span>' : ''), i.price * i.quantity, key + ':s']; });
         rollHTML(lines, rows.map(function (r) {
           return '<div class="co-r"><span>' + r[0] + '</span><b class="co-num"><span data-roll="' + r[2] + '">' + r[1].toFixed(2) + '</span>' + BYN + '</b></div>';
@@ -5012,7 +5026,7 @@
     function _checkoutMissing() {
       var phone = (document.getElementById('checkout-phone').value || '').trim();
       var name = (document.getElementById('checkout-name').value || '').trim();
-      if (cartMode !== 'morning' && !_workDay().open) return 'Закрыто до 09:00';
+      if (cartMode !== 'morning' && !_workDay().open) return _workDay().until;
       if (!name) return 'Укажите имя';
       if (!validatePhone(phone)) return 'Укажите телефон';
       if (_perkPhoneBad()) return 'Проверьте номер';
@@ -5022,6 +5036,7 @@
         var tv = document.getElementById('preorder-time').value;
         if (!tv) return 'Выберите время';
         if (tv < '07:00' || tv > '11:00') return 'Время 07:00–11:00';
+        if (!_daySpan(document.getElementById('preorder-date').value)) return 'В этот день закрыто';
         if (_morningPast()) return 'Время прошло';
         if (_morningFar()) return 'До 30 дней';
         return '';
@@ -5126,7 +5141,7 @@
       if (adr) {
         document.getElementById('co-addr-main').textContent = c.address;
         var parts = [c.apt && 'кв. ' + c.apt, c.ent && 'подъезд ' + c.ent, c.floor && 'этаж ' + c.floor, c.icom && 'домофон ' + c.icom].filter(Boolean);
-        document.getElementById('co-addr-sub').textContent = parts.length ? parts.join(' · ') : 'Витебск · 30–40 мин';
+        document.getElementById('co-addr-sub').textContent = parts.length ? parts.join(' · ') : _shop.contact.city + ' · ' + _delivMin() + ' мин';
       }
     }
     // Тап по строке — показать поля для правки
@@ -5334,7 +5349,7 @@
     function selectPickupTime(time) {
       document.getElementById('checkout-pickup-time').value = time;
       const disp = document.getElementById('pickup-time-display');
-      if (disp) disp.textContent = !_workDay().open ? 'Закрыто. Откроемся в 09:00' : 'Соберём заказ к ' + _hhmmAfter(parseInt(time, 10)) + ' и напишем в Telegram';
+      if (disp) disp.textContent = !_workDay().open ? 'Закрыто. Откроемся ' + _workDay().next : 'Соберём заказ к ' + _hhmmAfter(parseInt(time, 10)) + ' и напишем в Telegram';
       const chips = document.getElementById('pickup-time-chips');
       if (chips) chips.style.display = 'none';
       _renderCoTimes();
@@ -5419,7 +5434,7 @@
       document.getElementById('co-mode-delivery').classList.toggle('on', isDel);
       document.getElementById('co-mode-pickup').setAttribute('aria-selected', String(!isDel));
       document.getElementById('co-mode-delivery').setAttribute('aria-selected', String(isDel));
-      document.getElementById('co-del-cost').textContent = DELIVERY_COST.toFixed(2);
+      document.getElementById('co-del-cost').textContent = (_shop.delivery.cents / 100).toFixed(2);
       document.getElementById('address-section').style.display = isDel ? 'block' : 'none';
       document.getElementById('payment-section').style.display = isDel ? 'block' : 'none';
       document.getElementById('pickup-time-section').style.display = isDel ? 'none' : 'block';
@@ -5448,7 +5463,7 @@
       // Цена сменилась, пока окно было открыто: сначала показываем новую сумму
       if (_repriceCart()) { updateCartUI(); updateCheckoutTotal(); resetBtn(); showToast('Цены обновились. Проверьте сумму и подтвердите ещё раз', 'info'); return; }
       if (cartMode === 'morning') return _submitMorning(btn, resetBtn);
-      if (!_workDay().open) { resetBtn(); showToast('Пекарня закрыта, откроемся в 09:00. К утру можно оформить предзаказ', 'info'); return; }
+      if (!_workDay().open) { resetBtn(); showToast('Пекарня закрыта, откроемся ' + _workDay().next + '. К утру можно оформить предзаказ', 'info'); return; }
       try {
         const name = document.getElementById('checkout-name').value.trim();
         const phone = document.getElementById('checkout-phone').value.trim();
@@ -5484,7 +5499,7 @@
         cartSnapshot = _coSnapshot('now');
         const subtotal = cartSnapshot.reduce((s, i) => s + i.price * i.quantity, 0);
         const off = _perkOff(subtotal);
-        const total = subtotal + (deliveryMethod === 'delivery' ? DELIVERY_COST : 0) - off.all / 100;
+        const total = subtotal + (deliveryMethod === 'delivery' ? _shop.delivery.cents / 100 : 0) - off.all / 100;
         const orderId = 'ORD' + Date.now();
         const ok = await sendOrderToServer({
             orderNumber: orderId,
@@ -5535,6 +5550,7 @@
         if (_notForMorning().length) { resetBtn(); _renderMorningWarn(); showToast('В корзине есть товары, которые не готовим к утру', 'err'); return; }
         if (!dateVal || !timeVal) { resetBtn(); showToast('Пожалуйста выберите дату и время', 'err'); return; }
         if (timeVal < '07:00' || timeVal > '11:00') { resetBtn(); showToast('Время получения: 07:00–11:00', 'err'); return; }
+        if (!_daySpan(dateVal)) { resetBtn(); showToast('В этот день пекарня закрыта. Выберите другую дату', 'err'); return; }
         if (_morningPast()) { resetBtn(); showToast('Это время уже прошло. Выберите другое', 'err'); return; }
         if (_morningFar()) { resetBtn(); showToast('Предзаказ можно оформить не дальше чем на 30 дней', 'err'); return; }
         if (!name || !phone) { resetBtn(); showToast('Пожалуйста, укажите имя и телефон', 'err'); return; }
@@ -5578,8 +5594,6 @@
       }
     }
 
-    var BAKERY_ADDRESS = 'г. Витебск, ул. Ленина 74';
-    var BAKERY_STREET = 'ул. Ленина, 74';
 
     function _hhmm(d) { return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
     function _plural(n, one, few, many) {
@@ -5787,7 +5801,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') locMenu(false); });
     document.addEventListener('scroll', function () { locMenu(false); }, true);
     function openReceiptRoute() {
-      var url = 'https://yandex.by/maps/?text=' + encodeURIComponent(BAKERY_ADDRESS);
+      var url = 'https://yandex.by/maps/?text=' + encodeURIComponent('г. ' + _shop.contact.city + ', ' + _shop.contact.street);
       if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openLink) Telegram.WebApp.openLink(url);
       else window.open(url, '_blank', 'noopener');
     }
@@ -5824,13 +5838,13 @@
         document.getElementById('receipt-when').textContent = _hhmm(new Date(now + mins * 60000));
         document.getElementById('receipt-when').style.fontSize = '50px';
         document.getElementById('receipt-when-sub').textContent = 'Через ' + mins + ' ' + _plural(mins, 'минуту', 'минуты', 'минут');
-        _setReceiptPlace('Самовывоз', 'Витебск', BAKERY_STREET, true);
+        _setReceiptPlace('Самовывоз', _shop.contact.city, _shop.contact.street, true);
         _setReceiptPayment('Оплата в пекарне', 'При получении');
       } else {
         document.getElementById('receipt-when-label').textContent = 'Привезём сегодня';
-        document.getElementById('receipt-when').textContent = _hhmm(new Date(now + 30 * 60000)) + '–' + _hhmm(new Date(now + 40 * 60000));
+        document.getElementById('receipt-when').textContent = _hhmm(new Date(now + _shop.delivery.from * 60000)) + '–' + _hhmm(new Date(now + _shop.delivery.to * 60000));
         document.getElementById('receipt-when').style.fontSize = '28px';
-        document.getElementById('receipt-when-sub').textContent = 'Через 30–40 минут';
+        document.getElementById('receipt-when-sub').textContent = 'Через ' + _delivMin() + ' ' + _plural(_shop.delivery.to, 'минуту', 'минуты', 'минут');
         _setReceiptPlace('Доставка', 'Адрес доставки', address || '—', false);
         var pm = paymentMethod === 'card' ? 'Картой курьеру' : paymentMethod === 'cash' ? 'Наличными курьеру' : 'Курьеру при получении';
         _setReceiptPayment(pm, pm);
@@ -5839,7 +5853,7 @@
         num: _displayNum(orderId),
         whenLabel: isDelivery ? 'Привезём' : 'Заберите к',
         when: document.getElementById('receipt-when').textContent,
-        place: isDelivery ? (address || '') : BAKERY_STREET
+        place: isDelivery ? (address || '') : _shop.contact.street
       });
       _openReceiptModal();
     }
@@ -5888,9 +5902,10 @@
     }
 
     // Дата предзаказа: чип в шапке и поле в окне оформления показывают одно значение
+    // Ближайший рабочий день начиная с завтра
     function _poTomorrow() {
-      var d = new Date(); d.setDate(d.getDate() + 1);
-      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      for (var i = 1; i < 30; i++) if (_daySpan(_minsk(i).day)) return _minsk(i).day;
+      return _minsk(1).day;
     }
     function _poDateLabel(v) {
       if (!v) return 'Выберите дату';
@@ -6198,7 +6213,7 @@
       return { t: o.preorder ? 'Предзаказ принят' : 'Оформлен', ready: false };
     }
     function _qrTimeLine(o) {
-      if (o.whenLabel === 'Привезём') return { a: 'Привезём', b: o.when || '30–40 мин' };
+      if (o.whenLabel === 'Привезём') return { a: 'Привезём', b: o.when || _delivMin() + ' мин' };
       if (o.preorder) return { a: 'Заберите', b: o.when || 'утром' };
       if (o.when) return { a: 'Заберите до', b: o.when };
       return { a: 'Самовывоз', b: 'по готовности' };
@@ -6210,8 +6225,8 @@
       if (!body) return;
       if (o) {
         var pill = _qrPill(o), tl = _qrTimeLine(o);
-        var place = o.place || BAKERY_STREET;
-        var city = (o.whenLabel === 'Привезём' || /витебск/i.test(place)) ? '' : 'Витебск';
+        var place = o.place || _shop.contact.street;
+        var city = (o.whenLabel === 'Привезём' || place.toLowerCase().indexOf(_shop.contact.city.toLowerCase()) !== -1) ? '' : _shop.contact.city;
         body.innerHTML = '<div class="qr-code" id="qr-sheet-code"></div>'
           + '<div class="qr-panel">'
           +   '<div class="qr-row1"><span class="qr-num">Заказ №' + escHtml(o.num) + '</span>'
@@ -6241,7 +6256,7 @@
           + '<div style="font:700 17px/1.2 \'Playfair Display\',serif;color:#22150b;margin-top:12px;">Активных заказов нет</div>'
           + '<div style="font:500 12.5px/1.4 \'Nunito\',sans-serif;color:#7a5228;margin-top:6px;">После оформления здесь появится код для получения</div>'
           + '</div>'
-          + '<div class="qr-panel" style="align-items:center;text-align:center;font:600 13px/1.35 \'Nunito\',sans-serif;color:#7a5228;">ул. Ленина, 74 · Витебск<br>Ждём вас в пекарне</div>';
+          + '<div class="qr-panel" style="align-items:center;text-align:center;font:600 13px/1.35 \'Nunito\',sans-serif;color:#7a5228;">' + escHtml(_shop.contact.street + ' · ' + _shop.contact.city) + '<br>Ждём вас в пекарне</div>';
       }
       document.getElementById('qr-sheet-bg').classList.add('on');
       document.getElementById('qr-sheet').classList.add('on');
@@ -6271,19 +6286,18 @@
       if (!bar) return;
       var s;
       var order = _getActiveOrder();
-      // Минск = UTC+3, как в getHappyHour()
-      var msk = new Date(Date.now() + 3 * 3600 * 1000);
-      var day = msk.getUTCDay(), mins = msk.getUTCHours() * 60 + msk.getUTCMinutes();
-      var win = (day === 0 || day === 6) ? HAPPY_HOUR_SCHEDULE.weekend : HAPPY_HOUR_SCHEDULE.weekday;
-      var hhStart = win.start * 60, hhEnd = win.end * 60;
-      var pct = Math.round(_hhDiscount * 100);
-      var end = String(win.end).padStart(2, '0') + ':00';
+      var mins = _minsk().min, win = _hhSpan() || [1440, 1440], today = _daySpan(_minsk().day);
+      var hhStart = win[0], hhEnd = win[1];
+      // После счастливого часа (а без него — перед закрытием) зовём оформить предзаказ
+      var evening = _hhSpan() ? hhEnd : today ? today[1] - 60 : 0;
+      var pct = _shop.happy.pct;
+      var end = _hm(hhEnd);
       if (order) {
         s = _orderStatusState(order);
       } else if (mins >= hhStart && mins < hhEnd) {
         s = { icon: 'clock', title: 'Счастливый час · −' + pct + '%', sub: 'На выпечку до ' + end + ' · осталось ' + _fmtLeft(hhEnd - mins), act: 'hh' };
-      } else if (mins >= hhEnd || !_friendOn()) {
-        s = { icon: 'sun', title: 'Завтрак к утру?', sub: 'Оформите предзаказ на завтра', act: 'preorder' };
+      } else if (mins >= evening || !_friendOn()) {
+        s = { icon: 'sun', title: 'Завтрак к утру?', sub: _daySpan(_minsk(1).day) ? 'Оформите предзаказ на завтра' : 'Завтра закрыто, выберите другой день', act: 'preorder' };
       } else {
         s = { icon: 'gift', title: 'Приведи друга', sub: 'Ему −' + _perks.friend.percent + '%, вам ' + _perks.friend.bonus + ' ' + _bonusWord(_perks.friend.bonus), act: 'referral' };
       }
@@ -6341,7 +6355,7 @@
       if (order && s.act === 'qr') {
         // у доставки только время: «Привезём» не влезает, машина в шагах и так это показывает
         var lbl = order.whenLabel === 'Привезём' ? '' : (order.whenLabel || '');
-        var w = order.when ? (lbl + ' ' + order.when).trim() : (order.place || 'ул. Ленина, 74');
+        var w = order.when ? (lbl + ' ' + order.when).trim() : (order.place || _shop.contact.street);
         when = '<span class="ob-when">' + OB_ICONS.clock + '<span>' + escHtml(w) + '</span></span>';
         cta = OB_ICONS.qr + 'Код получения' + OB_ICONS.chev;
       } else if (s.act === 'dismiss') cta = 'Скрыть';
@@ -6352,7 +6366,7 @@
       var st = String(order.status || 'Новый').toLowerCase();
       var delivery = order.whenLabel === 'Привезём';
       var flow = delivery ? ORDER_FLOW.delivery : ORDER_FLOW.pickup;
-      var when = order.when ? ((order.whenLabel || '') + ' ' + order.when).trim() : (order.place || 'ул. Ленина, 74');
+      var when = order.when ? ((order.whenLabel || '') + ' ' + order.when).trim() : (order.place || _shop.contact.street);
       if (st.indexOf('отмен') === 0 || st.indexOf('отклон') === 0) {
         return { icon: 'x', tone: 'red', title: 'Заказ №' + order.num + ' отменён', sub: 'Подробности — в чате с ботом · скрыть', act: 'dismiss' };
       }
@@ -7149,9 +7163,9 @@
       document.getElementById('receipt-when').textContent = m ? m[4] : (time || '—');
       document.getElementById('receipt-when').style.fontSize = '50px';
       document.getElementById('receipt-when-sub').textContent = 'Предзаказ';
-      _setReceiptPlace('Предзаказ', 'Витебск', BAKERY_STREET, true);
+      _setReceiptPlace('Предзаказ', _shop.contact.city, _shop.contact.street, true);
       _setReceiptPayment('Оплата в пекарне', 'При получении');
-      _saveActiveOrder({ num: _displayNum(orderId), whenLabel: 'Предзаказ', when: (m ? m[3] + '.' + m[2] + ' в ' + m[4] : (time || '')), place: BAKERY_STREET, preorder: true });
+      _saveActiveOrder({ num: _displayNum(orderId), whenLabel: 'Предзаказ', when: (m ? m[3] + '.' + m[2] + ' в ' + m[4] : (time || '')), place: _shop.contact.street, preorder: true });
       _openReceiptModal();
     }
 
@@ -7457,16 +7471,25 @@
       }, { root: document.getElementById('screen-main'), rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
       els.forEach(function (e) { io.observe(e); });
     })();
-    // График: Пн–Пт 09–20, Сб–Вс 09–18, по минскому времени (как WORK_HOURS в bot/index.js)
+    // Сегодня: открыты ли, сколько минут до закрытия; если закрыто — когда откроемся
     function _workDay() {
-      var d = new Date(Date.now() + 3 * 3600 * 1000), day = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
-      var close = (day === 0 || day === 6) ? 18 * 60 : 20 * 60;
-      return { open: m >= 9 * 60 && m < close, left: close - m, close: close / 60 + ':00' };
+      var n = _minsk(), s = _daySpan(n.day), open = !!s && n.min >= s[0] && n.min < s[1];
+      var out = { open: open, left: s ? s[1] - n.min : 0, close: s ? _hm(s[1]) : '', next: 'позже', until: 'Закрыто', day: '' };
+      for (var i = 0; !open && i < 62; i++) {
+        var d = _minsk(i).day, w = _daySpan(d);
+        if (!w || (!i && n.min >= w[0])) continue;
+        var dm = d.slice(8) + '.' + d.slice(5, 7);
+        out.next = (i > 1 ? dm + ' ' : '') + 'в ' + _hm(w[0]);
+        out.until = 'Закрыто до ' + (i > 1 ? dm : _hm(w[0]));
+        out.day = (i > 1 ? dm : i ? 'завтра' : 'сегодня') + ' с ' + _hm(w[0]);
+        break;
+      }
+      return out;
     }
     function _mfHours() {
       var el = document.getElementById('mf-open'); if (!el) return;
       var d = new Date(), wd = _workDay(), open = wd.open;
-      document.querySelectorAll('.js-close').forEach(function (e) { e.textContent = wd.close; });
+      document.querySelectorAll('.js-today').forEach(function (e) { e.textContent = wd.close ? 'сегодня до ' + wd.close : 'сегодня закрыто'; });
       el.textContent = open ? 'Открыто' : 'Закрыто';
       el.classList.toggle('off', !open);
       var y = document.getElementById('mf-year'); if (y) y.textContent = d.getFullYear();
@@ -7699,8 +7722,8 @@
     }
     // Те же часы, что в «Как нас найти», по времени Витебска (UTC+3)
     function _chatHours() {
-      var wd = _workDay(), h = new Date(Date.now() + 3 * 3600 * 1000).getUTCHours();
-      document.getElementById('ch-hours').textContent = wd.open ? 'Отвечаем до ' + wd.close : 'Ответим ' + (h < 9 ? 'сегодня' : 'завтра') + ' с 09:00';
+      var wd = _workDay();
+      document.getElementById('ch-hours').textContent = wd.open ? 'Отвечаем до ' + wd.close : wd.day ? 'Ответим ' + wd.day : 'Сейчас закрыто';
     }
     function _chatAbout() {
       document.getElementById('ch-about').style.display = _chat.order ? 'flex' : 'none';
@@ -7727,7 +7750,7 @@
       var sig = !_tgInitData ? 'na' : l ? 'l' + l.length + ':' + (l.length ? l[l.length - 1].id : 0) : 'w' + _chat.err;
       if (sig === _chat.sig) return;
       _chat.sig = sig;
-      if (!_tgInitData) box.innerHTML = '<div class="ch-empty"><b>Откройте из Telegram</b><p>Переписка работает, когда приложение открыто из нашего бота. Или просто позвоните.</p><a href="tel:+375297222022">+375 (29) 722-20-22</a></div>';
+      if (!_tgInitData) box.innerHTML = '<div class="ch-empty"><b>Откройте из Telegram</b><p>Переписка работает, когда приложение открыто из нашего бота. Или просто позвоните.</p>' + _telLink() + '</div>';
       else if (!l) box.innerHTML = '<div class="ch-empty"><p>' + (_chat.err ? escHtml(_chat.err) + '</p><button type="button" data-action="chatRetry">Повторить</button>' : 'Загружаем…</p>') + '</div>';
       else if (!l.length) box.innerHTML = '<div class="ch-empty"><img src="/images/ob-morning.webp" alt=""><b>Чем помочь?</b><p>Ответит сотрудник пекарни. Ответ придёт сюда и в Telegram.</p>'
         + (_chat.order ? ['Можно изменить время?', 'Хочу добавить к заказу'] : ['Что сегодня свежее?', 'Хочу заказать торт к празднику', 'Вопрос о доставке']).map(function (q) { return '<button type="button" class="ch-q" data-action="chatHint">' + q + '</button>'; }).join('') + '</div>';
@@ -7799,7 +7822,7 @@
       var cur = _getActiveOrder();
       if (!cur || String(cur.num) !== num) {
         // другой телефон или чистый кэш — заводим заказ по номеру, статус подтянет опрос
-        _saveActiveOrder({ num: num, whenLabel: 'Заказ', when: '', place: BAKERY_STREET });
+        _saveActiveOrder({ num: num, whenLabel: 'Заказ', when: '', place: _shop.contact.street });
         _pollOrderStatus();
       }
       setTimeout(openQrSheet, 300);
