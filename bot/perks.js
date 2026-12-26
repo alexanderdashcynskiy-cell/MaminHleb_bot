@@ -89,13 +89,21 @@ async function findPromo(db, code, { goods, full }, customerId, who, lock = fals
   return { problem, once: p.once, id: p.id, off: problem ? 0 : promoOff(p, goods) };
 }
 
+/** Шеф мог объединить две карточки: старый номер ведёт в общую. Нет таблицы — CRM старой версии. */
+async function findCustomer(db, key) {
+  const own = await db.query('SELECT id FROM "Customer" WHERE "key" = $1', [key]);
+  if (own.rows.length) return own;
+  try { return await db.query('SELECT "keepId" AS id FROM "CustomerMerge" WHERE "key" = $1 AND "undoneAt" IS NULL', [key]); }
+  catch (e) { if (e.code === '42P01') return own; throw e; }
+}
+
 /** Что доступно клиенту. Ничего не записывает. phone — только подтверждённый Telegram номер. */
 async function previewPerks(db, { phone, telegramId, promo, goods, full }) {
   const code = promoCode(promo);
   const [loyalty, codes, customer] = await Promise.all([
     loadLoyalty(db),
     db.query('SELECT 1 FROM "PromoCode" WHERE "stoppedAt" IS NULL LIMIT 1'),
-    phone ? db.query('SELECT id FROM "Customer" WHERE "key" = $1', [customerKey(phone)]) : { rows: [] },
+    phone ? findCustomer(db, customerKey(phone)) : { rows: [] },
   ]);
   const friend = await loadFriend(db, loyalty);
   const id = phone ? customer.rows[0]?.id || 0 : null;
