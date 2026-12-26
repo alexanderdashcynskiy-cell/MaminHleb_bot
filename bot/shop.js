@@ -1,11 +1,12 @@
 'use strict';
-// Настройки пекарни: часы, адрес, счастливый час, доставка. Меняет их шеф в CRM (раздел «Настройки»), лежат в общей базе.
+// Настройки пекарни: часы, адрес, счастливый час, доставка, предзаказ. Меняет их шеф в CRM (раздел «Настройки»), лежат в общей базе.
 // Правила должны совпадать с CRM: src/utils/shop.ts. Время — минуты от полуночи по Минску.
 const SHOP = {
   hours: { weekday: [540, 1200], sat: [540, 1080], sun: [540, 1080], days: [] },
   contact: { city: 'Витебск', street: 'ул. Ленина, 74', phone: '+375 (29) 722-20-22' },
   happy: { on: true, weekday: [1140, 1200], weekend: [1020, 1080], pct: 30, categories: ['Хлеб', 'Пироги', 'Пирожки', 'Пицца'], names: ['пончик глазированный'], till: false },
   delivery: { cents: 350, from: 30, to: 40 },
+  preorder: { span: [420, 660], limit: 0 }, // limit 0 — без лимита на день
 };
 const whole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const isSpan = (v) => Array.isArray(v) && v.length === 2 && whole(v[0], 0, 1439) && whole(v[1], 0, 1439) && v[0] < v[1];
@@ -18,6 +19,7 @@ const OK = {
   contact: v => text(v.city, 40) && text(v.street, 80) && typeof v.phone === 'string' && /^\+?[\d ()-]{7,25}$/.test(v.phone),
   happy: v => typeof v.on === 'boolean' && isSpan(v.weekday) && isSpan(v.weekend) && whole(v.pct, 1, 90) && texts(v.categories) && texts(v.names),
   delivery: v => whole(v.cents, 0, 10_000) && whole(v.from, 5, 600) && whole(v.to, 5, 600) && v.from <= v.to,
+  preorder: v => isSpan(v.span) && whole(v.limit, 0, 1000),
 };
 
 /** Нет записи или она испорчена — прежние значения. */
@@ -59,6 +61,21 @@ function nextOpen(shop, now = Date.now()) {
   }
   return 'позже';
 }
+/** Сколько живых предзаказов на каждый день: { '28.12': 5 }. Год в адресе не пишется, поэтому берём оформленные за 130 дней, как в CRM. */
+async function preorderCounts(db) {
+  const { rows } = await db.query(`
+    SELECT substring("address" from '\\((\\d{2}\\.\\d{2}) в ') AS d, count(*)::int AS n FROM "Order"
+    WHERE "isPreorder" AND "createdAt" > now() - interval '130 days' AND "status" NOT IN ('Отменен', 'Отменён', 'Отклонен', 'Отклонён') GROUP BY 1`);
+  return Object.fromEntries(rows.filter(r => r.d).map(r => [r.d, r.n]));
+}
+const dm = (day) => `${day.slice(8, 10)}.${day.slice(5, 7)}`;
+/** Дни из ближайших 30, на которые предзаказов уже хватает. */
+async function fullDays(db, limit) {
+  if (!db || !limit) return [];
+  const n = await preorderCounts(db);
+  return Array.from({ length: 31 }, (_, i) => minsk(Date.now() + i * 86400_000).day).filter(d => (n[dm(d)] || 0) >= limit);
+}
+
 /** Счастливый час сегодня, минуты от и до: по расписанию и только пока пекарня открыта. null — его нет. */
 function happySpan(shop, now) {
   const { day, week } = minsk(now), open = daySpan(shop.hours, day), w = week === 0 || week === 6 ? shop.happy.weekend : shop.happy.weekday;
@@ -74,4 +91,4 @@ function isHappy(shop, now) {
 const key = (s) => String(s || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
 const happyItem = (happy, p) => p.category !== 'Кофе' && (happy.categories.includes(p.category) || happy.names.map(key).some(n => n === p.key || n === key(p.name)));
 
-module.exports = { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem };
+module.exports = { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem, preorderCounts, fullDays, dm, hhmm };

@@ -9,7 +9,7 @@ const rateLimit = require('express-rate-limit');
 const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
 const { PerkError, promoCode, previewPerks, friendInfo, takePerks, spendBonus } = require('./perks');
-const { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem } = require('./shop');
+const { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, happySpan, isHappy, happyItem, preorderCounts, fullDays, dm, hhmm } = require('./shop');
 const { ChatError, unread, readChat, sendChat } = require('./chat');
 
 const app = express();
@@ -362,12 +362,18 @@ async function takeStock(db, lines, soft) {
 // P2 #16: возвращает true/false — вызывающий код подтверждает запись перед выдачей чека
 // Заказ, списание товара, промокод и бонусы записываются одной транзакцией.
 // 'taken' — номер занят: нужен следующий.
-async function saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks) {
+async function saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks, limit) {
   if (!pgPool) return true; // БД не настроена (dev): не блокируем заказ, считаем «нечего терять»
   let db, broken, total = priced.total;
   try {
     db = await pgPool.connect();
     await db.query('BEGIN');
+    if (isPreorder && limit) {
+      // Последнее место на день: предзаказы записываем по одному, иначе двое займут его сразу
+      await db.query(`SELECT pg_advisory_xact_lock(hashtext('preorder_limit'))`);
+      const day = dm(body.time);
+      if (((await preorderCounts(db))[day] || 0) >= limit) throw new OrderRefused(`На ${day} предзаказов уже достаточно. Выберите другой день`);
+    }
     // К утру пекут отдельно: предзаказ сегодняшний товар не трогает, его спишет CRM, когда заказ соберут.
     // Нет колонки — CRM старой версии: она ждёт, что бот списал сам.
     const later = isPreorder && (await db.query(
@@ -801,7 +807,7 @@ async function placeOrder(body) {
   let orderNum, saved;
   for (let attempt = 0; attempt < 5; attempt++) {
     orderNum = await getNextOrderNum();
-    saved = await saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks);
+    saved = await saveOrderToDB(body, isPreorder, priced, orderNum, clientId, perks, shop.preorder.limit);
     if (saved !== 'taken') break;
   }
   if (!saved || saved === 'taken') {
@@ -1061,15 +1067,16 @@ app.post('/order', orderLimiter, async (req, res) => {
     const fullM = fullTimeStr.match(/^(\d{4})-(\d{2})-(\d{2})\s+в\s+(\d{1,2}):(\d{2})$/);
     if (!fullM) return res.status(400).json({ ok: false, error: 'invalid_preorder_time_format' });
     const totalMin = parseInt(fullM[4], 10) * 60 + parseInt(fullM[5], 10);
-    if (totalMin < 7 * 60 || totalMin > 11 * 60) {
-      return res.status(400).json({ ok: false, error: 'preorder_time_out_of_range', message: 'Время предзаказа должно быть в диапазоне 07:00–11:00' });
+    const { hours, preorder: { span } } = await loadShop(pgPool);
+    if (totalMin < span[0] || totalMin > span[1]) {
+      return res.status(400).json({ ok: false, error: 'preorder_time_out_of_range', message: `Предзаказы выдаём ${hhmm(span[0])}–${hhmm(span[1])}. Выберите другое время` });
     }
     // Всё по минскому времени: сервер живёт по UTC
     const orderAt = Date.UTC(+fullM[1], +fullM[2] - 1, +fullM[3]) + totalMin * 60_000;
     if (!(orderAt > minskNow().getTime())) {
       return res.status(400).json({ ok: false, error: 'preorder_date_in_past', message: 'Это время уже прошло. Выберите другое' });
     }
-    if (!daySpan((await loadShop(pgPool)).hours, fullM[0].slice(0, 10))) {
+    if (!daySpan(hours, fullM[0].slice(0, 10))) {
       return res.status(400).json({ ok: false, error: 'preorder_day_closed', message: 'В этот день пекарня закрыта. Выберите другую дату' });
     }
     // Предел — по календарным дням: 30-й день ещё можно, 31-й уже нет
@@ -1318,10 +1325,10 @@ const _stockCache = { payload: null, ts: 0 };
 const STOCK_CACHE_TTL = 30_000;
 function invalidateStockCache() { _stockCache.payload = null; _stockCache.ts = 0; _shopCache.ts = 0; }
 // Настройки для экрана: пять секунд из памяти, чтобы каждое открытие приложения не ходило в базу. Заказ всегда читает базу.
-const _shopCache = { shop: SHOP, ts: 0 };
+const _shopCache = { shop: SHOP, full: [], ts: 0 };
 async function shopForScreen() {
   if (Date.now() - _shopCache.ts > 5000) {
-    try { _shopCache.shop = await loadShop(pgPool); _shopCache.ts = Date.now(); } catch(e) { console.error('настройки:', e.message); }
+    try { const shop = await loadShop(pgPool); _shopCache.full = await fullDays(pgPool, shop.preorder.limit); _shopCache.shop = shop; _shopCache.ts = Date.now(); } catch(e) { console.error('настройки:', e.message); }
   }
   return _shopCache.shop;
 }
@@ -1377,11 +1384,11 @@ app.get('/api/happyhour', hhLimiter, async (req, res) => {
 
 // Настройки для Mini App (fetchConfig): часы, адрес, счастливый час, доставка.
 app.get('/api/config', hhLimiter, async (req, res) => {
-  const { hours, contact, happy, delivery } = await shopForScreen();
+  const { hours, contact, happy, delivery, preorder } = await shopForScreen();
   const old = ([start, end]) => ({ start: start / 60, end: end / 60 });
   res.json({
     ok: true,
-    shop: { hours, contact, delivery, happy: { on: happy.on, weekday: happy.weekday, weekend: happy.weekend, pct: happy.pct } },
+    shop: { hours, contact, delivery, preorder: { span: preorder.span, full: _shopCache.full }, happy: { on: happy.on, weekday: happy.weekday, weekend: happy.weekend, pct: happy.pct } },
     // Прежний вид: приложение, открытое до обновления
     happyHour: { weekday: old(happy.weekday), weekend: old(happy.weekend), discount: happy.on ? happy.pct / 100 : 0 },
     // База ссылки для QR в чеке; только https, иначе не отдаём
