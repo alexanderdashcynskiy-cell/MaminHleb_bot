@@ -1807,10 +1807,15 @@
    .mo-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:none;border-radius:999px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#2a1a0e;font:800 12px/1 'Nunito',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 10px rgba(236,159,26,.35)}
    .mo-btn:active{transform:scale(.97)}
    .mo-btn.on{background:#FFFBF6;color:#6B4423;box-shadow:inset 0 0 0 1.5px #EC9F1A}
-   .jm .mo-btn{margin-top:10px;min-height:36px;padding:0 14px}
+   .jm-r .mo-zone{margin-left:auto;flex-shrink:0} /* кнопка напротив цены, как «+» */
+   .jm .mo-btn{min-height:34px;padding:0 10px;font-size:11px}
    .jm-w .mo-btn{min-height:40px;padding:0 20px;font-size:14px}
-   .bz .mo-btn{min-height:32px;padding:0 12px;font-size:11px}
-   .pq-r .mo-btn{min-height:32px;padding:0 10px;font-size:11px}
+   /* посередине на нижней линии рамки: рамка (_wrapFrame) огибает кнопку. Ширина постоянная, чтобы вырез совпадал и с «К утру: 1 шт.» */
+   .bz .mo-btn{width:102px;height:32px;min-height:32px;padding:0;font-size:11px}
+   .bz-r:has(.mo-zone){justify-content:center;margin:8px 3px -8px 0} /* 3px: поля слева и справа поровну */
+   /* «Избранное»: на углу, как «+», рамка огибает кнопку. Ширина постоянная, как в «Хит продаж» */
+   .pq-r .mo-btn{width:98px;height:34px;min-height:34px;padding:0;font-size:11px}
+   .pq .mo-zone{position:absolute;right:-10px;bottom:-10px;z-index:5}
    .pd-add.mo-btn{background:#FFFBF6;color:#22150b;font:700 16px 'Nunito',sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.2)}
    .jm-oos .jm-k,.jm-oos .jm-ln{display:block} /* у закончившегося те же граммовка и черта — подписи в ряду не скачут */
    .jm-t .jm-n,.jm-s .jm-n{min-height:31px} /* название в одну строку занимает место двух — номера и черты в ряду на одной высоте */
@@ -3556,11 +3561,10 @@
               </div>
               <div class="jm-r">
                 ${priceHTML}
-                <div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;">
+                ${!available && _moCan(p) ? `<div class="mo-zone" data-pid="${_pidH}">${moBtnHTML(p)}</div>` : `<div class="card-btn-zone" data-pid="${_pidH}" data-compact="0" style="flex-shrink:0;position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;">
                   ${available ? cardBtnHTML(p.id, quantity, false) : ''}
-                </div>
+                </div>`}
               </div>
-              ${!available && _moCan(p) ? `<div class="mo-zone" data-pid="${_pidH}">${moBtnHTML(p)}</div>` : ''}
             </div>
           </div>
         </div>`;
@@ -7032,8 +7036,8 @@
     function _cfFrames() {
       document.querySelectorAll('#preorder-coffee>div>div:last-child').forEach(function (c) { _wrapFrame(c, 5, 12, 'cf-cof', 'rgba(192,137,47,.55)'); });
       document.querySelectorAll('#preorder-bakery .pq, #preorder-bakery-all .pq').forEach(function (c) { _wrapFrame(c, 6, 19, 'cf-pq', 'rgba(255,240,214,.6)'); });
-      document.querySelectorAll('#bestsellers-items .bz').forEach(function (c) { _wrapFrame(c, 5, 17, 'cf-bz', 'rgba(255,240,214,.6)', '.card-btn-zone'); });
-      document.querySelectorAll('#lk-sh-body .pq').forEach(function (c) { _wrapFrame(c, 6, 19, 'cf-pq', 'rgba(255,240,214,.6)', '.card-btn-zone'); });
+      document.querySelectorAll('#bestsellers-items .bz').forEach(function (c) { _wrapFrame(c, 5, 17, 'cf-bz', 'rgba(255,240,214,.6)', '.mo-zone, .card-btn-zone'); });
+      document.querySelectorAll('#lk-sh-body .pq').forEach(function (c) { _wrapFrame(c, 6, 19, 'cf-pq', 'rgba(255,240,214,.6)', '.mo-zone, .card-btn-zone'); });
     }
     window.addEventListener('resize', function () { _cfFrames(); });
 
