@@ -10,6 +10,7 @@ const crypto    = require('crypto');
 const { config, validateConfig } = require('./config');
 const { PerkError, promoCode, previewPerks, friendInfo, takePerks, spendBonus } = require('./perks');
 const { SHOP, loadShop, minsk, daySpan, isOpen, nextOpen, deliveryDue, happySpan, isHappy, happyItem, preorderCounts, fullDays, preorderLimits, preorderTaken, preorderLeft, firstPreorderDay, dm, hhmm } = require('./shop');
+const { startWatch } = require('./watch');
 const { ChatError, unread, readChat, sendChat } = require('./chat');
 
 const app = express();
@@ -60,7 +61,7 @@ const chatLimiter    = limiter(60, byClient); // открытая перепис
 const notifyLimiter  = limiter(60, byClient);
 // Кто спрашивает, здесь не известно, а ответ одинаковый для всех и берётся из памяти
 const screenLimiter  = limiter(600);
-const photoLimiter   = limiter(300);
+const photoLimiter   = limiter(1200);
 
 // Express 4 сам не передаёт ошибку из async-обработчика в общий обработчик ошибок
 const safe = (handler) => (req, res, next) => handler(req, res, next).catch(next);
@@ -922,8 +923,8 @@ async function handleCallback(cb) {
 
   // ── Курьер подтверждает доставку ("Доставлен" в чате доставки) ─────────
   if (action === 'delivered') {
-    // Only accept from the configured delivery chat to prevent unauthorized status changes
-    if (DELIVERY_CHAT_ID && String(cb.message?.chat?.id) !== String(DELIVERY_CHAT_ID)) {
+    // Команду кнопки можно подделать: верим только чату доставки, а если он не задан — никому
+    if (!DELIVERY_CHAT_ID || String(cb.message?.chat?.id) !== String(DELIVERY_CHAT_ID)) {
       await tg('answerCallbackQuery', { callback_query_id: String(cb.id), text: '', show_alert: false });
       return;
     }
@@ -1558,4 +1559,5 @@ app.listen(PORT, async () => {
   await initDB();             // состояние загружено из PostgreSQL
   await syncCatalogToWarehouse();
   await setWebhook();
+  startWatch(pgPool, tg);
 });
