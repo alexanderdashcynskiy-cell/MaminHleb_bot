@@ -1801,6 +1801,17 @@
    .jm-top{margin-top:14px;min-height:22px}
    .jm-n b{white-space:nowrap}
    .jm-s .jm-top [data-hurrybadge]{display:none!important}
+   /* разобрали, но можно к утру: вместо «Ждём следующую партию» — кнопка предзаказа */
+   .jm-oos.jm-mo .jm-tx::after{display:none}
+   .jm-oos.jm-mo .jm-r{display:flex;min-height:0}
+   .mo-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:none;border-radius:999px;background:linear-gradient(135deg,#F5B83A,#EC9F1A);color:#2a1a0e;font:800 12px/1 'Nunito',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 10px rgba(236,159,26,.35)}
+   .mo-btn:active{transform:scale(.97)}
+   .mo-btn.on{background:#FFFBF6;color:#6B4423;box-shadow:inset 0 0 0 1.5px #EC9F1A}
+   .jm .mo-btn{margin-top:10px;min-height:36px;padding:0 14px}
+   .jm-w .mo-btn{min-height:40px;padding:0 20px;font-size:14px}
+   .bz .mo-btn{min-height:32px;padding:0 12px;font-size:11px}
+   .pq-r .mo-btn{min-height:32px;padding:0 10px;font-size:11px}
+   .pd-add.mo-btn{background:#FFFBF6;color:#22150b;font:700 16px 'Nunito',sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.2)}
    .jm-oos .jm-k,.jm-oos .jm-ln{display:block} /* у закончившегося те же граммовка и черта — подписи в ряду не скачут */
    .jm-t .jm-n,.jm-s .jm-n{min-height:31px} /* название в одну строку занимает место двух — номера и черты в ряду на одной высоте */
    /* V2: воздух и без рамок: фото с мягкой тенью без кремовой рамки, расстояния между карточками больше */
@@ -2889,6 +2900,33 @@
 
     // Проверка: есть ли товар в наличии (ключ = название в нижнем регистре)
     // undefined = товара нет в листе Склад = считаем в наличии (не ограничиваем)
+    // Товар разобрали, но к утру его испекут: предлагаем то же, что на экране «Предзаказ»
+    var PO_CATS = ['pastries', 'pizza', 'bread', 'pies'];
+    function _moCan(p) { return !!p && !p.gone && PO_CATS.indexOf(p.category) >= 0; }
+    // size — размер, выбранный в карточке; без него берём основной, как на экране предзаказа
+    function moBtnHTML(p, size, cls) {
+      if (!_moCan(p)) return '';
+      var n = size ? cart.reduce(function (s, i) { return s + (_isM(i) && i.product_id === p.id && i.selected_size === size ? i.quantity : 0); }, 0) : _cartQtyOf(p.id);
+      return '<button type="button" class="mo-btn' + (cls ? ' ' + cls : '') + (n ? ' on' : '') + '" onclick="event.stopPropagation();' + (n ? 'moOpen' : 'moAdd') + '(this)" data-arg="' + escHtml(p.id) + '"' + (size ? ' data-size="' + escHtml(size) + '"' : '') + '>'
+        + (n ? 'К утру: ' + n + ' шт. →' : 'Заказать к утру') + '</button>';
+    }
+    function moAdd(el) {
+      var p = productsById.get(el.dataset.arg); if (!_moCan(p)) return;
+      var o = el.dataset.size ? _sizeOpt(p, el.dataset.size) : null;
+      addPreorderItem(p.id, o ? o.price : p.price, o ? o.size : '');
+      showToast('Добавили в предзаказ. День и время выберете при оформлении', 'info');
+      if (el.closest('.pd-card')) _pdFoot(p.id);
+    }
+    function moOpen(el) {
+      cartView = 'morning';
+      if (el.closest('.pd-card')) pdClose();
+      if (el.closest('#lk-sh-body')) lkClose();
+      showScreen('cart');
+    }
+    function _moRefresh(pid) {
+      document.querySelectorAll('.mo-zone').forEach(function (z) { if (z.dataset.pid === pid) z.innerHTML = moBtnHTML(productsById.get(pid)); });
+    }
+
     function inStock(productName) {
       const key = (productName || '').trim().toLowerCase();
       if (!(key in stockData)) return true;
@@ -3491,7 +3529,9 @@
       }
 
       const disc = happyPrice(p);
-      const priceHTML = !available
+      const priceHTML = !available && _moCan(p)
+        ? `<span class="jm-p">${p.price.toFixed(2)}${BYN}</span>`
+        : !available
         ? `<span class="jm-na">Нет в наличии</span>`
         : disc < p.price
           ? `<span class="jm-p disc"><s>${p.price.toFixed(2)}${BYN}</s>${disc.toFixed(2)}${BYN}</span>`
@@ -3501,7 +3541,7 @@
       const lowStock = stockQty !== undefined && stockQty > 0 && stockQty < 10;
 
       return `
-        <div data-pid="${_pidH}" class="jmc${lay ? ' jm-' + lay : ''}${!available ? ' jm-oos' : ''}">
+        <div data-pid="${_pidH}" class="jmc${lay ? ' jm-' + lay : ''}${!available ? ' jm-oos' : ''}${!available && _moCan(p) ? ' jm-mo' : ''}">
           <div class="jm">
             <button ${_tap} class="jm-ph" aria-label="${escHtml(p.name)}" style="${available ? '' : 'cursor:default;'}"><div>${imgHTML}</div></button>${!available ? '<div class="jm-o" aria-hidden="true"><b>Разобрали</b></div>' : ''}
             ${noFav ? '' : _cdFavBtn(p.id)}
@@ -3520,6 +3560,7 @@
                   ${available ? cardBtnHTML(p.id, quantity, false) : ''}
                 </div>
               </div>
+              ${!available && _moCan(p) ? `<div class="mo-zone" data-pid="${_pidH}">${moBtnHTML(p)}</div>` : ''}
             </div>
           </div>
         </div>`;
@@ -3631,7 +3672,7 @@
       var priceColor = disc < p.price ? '#E05252' : '#2d1505';
       var _nm = String(p.name || '').trim().split(/\s+/);
       var _no = rank ? String(rank).padStart(2, '0') : '';
-      var _pr = !available ? '<span class="bz-na">Ждём следующую партию</span>'
+      var _pr = !available ? (_moCan(p) ? '<span class="mo-zone" data-pid="' + escHtml(p.id) + '">' + moBtnHTML(p) + '</span>' : '<span class="bz-na">Ждём следующую партию</span>')
         : disc < p.price ? '<span class="bz-p disc"><s>' + p.price.toFixed(2) + '</s>' + disc.toFixed(2) + BYN + '</span>'
         : '<span class="bz-p">' + p.price.toFixed(2) + BYN + '</span>';
       return '<div class="bz' + (!available ? ' bz-oos' : '') + '" style="flex-shrink:0;width:150px;height:185px;position:relative;">'
@@ -3988,14 +4029,14 @@
       var oq = foot.querySelector('.pd-step span'), os = foot.querySelector('.pd-add .rn');
       var oldQ = oq ? oq.textContent : null, oldS = os ? os.dataset.rv : null;
       if (_pd.src === 'preorder') { foot.innerHTML = ''; return; }
-      if (!inStock(p.name)) { foot.innerHTML = '<div class="pd-oos">Нет в наличии</div>'; return; }
+      if (!inStock(p.name)) { foot.innerHTML = moBtnHTML(p, s.size, 'pd-add') || '<div class="pd-oos">Нет в наличии</div>'; return; }
       var left = _pdLeft(p, s.size), it = s.cf ? _pdItem(id, null, _pdAddons(s)) : _pdItem(id, s.size);
       if (s.qty > Math.max(1, left)) s.qty = Math.max(1, left);
       var cups = s.cf ? cart.filter(function (i) { return !_isM(i) && i.product_id === id; }) : [];
       foot.innerHTML = (s.cf ? (cups.length ? '<p class="pd-in">В корзине: ' + cups.map(function (i) { return escHtml(i.addons || _cfBase()) + (i.quantity > 1 ? ' × ' + i.quantity : ''); }).join(' · ') + '</p>' : '')
           : (it ? '<p class="pd-in">Уже в корзине: ' + it.quantity + ' шт.</p>' : ''))
         + '<div class="pd-row"><div class="pd-step"><button type="button" data-action="pdQty" data-arg="-1" aria-label="Меньше"' + (s.qty <= 1 ? ' disabled' : '') + '>−</button><span>' + s.qty + '</span><button type="button" data-action="pdQty" data-arg="1" aria-label="Больше"' + (s.qty >= left ? ' disabled' : '') + '>+</button></div>'
-        + (left > 0 ? '<button type="button" class="pd-add" data-action="pdAdd"><span>В корзину · <span class="rn">' + (price * s.qty).toFixed(2) + '</span></span>' + BYN + '</button>' : '<div class="pd-oos" style="flex:1">Больше нет в наличии</div>')
+        + (left > 0 ? '<button type="button" class="pd-add" data-action="pdAdd"><span>В корзину · <span class="rn">' + (price * s.qty).toFixed(2) + '</span></span>' + BYN + '</button>' : !it && moBtnHTML(p, s.size, 'pd-add') || '<div class="pd-oos" style="flex:1">Больше нет в наличии</div>')
         + '</div>';
       var nq = foot.querySelector('.pd-step span'), ns = foot.querySelector('.pd-add .rn');
       if (nq) rollNum(nq, s.qty, oldQ);
@@ -6596,7 +6637,8 @@
             + _cdFavBtn(id)
             + '<div class="pq-tx"><h3 class="pq-n" data-action="lkFavOpen" data-arg="' + a + '"><em>' + escHtml(nm[0] || '') + '</em><b>' + escHtml(nm.slice(1).join(' ')) + '</b></h3>'
             + '<div class="pq-r"><span class="pq-p">' + (sized ? '<small>от</small>' : '') + Number(price).toFixed(2) + BYN + '</span>'
-            + '<div class="card-btn-zone" data-pid="' + a + '" data-compact="3" style="display:flex;align-items:center;margin-left:auto;">' + (inStock(p.name) ? bsFloatBtnHTML(id, ci ? ci.quantity : 0) : '') + '</div>'
+            + (!inStock(p.name) && _moCan(p) ? '<div class="mo-zone" data-pid="' + a + '" style="margin-left:auto;">' + moBtnHTML(p) + '</div>'
+              : '<div class="card-btn-zone" data-pid="' + a + '" data-compact="3" style="display:flex;align-items:center;margin-left:auto;">' + (inStock(p.name) ? bsFloatBtnHTML(id, ci ? ci.quantity : 0) : '') + '</div>')
             + '</div></div></div>';
         }).join('') + '</div>';
         requestAnimationFrame(_cfFrames);
@@ -6799,7 +6841,7 @@
     var PB_SPRING = 'transform 0.38s cubic-bezier(0.34,1.56,0.64,1), opacity 0.26s ease';
 
     function renderPreorderBakery() {
-      var allowed = ['pastries', 'pizza', 'bread', 'pies'];
+      var allowed = PO_CATS;
       var items = products.filter(function(p) { return allowed.includes(p.category); });
       var carousel = document.getElementById('preorder-bakery-carousel');
       var el = document.getElementById('preorder-bakery');
@@ -6980,7 +7022,7 @@
       if (!box || !car) return;
       var open = typeof force === 'boolean' ? force : box.hidden;
       if (open) {
-        var allowed = ['pastries', 'pizza', 'bread', 'pies'];
+        var allowed = PO_CATS;
         box.innerHTML = products.filter(function (p) { return allowed.includes(p.category); }).map(function (p) { return preorderCardHTML(p, true); }).join('');
       } else box.innerHTML = '';
       box.hidden = !open; car.hidden = open;
@@ -7012,10 +7054,10 @@
     }
 
     // «+» на экране предзаказа кладёт в общую корзину (без лимита остатков: печём к утру)
-    function addPreorderItem(productId, price) {
+    function addPreorderItem(productId, price, pick) {
       var product = productsById.get(productId);
       if (!product) return;
-      var size = _mainSize(product);
+      var size = pick || _mainSize(product);
       var existing = cart.find(function(i) { return _isM(i) && i.product_id === productId && (i.selected_size || '') === size && !i.addons; });
       if (existing) { existing.quantity++; } else {
         var item = { product_id: productId, product_name: product.name, price: price, quantity: 1, mode: 'morning' };
@@ -7027,7 +7069,7 @@
     }
     function _afterPreorderCartChange(productId) {
       updateCartUI(); updateFloatingCart(); updateProductCardButtons(productId);
-      updatePreorderBottomBar(); updatePreorderCartUI();
+      updatePreorderBottomBar(); updatePreorderCartUI(); _moRefresh(productId);
     }
 
     var _coffeeAddonProductId = null, _coffeeAddonPrice = 0;
